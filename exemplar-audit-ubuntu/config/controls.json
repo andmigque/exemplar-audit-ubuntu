@@ -2611,6 +2611,325 @@
       ]
     },
     {
+      "id": "SV-270756",
+      "gid": "V-270756",
+      "rid": "SV-270756r1134814_rule",
+      "stig_id": "UBTU-24-700010",
+      "gtitle": "SRG-OS-000205-GPOS-00083",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate error messages that provide information necessary for corrective actions without revealing information that could be exploited by adversaries.",
+      "description": "Any operating system providing too much information in error messages risks compromising the data and security of the structure, and organizations must carefully consider the content and structure of error messages.\n\nThe extent to which information systems are able to identify and handle error conditions is guided by organizational policy and operational requirements. Information that could be exploited by adversaries includes, for example, erroneous logon attempts with passwords entered by mistake as the username, mission/business information that can be derived from (if not stated explicitly by) information recorded, and personal information, such as account numbers, Social Security numbers, and credit card numbers.\n\nThe /var/log/btmp, /var/log/wtmp, and /var/log/lastlog files have group write and global read permissions to allow for the lastlog function to perform. Limiting the permissions beyond this configuration will result in the failure of functions that rely on the lastlog database. Additionally, Canonical recommends excluding the history.log and eipp.log.xz from consideration in this check.",
+      "check_text": "Verify Ubuntu 24.04 LTS has all system log files under the /var/log directory with a permission set to \"640\" or less permissive with the following command:\n\nNote: The btmp, wtmp, lastlog, history, and eipp.log.xz files are excluded from this check. Refer to the Discussion for details.\n\n$ sudo find /var/log -perm /137 ! -name '*[bw]tmp' ! -name '*lastlog' -type f -exec stat -c \"%n %a\" {} \\;\n\nIf the command displays any output, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to set permissions of all log files under the /var/log directory to \"640\" or more restricted by using the following command:\n\nNote: The btmp, wtmp, lastlog, history, and eipp.log.xz files are excluded. Refer to the Discussion for details.\n\n$ sudo find /var/log -perm /137 ! -name '*[bw]tmp' ! -name '*lastlog' -type f -exec chmod 640 '{}' \\;",
+      "cci": [
+        "CCI-001314",
+        "CCI-001312"
+      ],
+      "nist": [
+        "SI-11 b",
+        "SI-11 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/var/log"
+          ],
+          "recurse": true,
+          "type": "file",
+          "exclude_names": [
+            "*[bw]tmp",
+            "*lastlog",
+            "history.log",
+            "eipp.log.xz"
+          ],
+          "max": "7640"
+        }
+      ]
+    },
+    {
+      "id": "SV-270757",
+      "gid": "V-270757",
+      "rid": "SV-270757r1066760_rule",
+      "stig_id": "UBTU-24-700020",
+      "gtitle": "SRG-OS-000205-GPOS-00083",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate system journal entries without revealing information that could be exploited by adversaries.",
+      "description": "Any operating system providing too much information in error messages risks compromising the data and security of the structure, and content of error messages must be carefully considered by the organization.\n\nOrganizations carefully consider the structure/content of error messages. The extent to which information systems are able to identify and handle error conditions is guided by organizational policy and operational requirements. Information that could be exploited by adversaries includes, for example, erroneous logon attempts with passwords entered by mistake as the username, mission/business information that can be derived from (if not stated explicitly by) information recorded, and personal information, such as account numbers, social security numbers, and credit card numbers.",
+      "check_text": "Verify the /run/log/journal and /var/log/journal directories have permissions set to \"2640\" or less permissive with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type d -exec stat -c \"%n %a\" {} \\;\n/run/log/journal 2640\n/var/log/journal 2640\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e 2640\n\nIf any output returned has a permission set greater than 2640, this is a finding.\n\nVerify all files in the /run/log/journal and /var/log/journal directories have permissions set to \"640\" or less permissive with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type f -exec stat -c \"%n %a\" {} \\;\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system.journal 640\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000@0005f97cd4a8c9b5a.journal~ 640\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cd2a1e0a7-d58b848af46813a4.journal~ 640\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cb900e501-55ea053b7f75ae1c.journal~ 640\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000.journal 640\n\nIf any output returned has a permission set greater than \"640\", this is a finding.",
+      "fix_text": "Configure the system to set the appropriate permissions to the files and directories used by the systemd journal:\n\n$ sudo nano /usr/lib/tmpfiles.d/systemd.conf\n\nEdit the following lines of the configuration file:\n\nz /run/log/journal 2640 root systemd-journal - -\nZ /run/log/journal/%m ~2640 root systemd-journal - -\nz /var/log/journal 2640 root systemd-journal - -\nz /var/log/journal/%m 2640 root systemd-journal - -\nz /var/log/journal/%m/system.journal 0640 root systemd-journal - -\n\nNote: The system must be restarted for these settings to take effect.",
+      "cci": [
+        "CCI-001312"
+      ],
+      "nist": [
+        "SI-11 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "max": "2640"
+        },
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "file",
+          "max": "0640"
+        }
+      ]
+    },
+    {
+      "id": "SV-270758",
+      "gid": "V-270758",
+      "rid": "SV-270758r1066763_rule",
+      "stig_id": "UBTU-24-700030",
+      "gtitle": "SRG-OS-000205-GPOS-00083",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is not accessible by unauthorized users.",
+      "description": "Any operating system providing too much information in error messages risks compromising the data and security of the structure, and content of error messages must be carefully considered by the organization.\n\nOrganizations carefully consider the structure/content of error messages. The extent to which information systems are able to identify and handle error conditions is guided by organizational policy and operational requirements. Information that could be exploited by adversaries includes, for example, erroneous logon attempts with passwords entered by mistake as the username, mission/business information that can be derived from (if not stated explicitly by) information recorded, and personal information, such as account numbers, social security numbers, and credit card numbers.",
+      "check_text": "Verify the journalctl command has a permission set of \"740\" with the following command:\n\n$ sudo find /usr/bin/journalctl -exec stat -c \"%n %a\" {} \\;\n/usr/bin/journalctl 740\n\nIf journalctl is not set to \"740\", this is a finding",
+      "fix_text": "Configure journalctl to have a permission set of \"740\":\n\n$ sudo chmod 740 /usr/bin/journalctl",
+      "cci": [
+        "CCI-001312"
+      ],
+      "nist": [
+        "SI-11 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/usr/bin/journalctl"
+          ],
+          "max": "0740"
+        }
+      ]
+    },
+    {
+      "id": "SV-270759",
+      "gid": "V-270759",
+      "rid": "SV-270759r1068367_rule",
+      "stig_id": "UBTU-24-700040",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is owned by \"root\".",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the journalctl command is owned by \"root\" with the following command:\n\n$ sudo find /usr/bin/journalctl -exec stat -c \"%n %U\" {} \\;\n/usr/bin/journalctl root\n\nIf journalctl is not owned by \"root\", this is a finding.",
+      "fix_text": "Configure journalctl to be owned by \"root\":\n\n$ sudo chown root /usr/bin/journalctl",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/usr/bin/journalctl"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270760",
+      "gid": "V-270760",
+      "rid": "SV-270760r1066769_rule",
+      "stig_id": "UBTU-24-700050",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that the \"journalctl\" command is group-owned by \"root\".",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the journalctl command is group-owned by \"root\" with the following command:\n\n$ sudo find /usr/bin/journalctl -exec stat -c \"%n %G\" {} \\;\n/usr/bin/journalctl root\n\nIf journalctl is not group-owned by \"root\", this is a finding",
+      "fix_text": "Configure journalctl to be group-owned by \"root\":\n\n$ sudo chown :root /usr/bin/journalctl",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/usr/bin/journalctl"
+          ],
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270761",
+      "gid": "V-270761",
+      "rid": "SV-270761r1067180_rule",
+      "stig_id": "UBTU-24-700060",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the directories used by the system journal to be group-owned by \"systemd-journal\".",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the /run/log/journal and /var/log/journal directories are group-owned by \"systemd-journal\" with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type d -exec stat -c \"%n %G\" {} \\;\n/run/log/journal systemd-journal\n/var/log/journal systemd-journal\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e systemd-journal\n\nIf any output returned is not group-owned by \"systemd-journal\", this is a finding.",
+      "fix_text": "Configure the system to set the appropriate group-ownership to the directories used by the systemd journal:\n\n$ sudo nano /usr/lib/tmpfiles.d/systemd.conf\n\nEdit the following lines of the configuration file:\n\nz /run/log/journal 2640 root systemd-journal - -\nz /var/log/journal 2640 root systemd-journal - -\n\nNote: The system must be restarted for these settings to take effect.",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "groups": [
+            "systemd-journal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270762",
+      "gid": "V-270762",
+      "rid": "SV-270762r1066775_rule",
+      "stig_id": "UBTU-24-700070",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the files used by the system journal to be group-owned by \"systemd-journal\".",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the /run/log/journal and /var/log/journal files are group-owned by \"systemd-journal\" with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type f -exec stat -c \"%n %G\" {} \\;\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system.journal systemd-journal\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000@0005f97cd4a8c9b5-f088232c3718485a.journal~ systemd-journal\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cd2a1e0a7-d58b848af46813a4.journal~ systemd-journal\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cb900e501-55ea053b7f75ae1c.journal~ systemd-journal\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000.journal systemd-journal\n\nIf any output returned is not group-owned by \"systemd-journal\", this is a finding.",
+      "fix_text": "Configure the system to set the appropriate group-ownership to the files used by the systemd journal:\n\nZ /run/log/journal/%m ~2640 root systemd-journal - -\nz /var/log/journal/%m 2640 root systemd-journal - -\nz /var/log/journal/%m/system.journal 0640 root systemd-journal - -\n\nNote: The system must be restarted for these settings to take effect.",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "file",
+          "groups": [
+            "systemd-journal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270763",
+      "gid": "V-270763",
+      "rid": "SV-270763r1066778_rule",
+      "stig_id": "UBTU-24-700080",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the directories used by the system journal to be owned by \"root\".",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the /run/log/journal and /var/log/journal directories are owned by \"root\" with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type d -exec stat -c \"%n %U\" {} \\;\n/run/log/journal root\n/var/log/journal root\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e root\n\nIf any output returned is not owned by \"root\", this is a finding.",
+      "fix_text": "Configure the system to set the appropriate ownership to the directories used by the systemd journal:\n\n$ sudo nano /usr/lib/tmpfiles.d/systemd.conf\n\nEdit the following lines of the configuration file:\n\nz /run/log/journal 2640 root systemd-journal - -\nz /var/log/journal 2640 root systemd-journal - -\n\nNote: The system must be restarted for these settings to take effect.",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270764",
+      "gid": "V-270764",
+      "rid": "SV-270764r1066781_rule",
+      "stig_id": "UBTU-24-700090",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the files used by the system journal to be owned by \"root\"",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify the /run/log/journal and /var/log/journal files are owned by \"root\" with the following command:\n\n$ sudo find /run/log/journal /var/log/journal  -type f -exec stat -c \"%n %U\" {} \\;\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system.journal root\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000@0005f97cd4a8c9b5-f088232c3718485a.journal~ root\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cd2a1e0a7-d58b848af46813a4.journal~ root\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/system@0005f97cb900e501-55ea053b7f75ae1c.journal~ root\n/var/log/journal/d5745ad455d34fb8b6f78be37c1fcd3e/user-1000.journal root\n\nIf any output returned is not owned by \"root\", this is a finding.",
+      "fix_text": "Configure the system to set the appropriate ownership to the files used by the systemd journal:\n\n$ sudo nano /usr/lib/tmpfiles.d/systemd.conf\n\nEdit the following lines of the configuration file:\n\nZ /run/log/journal/%m ~2640 root systemd-journal - -\nz /var/log/journal/%m 2640 root systemd-journal - -\nz /var/log/journal/%m/system.journal 0640 root systemd-journal - -\n\nNote: The system must be restarted for these settings to take effect.",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/run/log/journal",
+            "/var/log/journal"
+          ],
+          "recurse": true,
+          "type": "file",
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270765",
+      "gid": "V-270765",
+      "rid": "SV-270765r1066784_rule",
+      "stig_id": "UBTU-24-700100",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the /var/log directory to be group-owned by syslog.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify that Ubuntu 24.04 LTS configures the /var/log directory to be group-owned by \"syslog\" with the following command:\n\n$ stat -c \"%n %G\" /var/log\n/var/log syslog\n\nIf the \"/var/log\" directory is not group-owned by syslog, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have syslog group-own the /var/log directory with the following command:\n\n$ sudo chgrp syslog /var/log",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/var/log"
+          ],
+          "groups": [
+            "syslog"
+          ]
+        }
+      ]
+    },
+    {
       "id": "SV-270771",
       "gid": "V-270771",
       "rid": "SV-270771r1066802_rule",

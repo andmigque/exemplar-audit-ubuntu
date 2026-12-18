@@ -336,6 +336,16 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270751 | UBTU-24-600160 | low | | `file_contains` a `server` line, and `file_lines` `maxpoll` 16 or less on every `server` and `pool` line, in /etc/chrony* |
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
+| SV-270756 | UBTU-24-700010 | medium | | `file_mode` files under /var/log at most 7640, except `*[bw]tmp`, `*lastlog`, `history.log`, and `eipp.log.xz` |
+| SV-270757 | UBTU-24-700020 | medium | | `file_mode` directories under /run/log/journal and /var/log/journal at most 2640, files at most 0640 |
+| SV-270758 | UBTU-24-700030 | medium | | `file_mode` /usr/bin/journalctl at most 0740 |
+| SV-270759 | UBTU-24-700040 | medium | | `file_owner` /usr/bin/journalctl root |
+| SV-270760 | UBTU-24-700050 | medium | | `file_group` /usr/bin/journalctl root |
+| SV-270761 | UBTU-24-700060 | medium | | `file_group` directories under /run/log/journal and /var/log/journal systemd-journal |
+| SV-270762 | UBTU-24-700070 | medium | | `file_group` files under /run/log/journal and /var/log/journal systemd-journal |
+| SV-270763 | UBTU-24-700080 | medium | | `file_owner` directories under /run/log/journal and /var/log/journal root |
+| SV-270764 | UBTU-24-700090 | medium | | `file_owner` files under /run/log/journal and /var/log/journal root |
+| SV-270765 | UBTU-24-700100 | medium | | `file_group` /var/log syslog |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
 | SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
 | SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
@@ -473,6 +483,10 @@ Without auditd, `/var/log/audit/*` matches nothing, so SV-270827 and SV-270828 p
 
 SV-270826's check text exempts directories that are "Set Group ID up on execution (SGID) files and owned by a privileged account". The check reports every directory whose group is not root, as the check text's `find` lists them; a person decides whether a listed directory meets that exception.
 
+### 4.23 Log and journal modes
+
+SV-270756's `find -perm /137` reports a file with any bit outside 7640, so `max` is `7640`: the setuid, setgid, and sticky bits pass, as they do for `find`. Its note also excludes the history and `eipp.log.xz` files; this skill excludes `history.log` and `eipp.log.xz` by name, as MITRE's code does. SV-270757's directories may have up to 2640 and its files up to 0640, as its check text says, so the 2755 journal directories systemd creates are findings. SV-270758's check text says journalctl must be 740; this skill reads that as at most 0740, as MITRE's code does, so 0700 passes. A journal folder that does not exist is skipped, as `find` skips it.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -534,6 +548,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.19) |
 | SV-270752 | `makestep 1 -1` in `chrony.conf` | The same, and `timedatectl` reports NTP active and the clock synchronized | `makestep` only |
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
+| SV-270758 to SV-270760 | `stat` of `/usr/bin/journalctl` | Not applicable in containers | The file as it is |
+| SV-270761 to SV-270764 | `find /run/log/journal /var/log/journal -type d` or `-type f` | Not applicable in containers; `find -L`, which follows links | lstat, links not followed, as the check text's `find` |
 | SV-270771 | `dmesg` shows NX active, or `flags` has `nx` | `dmesg` shows NX active | `flags` has `nx` (section 4.14) |
 | SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
