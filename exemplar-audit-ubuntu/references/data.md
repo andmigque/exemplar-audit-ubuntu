@@ -128,7 +128,7 @@ Host names are not resolved, so the check makes no network request.
 |---|---|
 | `rules` | Audit rules in `auditctl` syntax, such as `-w /etc/passwd -p wa -k identity` |
 
-Runs `auditctl -l` once per run. A finding for each rule that no loaded rule covers. A loaded rule covers a required one when both have the same `-a` action, `-w` path, and `-F` and `-C` conditions, the loaded `-p` letters include the required ones, and the loaded `-S` syscalls include the required ones; `-S all`, or no `-S`, includes every syscall. Keys (`-k` and `-F key=`) are ignored, as the check texts allow. Loaded rules that differ only in syscalls count as one, so a rule split over several lines still covers. The unset login ID matches whether it is written `-1`, `4294967295`, or `unset`. On a 32-bit machine, rules with `-F arch=b64` are skipped, as the check texts' notes allow.
+Runs `auditctl -l` once per run. A finding for each rule that no loaded rule covers. A loaded rule covers a required one when both have the same `-a` action, `-w` path, and `-F` and `-C` conditions, the loaded `-p` letters include the required ones, and the loaded `-S` syscalls include the required ones; `-S all`, or no `-S`, includes every syscall. Keys (`-k` and `-F key=`) are ignored, as the check texts allow. Loaded rules that differ only in syscalls count as one, so a rule split over several lines still covers. The unset login ID matches whether it is written `-1`, `4294967295`, or `unset`. A `-w` path matches with or without a trailing slash, as `/etc/cron.d` and `/etc/cron.d/` name the same directory. On a 32-bit machine, rules with `-F arch=b64` are skipped, as the check texts' notes allow.
 
 `auditctl -l` needs root and the kernel audit system; without them the check is an error. A rule that does not parse stops the run with exit 7.
 
@@ -217,6 +217,13 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270810 | UBTU-24-900590 | medium | | `audit_rule` `-w /var/log/wtmp -p wa` |
+| SV-270811 | UBTU-24-900600 | medium | | `audit_rule` `-w /var/run/utmp -p wa` |
+| SV-270812 | UBTU-24-900610 | medium | | `audit_rule` `-w /var/log/btmp -p wa` |
+| SV-270813 | UBTU-24-900730 | medium | | `audit_rule` `-w /sbin/modprobe -p x` |
+| SV-270814 | UBTU-24-900740 | medium | | `audit_rule` `-w /bin/kmod -p x` |
+| SV-270815 | UBTU-24-900750 | medium | | `audit_rule` `-w /usr/sbin/fdisk -p x` |
+| SV-274870 | UBTU-24-200270 | medium | | `audit_rule` `-w /etc/cron.d -p wa` and `-w /var/spool/cron -p wa` |
 
 ### 4.1 Applicability
 
@@ -239,6 +246,10 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 Audit watch paths
+
+SV-270810 to SV-270815 and SV-274870 require the watch path in the check text's example, such as `/sbin/modprobe`. The check text's `grep` would also accept a rule that only contains the path, such as `-w /usr/sbin/modprobe`, or any rule that mentions `kmod` or `fdisk`; this skill requires the example's path and permissions. SV-274870's fix text writes `/etc/cron.d/` and `/var/spool/cron/` with a trailing slash, which `audit_rule` matches (section 3.9).
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -254,6 +265,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270810 to SV-270815, SV-274870 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
