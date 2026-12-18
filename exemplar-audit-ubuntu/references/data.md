@@ -354,6 +354,16 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270772 | UBTU-24-700310 | medium |  | `kernel_parameter` kernel.randomize_va_space 2; `setting` no saved value but 2 in /etc/sysctl.conf and /etc/sysctl.d |
 | SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
 | SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
+| SV-270780 | UBTU-24-900090 | medium | | `audit_rule` /usr/bin/mount execution |
+| SV-270781 | UBTU-24-900100 | medium | | `audit_rule` /usr/bin/umount execution |
+| SV-270782 | UBTU-24-900110 | medium | | `audit_rule` /usr/bin/ssh-agent execution |
+| SV-270783 | UBTU-24-900120 | medium | | `audit_rule` /usr/lib/openssh/ssh-keysign execution |
+| SV-270784 | UBTU-24-900130 | medium | | `audit_rule` setxattr, fsetxattr, lsetxattr, removexattr, fremovexattr, and lremovexattr, for `auid>=1000` and for `auid=0`, b32 and b64 |
+| SV-270785 | UBTU-24-900140 | medium | | `audit_rule` chown, fchown, fchownat, and lchown, b32 and b64 |
+| SV-270786 | UBTU-24-900150 | medium | | `audit_rule` chmod, fchmod, and fchmodat, b32 and b64 |
+| SV-270787 | UBTU-24-900160 | medium | | `audit_rule` creat, open, openat, open_by_handle_at, truncate, and ftruncate failing with `-EPERM` and with `-EACCES`, b32 and b64 |
+| SV-270788 | UBTU-24-900170 | medium | | `audit_rule` /usr/bin/sudo execution |
+| SV-270789 | UBTU-24-900180 | medium | | `audit_rule` /usr/bin/sudoedit execution |
 | SV-270790 | UBTU-24-900190 | medium | | `audit_rule` /usr/bin/chsh execution |
 | SV-270791 | UBTU-24-900200 | medium | | `audit_rule` /usr/bin/newgrp execution |
 | SV-270792 | UBTU-24-900210 | medium | | `audit_rule` /usr/bin/chcon execution |
@@ -568,6 +578,9 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270758 to SV-270760 | `stat` of `/usr/bin/journalctl` | Not applicable in containers | The file as it is |
 | SV-270761 to SV-270764 | `find /run/log/journal /var/log/journal -type d` or `-type f` | Not applicable in containers; `find -L`, which follows links | lstat, links not followed, as the check text's `find` |
 | SV-270771 | `dmesg` shows NX active, or `flags` has `nx` | `dmesg` shows NX active | `flags` has `nx` (section 4.14) |
+| SV-270780 to SV-270789 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270784 | Rules for `auid>=1000` and for `auid=0` | Rules whose fields, taken together, include `auid>=1000` and `auid!=-1`; no `auid=0` rule | Both rules, for each architecture |
+| SV-270787 | Rules for failures with `-EPERM` and with `-EACCES` | Rules for the syscalls with `auid>=1000` and `auid!=-1`; no `exit` condition | Both rules, for each architecture |
 | SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
