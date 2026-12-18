@@ -217,6 +217,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270790 | UBTU-24-900190 | medium | | `audit_rule` /usr/bin/chsh execution |
+| SV-270791 | UBTU-24-900200 | medium | | `audit_rule` /usr/bin/newgrp execution |
+| SV-270792 | UBTU-24-900210 | medium | | `audit_rule` /usr/bin/chcon execution |
+| SV-270793 | UBTU-24-900220 | medium | | `audit_rule` /sbin/apparmor_parser execution |
+| SV-270794 | UBTU-24-900230 | medium | | `audit_rule` /usr/bin/setfacl execution |
+| SV-270795 | UBTU-24-900240 | medium | | `audit_rule` /usr/bin/chacl execution |
+| SV-270796 | UBTU-24-900250 | medium | | `audit_rule` `-w /var/log/faillog -p wa` |
+| SV-270797 | UBTU-24-900260 | medium | | `audit_rule` `-w /var/log/lastlog -p wa` |
+| SV-270798 | UBTU-24-900270 | medium | | `audit_rule` /usr/bin/passwd execution |
+| SV-270799 | UBTU-24-900280 | medium | | `audit_rule` /sbin/unix_update execution |
 
 ### 4.1 Applicability
 
@@ -254,6 +264,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
