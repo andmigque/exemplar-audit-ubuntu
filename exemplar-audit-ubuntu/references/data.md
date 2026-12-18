@@ -1,0 +1,153 @@
+# Data
+
+## 1. Files
+
+| File | Holds |
+|---|---|
+| `config/controls.json` | The STIG controls this skill audits, each with DISA's text and its checks |
+| `config/controls.schema.json` | The JSON Schema (Draft 2020-12) every run validates against |
+
+Both ship with the skill. Nothing is downloaded.
+
+## 2. Fields
+
+### 2.1 info
+
+| Field | Value |
+|---|---|
+| `title` | `Canonical Ubuntu 24.04 LTS STIG` |
+| `release` | `Version 1, Release 4` |
+| `benchmark_date` | `22 Jan 2026` |
+
+### 2.2 controls
+
+| Field | Value |
+|---|---|
+| `id` | The rule ID, such as `SV-270714` |
+| `gid` | The group ID, such as `V-270714` |
+| `rid` | The rule ID with its revision, such as `SV-270714r1134808_rule` |
+| `stig_id` | DISA's STIG ID, such as `UBTU-24-300028` |
+| `gtitle` | The Security Requirements Guide requirement, such as `SRG-OS-000480-GPOS-00227` |
+| `severity` | `high` (CAT I), `medium` (CAT II), or `low` (CAT III) |
+| `title` | The requirement, word for word |
+| `description` | Why the requirement exists, word for word |
+| `check_text` | DISA's manual check, word for word |
+| `fix_text` | DISA's fix, word for word |
+| `cci` | The Control Correlation Identifiers the rule maps to |
+| `nist` | The NIST SP 800-53 controls the rule maps to |
+| `requires_package` | Optional. The package the control applies to; when it is not installed, the control is `not_applicable` and no check runs |
+| `checks` | One or more checks, each one of the kinds in section 3. Evidence from any check makes the control a finding |
+
+Every field except `requires_package` and `checks` is copied from the MITRE control file of the same rule ID, at tag v1.4.2.
+
+## 3. Kinds of check
+
+Each kind is one class in `scripts/audit_cli.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+
+### 3.1 file_lacks
+
+| Field | Value |
+|---|---|
+| `files` | Absolute paths of the files to read |
+| `text` | The text that makes a line a finding |
+
+A finding when any line of any file contains `text`, in any letter case, comment lines included, as `grep -i` finds it. A missing or unreadable file is an error.
+
+### 3.2 file_contains
+
+| Field | Value |
+|---|---|
+| `files` | Absolute paths of the files to read |
+| `pattern` | A Python regular expression, matched against each line |
+
+A finding when no line of any file matches `pattern`. A missing file has no lines. An unreadable file is an error.
+
+### 3.3 file_sha256
+
+| Field | Value |
+|---|---|
+| `file` | The absolute path of the file |
+| `sha256` | The expected SHA-256, in lowercase hex |
+
+A finding when the file is missing or its SHA-256 differs.
+
+### 3.4 package_absent and package_present
+
+| Field | Value |
+|---|---|
+| `package` | The exact package name |
+
+`package_absent` is a finding when the package is installed; `package_present` is a finding when it is not. Packages in the `not-installed` and `config-files` dpkg states are not installed. The package database is read once per run with `dpkg-query`.
+
+### 3.5 service_enabled and service_active
+
+| Field | Value |
+|---|---|
+| `service` | The systemd unit name |
+
+A finding when `systemctl is-enabled` reports anything but `enabled`, or `systemctl is-active` reports anything but `active`. When systemctl reports no state, as `is-active` does on a machine where systemd is not PID 1, the check is an error.
+
+### 3.6 aide_check
+
+| Field | Value |
+|---|---|
+| `config` | The absolute path of the AIDE configuration |
+
+Runs `aide -c <config> --check`. A finding when aide exits above 7. Exits 0 to 7 mean the check ran: 1 to 7 report added, removed, or changed files, as DISA's example output "AIDE found differences between database and filesystem!!" shows. The check reads the whole file system and can take minutes.
+
+### 3.7 ufw_active
+
+No fields. Runs `ufw status`. A finding when ufw is not installed, the command fails, or it does not print `Status: active`.
+
+## 4. Controls
+
+| Rule ID | STIG ID | Severity | Requires | Checks |
+|---|---|---|---|---|
+| SV-270645 | UBTU-24-100010 | low | | `package_absent` systemd-timesyncd |
+| SV-270646 | UBTU-24-100020 | low | | `package_absent` ntp |
+| SV-270647 | UBTU-24-100030 | high | | `package_absent` telnetd |
+| SV-270648 | UBTU-24-100040 | high | | `package_absent` rsh-server |
+| SV-270649 | UBTU-24-100100 | medium | | `package_present` aide |
+| SV-270650 | UBTU-24-100110 | medium | aide | `aide_check` /etc/aide/aide.conf |
+| SV-270651 | UBTU-24-100120 | medium | aide | `file_sha256` /etc/aide/aide.conf; `file_contains` `aide` in the AIDE cron script or timer unit |
+| SV-270652 | UBTU-24-100130 | medium | | `file_contains` `SILENTREPORTS=no` in /etc/default/aide |
+| SV-270653 | UBTU-24-100200 | medium | | `package_present`, `service_enabled`, `service_active` rsyslog |
+| SV-270654 | UBTU-24-100300 | medium | | `package_present` ufw |
+| SV-270655 | UBTU-24-100310 | medium | | `ufw_active` |
+| SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+
+### 4.1 Applicability
+
+SV-270650 and SV-270651 require aide, because DISA's check text makes them not applicable without AIDE. SV-270652's check text has no such exception, so without AIDE `/etc/default/aide` is missing and the control is a finding.
+
+### 4.2 The AIDE baseline hash
+
+SV-270651's `sha256` is the hash in DISA's check text. The `aide.conf` shipped in the Ubuntu 24.04 aide-common package, version 0.18.6-2ubuntu0.1, has the same SHA-256.
+
+### 4.3 The AIDE schedule
+
+SV-270651 passes its schedule check when a line with `aide`, in any letter case, is in `/etc/cron.daily/dailyaidecheck`, `/etc/systemd/system/dailyaidecheck.timer`, or `/usr/lib/systemd/system/dailyaidecheck.timer`. These are the cron script and timer unit aide-common installs. DISA's check also accepts any cron file that mentions aide, and lists running timers with systemctl. This check reads the files, so it works without systemd running.
+
+## 5. Differences from MITRE's checks
+
+The checks follow DISA's `check_text`. Where MITRE's InSpec code tests something else, this skill follows DISA:
+
+| Rule ID | DISA's check | MITRE's InSpec code | This skill |
+|---|---|---|---|
+| SV-270647 | `dpkg -l \| grep telnetd` | `package('telnet-server')`, a name DISA's check does not use | `telnetd` installed |
+| SV-270649 | AIDE installed | AIDE installed, and `aide --check` output | AIDE installed |
+| SV-270650 | `aide --check` fails | `aide --check` exits 0, so any changed file fails | aide exits above 7 |
+| SV-270651 | SHA-256 of `aide.conf` matches the package | SHA-1 compared with `b5c99edb28d39b84f76a523a15dca80f0d609fee`; the SHA-1 of `aide.conf` in aide-common 0.18.6-2ubuntu0.1 is `fd3617557c77f68ce41da2a7e1907b50c6ca1b08` | DISA's SHA-256 |
+| SV-270653 | rsyslog installed, enabled, and active | rsyslog installed | Installed, enabled, and active |
+| SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
+| SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+
+MITRE also marks SV-270649 to SV-270655 not applicable inside containers. DISA's check text has no container exception, and this skill audits the machine it runs on as it is.
+
+## 6. Adding a control
+
+1. Copy its text and tags from the MITRE control file into a new entry in `config/controls.json`, in rule ID order.
+2. Write its `checks` with existing kinds that test what DISA's `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package.
+3. Run `python scripts/audit_cli.py run <rule ID>` and compare the result with DISA's manual check run by hand.
+
+A control no kind can test needs a new kind: a new class in `scripts/audit_cli.py`, an entry in `Auditor.CHECKS`, and a `$defs` entry in the schema, referenced from `checks`.

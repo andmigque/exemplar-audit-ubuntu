@@ -1,0 +1,339 @@
+{
+  "info": {
+    "title": "Canonical Ubuntu 24.04 LTS STIG",
+    "release": "Version 1, Release 4",
+    "benchmark_date": "22 Jan 2026"
+  },
+  "controls": [
+    {
+      "id": "SV-270645",
+      "gid": "V-270645",
+      "rid": "SV-270645r1068357_rule",
+      "stig_id": "UBTU-24-100010",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must not have the \"systemd-timesyncd\" package installed.",
+      "description": "Inaccurate time stamps make it more difficult to correlate events and can lead to an inaccurate analysis. Determining the correct time a particular event occurred on a system is critical when conducting forensic analysis and investigating system events. Sources outside the configured acceptable allowance (drift) may be inaccurate.\n\nOrganizations must consider endpoints that may not have regular access to the authoritative time server (e.g., mobile, teleworking, and tactical endpoints).",
+      "check_text": "Verify the \"systemd-timesyncd\" package is not installed with the following command:\n\n$ dpkg -l | grep systemd-timesyncd\n\nIf the \"systemd-timesyncd\" package is installed, this is a finding.",
+      "fix_text": "The \"systemd-timesyncd\" package will be uninstalled as part of the \"chrony\" package install. Purge the remaining configuration files for \"systemd-timesyncd\" from Ubuntu 24.04 LTS:\n\n$ sudo apt-get purge systemd-timesyncd",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "package_absent",
+          "package": "systemd-timesyncd"
+        }
+      ]
+    },
+    {
+      "id": "SV-270646",
+      "gid": "V-270646",
+      "rid": "SV-270646r1068358_rule",
+      "stig_id": "UBTU-24-100020",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must not have the \"ntp\" package installed.",
+      "description": "Inaccurate time stamps make it more difficult to correlate events and can lead to an inaccurate analysis. Determining the correct time a particular event occurred on a system is critical when conducting forensic analysis and investigating system events. Sources outside the configured acceptable allowance (drift) may be inaccurate.\n\nOrganizations must consider endpoints that may not have regular access to the authoritative time server (e.g., mobile, teleworking, and tactical endpoints).",
+      "check_text": "Verify the \"ntp\" package is not installed with the following command:\n\n$ dpkg -l | grep ntp\n\nIf the \"ntp\" package is installed, this is a finding.",
+      "fix_text": "Uninstall the \"ntp\" package using the following command:\n\n$ sudo apt remove ntp\n\nIf there are additional configuration files on the system that must be removed, the following command can be used instead:\n\n$ sudo apt-get purge ntp",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "package_absent",
+          "package": "ntp"
+        }
+      ]
+    },
+    {
+      "id": "SV-270647",
+      "gid": "V-270647",
+      "rid": "SV-270647r1066430_rule",
+      "stig_id": "UBTU-24-100030",
+      "gtitle": "SRG-OS-000074-GPOS-00042",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not have the telnet package installed.",
+      "description": "Remote access services, such as those providing remote access to network devices and information systems, which lack automated control capabilities, increase risk and make remote user access management difficult at best.\n\nRemote access is access to DOD nonpublic information systems by an authorized user (or an information system) communicating through an external, nonorganization-controlled network. Remote access methods include, for example, dial-up, broadband, and wireless.\n\nUbuntu 24.04 LTS functionality (e.g., RDP) must be capable of taking enforcement action if the audit reveals unauthorized activity. Automated control of remote access sessions allows organizations to ensure ongoing compliance with remote access policies by enforcing connection rules of remote access applications on a variety of information system components (e.g., servers, workstations, notebook computers, smartphones, and tablets).",
+      "check_text": "Verify the telnet package is not installed on Ubuntu 24.04 LTS with the following command:\n\n$ dpkg -l | grep telnetd\n\nIf the telnetd package is installed, this is a finding.",
+      "fix_text": "Remove the telnet package from Ubuntu 24.04 LTS with the following command:\n\n$ sudo apt remove telnetd",
+      "cci": [
+        "CCI-000381",
+        "CCI-000197"
+      ],
+      "nist": [
+        "CM-7 a",
+        "IA-5 (1) (c)"
+      ],
+      "checks": [
+        {
+          "kind": "package_absent",
+          "package": "telnetd"
+        }
+      ]
+    },
+    {
+      "id": "SV-270648",
+      "gid": "V-270648",
+      "rid": "SV-270648r1066433_rule",
+      "stig_id": "UBTU-24-100040",
+      "gtitle": "SRG-OS-000095-GPOS-00049",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not have the rsh-server package installed.",
+      "description": "It is detrimental for operating systems to provide, or install by default, functionality exceeding requirements or mission objectives. These unnecessary capabilities or services are often overlooked and therefore, may remain unsecured. They increase the risk to the platform by providing additional attack vectors.\n\nOperating systems are capable of providing a wide variety of functions and services. Some of the functions and services, provided by default, may not be necessary to support essential organizational operations (e.g., key missions, functions).\n\nExamples of nonessential capabilities include, but are not limited to, games, software packages, tools, and demonstration software, not related to requirements or providing a wide array of functionality not required for every mission, but which cannot be disabled.",
+      "check_text": "Verify the rsh-server package is installed with the following command:\n\n$ dpkg -l | grep rsh-server\n\nIf the rsh-server package is installed, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to disable nonessential capabilities by removing the rsh-server package from the system with the following command:\n\n$ sudo apt remove rsh-server",
+      "cci": [
+        "CCI-000381"
+      ],
+      "nist": [
+        "CM-7 a"
+      ],
+      "checks": [
+        {
+          "kind": "package_absent",
+          "package": "rsh-server"
+        }
+      ]
+    },
+    {
+      "id": "SV-270649",
+      "gid": "V-270649",
+      "rid": "SV-270649r1067136_rule",
+      "stig_id": "UBTU-24-100100",
+      "gtitle": "SRG-OS-000445-GPOS-00199",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must use a file integrity tool to verify correct operation of all security functions.",
+      "description": "Without verification, security functions may not operate correctly and the failure may go unnoticed. Security function is defined as the hardware, software, and/or firmware of the information system responsible for enforcing the system security policy and supporting the isolation of code and data on which the protection is based. Security functionality includes, but is not limited to, establishing system accounts, configuring access authorizations (i.e., permissions, privileges), setting events to be audited, and setting intrusion detection parameters.\n\nThis requirement applies to Ubuntu 24.04 LTS performing security function verification/testing and/or systems and environments that require this functionality.",
+      "check_text": "Verify that Advanced Intrusion Detection Environment (AIDE) is installed and verifies the correct operation of all security functions with the following command:\n\n$ dpkg -l | grep aide\nii  aide     0.18.6-2build2     amd64     Advanced Intrusion Detection Environment - dynamic binary\nii  aide-common     0.18.6-2build2     all     Advanced Intrusion Detection Environment - Common files\n\nIf AIDE is not installed, ask the system administrator how file integrity checks are performed on the system.\n\nIf there is no application installed to perform integrity checks, this is a finding.",
+      "fix_text": "Install the \"AIDE\" file integrity package:\n\n$ sudo apt install -y aide",
+      "cci": [
+        "CCI-002696",
+        "CCI-001744"
+      ],
+      "nist": [
+        "SI-6 a",
+        "CM-3 (5)"
+      ],
+      "checks": [
+        {
+          "kind": "package_present",
+          "package": "aide"
+        }
+      ]
+    },
+    {
+      "id": "SV-270650",
+      "gid": "V-270650",
+      "rid": "SV-270650r1155241_rule",
+      "stig_id": "UBTU-24-100110",
+      "gtitle": "SRG-OS-000445-GPOS-00199",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure AIDE to perform file integrity checking on the file system if installed.",
+      "description": "Without verification, security functions may not operate correctly and the failure may go unnoticed. Security function is defined as the hardware, software, and/or firmware of the information system responsible for enforcing the system security policy and supporting the isolation of code and data on which the protection is based. Security functionality includes, but is not limited to, establishing system accounts, configuring access authorizations (i.e., permissions, privileges), setting events to be audited, and setting intrusion detection parameters.\n\nThis requirement applies to Ubuntu 24.04 LTS performing security function verification/testing and/or systems and environments that require this functionality.",
+      "check_text": "Note: If a file integrity tool other than Advanced Intrusion Detection Environment (AIDE) is employed, this requirement is not applicable.\n\nVerify AIDE is configured on the system by performing a manual check:\n\n$ sudo aide -c /etc/aide/aide.conf --check\n\nExample output:\n...\nStart timestamp: 2024-10-30 14:22:38 -0400 (AIDE 0.18.6)\nAIDE found differences between database and filesystem!!\n...\n\nIf AIDE is being used for system file integrity checking and the command fails, this is a finding.",
+      "fix_text": "Initialize the AIDE package (this may take a few minutes):\n$ sudo aideinit\nRunning aide --init...\n\nThe new database will need to be renamed to be read by AIDE:\n$ sudo cp -p /var/lib/aide/aide.db.new /var/lib/aide/aide.db\n\nPerform a manual check:\n$ sudo aide -c /etc/aide/aide.conf --check\n\nExample output:\n...\nStart timestamp: 2024-10-30 14:22:38 -0400 (AIDE 0.18.6)\nAIDE found differences between database and filesystem!!\n...\n\nDone.",
+      "cci": [
+        "CCI-002696"
+      ],
+      "nist": [
+        "SI-6 a"
+      ],
+      "requires_package": "aide",
+      "checks": [
+        {
+          "kind": "aide_check",
+          "config": "/etc/aide/aide.conf"
+        }
+      ]
+    },
+    {
+      "id": "SV-270651",
+      "gid": "V-270651",
+      "rid": "SV-270651r1068395_rule",
+      "stig_id": "UBTU-24-100120",
+      "gtitle": "SRG-OS-000446-GPOS-00200",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that the script which runs each 30 days or less to check file integrity is the default one.",
+      "description": "Without verification, security functions may not operate correctly and the failure may go unnoticed. Security function is defined as the hardware, software, and/or firmware of the information system responsible for enforcing the system security policy and supporting the isolation of code and data on which the protection is based. Security functionality includes, but is not limited to, establishing system accounts, configuring access authorizations (i.e., permissions, privileges), setting events to be audited, and setting intrusion detection parameters.\n\nNotifications provided by information systems include, for example, electronic alerts to system administrators, messages to local computer consoles, and/or hardware indications, such as lights.\n\nThis requirement applies to Ubuntu 24.04 LTS performing security function verification/testing and/or systems and environments that require this functionality.",
+      "check_text": "Note: If AIDE is not installed, this finding is not applicable.\n\nCheck the AIDE configuration file integrity installed on the system (the default configuration file is located at /etc/aide/aide.conf or in /etc/aide/aide.conf.d/) with the following command:\n$ sudo sha256sum /etc/aide/aide.conf\nf3bbea2552f2c5b475627850d8a5fba1659df6466986d5a18948d9821ecbe491  /etc/aide/aide.conf\n\nDownload the original aide-common package in the /tmp directory:\n$ cd /tmp; apt download aide-common\n\nGenerate the checksum from the aide.conf file in the downloaded .deb package:\n$ sudo dpkg-deb --fsys-tarfile /tmp/aide-common_0.18.6-2build2_all.deb | tar -xO ./usr/share/aide/config/aide/aide.conf | sha256sum\nf3bbea2552f2c5b475627850d8a5fba1659df6466986d5a18948d9821ecbe491  -\n\nIf the checksums of the system file (/etc/aide/aide.conf) and the extracted file do not match, this is a finding.\n\nTo verify the frequency of the file integrity checks, inspect the contents of the scheduled jobs as follows:\n\nChecking scheduled cron jobs:\n$ grep -r aide /etc/cron* /etc/crontab\n/etc/cron.daily/dailyaidecheck:SCRIPT=\"/usr/share/aide/bin/dailyaidecheck\"\n\nChecking the systemd timer (this will show when the next scheduled run occurs and the last time the AIDE check was triggered):\n$ sudo systemctl list-timers | grep aide\nThu 2024-10-31 02:01:58 EDT           10h Wed 2024-10-30 13:47:41 EDT            - dailyaidecheck.timer           dailyaidecheck.service\n\nThe contents of these files can be inspected with the following commands:\n$ sudo systemctl cat dailyaidecheck.timer\n$ sudo systemctl cat dailyaidecheck.service\n\nIf there is no AIDE script file in the cron directories or in the systemd timer, this is a finding.",
+      "fix_text": "The cron file for AIDE is fairly complex as it creates the report. This file is installed with the \"aide-common\" package, and the default can be restored by copying it from the package:\n\nDownload the original package to the /tmp dir:\n\n$ cd /tmp; apt download aide-common\n\nExtract the aide script to its original place:\n\n$ dpkg-deb --fsys-tarfile /tmp/aide-common_*.deb | sudo tar -x --wildcards ./usr/share/aide/config/cron.daily/dailyaidecheck* -C /\n\nCopy it to the cron.daily directory:\n\n$  sudo cp -f /usr/share/aide/config/cron.daily/aide /etc/cron.daily/dailyaidecheck*",
+      "cci": [
+        "CCI-002699"
+      ],
+      "nist": [
+        "SI-6 b"
+      ],
+      "requires_package": "aide",
+      "checks": [
+        {
+          "kind": "file_sha256",
+          "file": "/etc/aide/aide.conf",
+          "sha256": "f3bbea2552f2c5b475627850d8a5fba1659df6466986d5a18948d9821ecbe491"
+        },
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/cron.daily/dailyaidecheck",
+            "/etc/systemd/system/dailyaidecheck.timer",
+            "/usr/lib/systemd/system/dailyaidecheck.timer"
+          ],
+          "pattern": "(?i)aide"
+        }
+      ]
+    },
+    {
+      "id": "SV-270652",
+      "gid": "V-270652",
+      "rid": "SV-270652r1067138_rule",
+      "stig_id": "UBTU-24-100130",
+      "gtitle": "SRG-OS-000447-GPOS-00201",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must notify designated personnel if baseline configurations are changed in an unauthorized manner. The file integrity tool must notify the system administrator (SA) when changes to the baseline configuration or anomalies in the operation of any security functions are discovered.",
+      "description": "check",
+      "check_text": "Verify that Advanced Intrusion Detection Environment (AIDE) notifies the SA when anomalies in the operation of any security functions are discovered with the following command:\n\n$ grep SILENTREPORTS /etc/default/aide\nSILENTREPORTS=no\n\nIf \"SILENTREPORTS\" is set to \"yes\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to notify designated personnel if baseline configurations are changed in an unauthorized manner.\n\nModify the \"SILENTREPORTS\" parameter in the \"/etc/default/aide\" file with a value of \"no\" if it does not already exist as follows:\n\nSILENTREPORTS=no",
+      "cci": [
+        "CCI-001744",
+        "CCI-002699",
+        "CCI-002702"
+      ],
+      "nist": [
+        "CM-3 (5)",
+        "SI-6 b",
+        "SI-6 d"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/default/aide"
+          ],
+          "pattern": "^\\s*SILENTREPORTS=([\"']?)no\\1\\s*$"
+        }
+      ]
+    },
+    {
+      "id": "SV-270653",
+      "gid": "V-270653",
+      "rid": "SV-270653r1067141_rule",
+      "stig_id": "UBTU-24-100200",
+      "gtitle": "SRG-OS-000269-GPOS-00103",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured to preserve log records from failure events.",
+      "description": "Failure to a known state can address safety or security in accordance with the mission/business needs of the organization. Failure to a known secure state helps prevent a loss of confidentiality, integrity, or availability in the event of a failure of the information system or a component of the system.\n\nPreserving operating system state information helps to facilitate operating system restart and return to the operational mode of the organization with least disruption to mission/business processes.",
+      "check_text": "Verify the log service is installed properly with the following command:\n\n$ dpkg -l | grep rsyslog\nii  rsyslog     8.2312.0-3ubuntu9      amd64     reliable system and kernel logging daemon\n\nIf the \"rsyslog\" package is not installed, this is a finding.\n\nCheck that the log service is enabled with the following command:\n\n$ systemctl is-enabled rsyslog\nenabled\n\nIf the command above returns \"disabled\", this is a finding.\n\nCheck that the log service is properly running and active on the system with the following command:\n\n$ systemctl is-active rsyslog\nactive\n\nIf the command above returns \"inactive\", this is a finding.",
+      "fix_text": "Configure the log service to collect failure events.\n\nInstall the log service (if the log service is not already installed) with the following command:\n\n$ sudo apt install -y rsyslog\n\nEnable the log service with the following command:\n\n$ sudo systemctl enable --now rsyslog",
+      "cci": [
+        "CCI-000366",
+        "CCI-000154",
+        "CCI-001851",
+        "CCI-001665"
+      ],
+      "nist": [
+        "CM-6 b",
+        "AU-6 (4)",
+        "AU-4 (1)",
+        "SC-24"
+      ],
+      "checks": [
+        {
+          "kind": "package_present",
+          "package": "rsyslog"
+        },
+        {
+          "kind": "service_enabled",
+          "service": "rsyslog"
+        },
+        {
+          "kind": "service_active",
+          "service": "rsyslog"
+        }
+      ]
+    },
+    {
+      "id": "SV-270654",
+      "gid": "V-270654",
+      "rid": "SV-270654r1067143_rule",
+      "stig_id": "UBTU-24-100300",
+      "gtitle": "SRG-OS-000297-GPOS-00115",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have an application firewall installed in order to control remote access methods.",
+      "description": "Remote access services, such as those providing remote access to network devices and information systems, which lack automated control capabilities, increase risk, and make remote user access management difficult at best.\n\nRemote access is access to DOD nonpublic information systems by an authorized user (or an information system) communicating through an external, nonorganization-controlled network. Remote access methods include, for example, dial-up, broadband, and wireless.\n\nUbuntu 24.04 LTS functionality (e.g., RDP) must be capable of taking enforcement action if the audit reveals unauthorized activity. Automated control of remote access sessions allows organizations to ensure ongoing compliance with remote access policies by enforcing connection rules of remote access applications on a variety of information system components (e.g., servers, workstations, notebook computers, smartphones, and tablets).",
+      "check_text": "Verify that the Uncomplicated Firewall (ufw) is installed with the following command:\n\n$ dpkg -l | grep ufw\nii  ufw         0.36.2-6     all     program for managing a Netfilter firewall\n\nIf the \"ufw\" package is not installed, ask the system administrator if another application firewall is installed.\n\nIf no application firewall is installed, this is a finding.",
+      "fix_text": "Install the ufw by using the following command:\n\n$ sudo apt install -y ufw",
+      "cci": [
+        "CCI-000382",
+        "CCI-002314"
+      ],
+      "nist": [
+        "CM-7 b",
+        "AC-17 (1)"
+      ],
+      "checks": [
+        {
+          "kind": "package_present",
+          "package": "ufw"
+        }
+      ]
+    },
+    {
+      "id": "SV-270655",
+      "gid": "V-270655",
+      "rid": "SV-270655r1067145_rule",
+      "stig_id": "UBTU-24-100310",
+      "gtitle": "SRG-OS-000297-GPOS-00115",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enable and run the Uncomplicated Firewall (ufw).",
+      "description": "Remote access services, such as those providing remote access to network devices and information systems, which lack automated control capabilities, increase risk, and make remote user access management difficult at best.\n\nRemote access is access to DOD nonpublic information systems by an authorized user (or an information system) communicating through an external, nonorganization-controlled network. Remote access methods include, for example, dial-up, broadband, and wireless.\n\nUbuntu 24.04 LTS functionality (e.g., RDP) must be capable of taking enforcement action if the audit reveals unauthorized activity. Automated control of remote access sessions allows organizations to ensure ongoing compliance with remote access policies by enforcing connection rules of remote access applications on a variety of information system components (e.g., servers, workstations, notebook computers, smartphones, and tablets).",
+      "check_text": "Verify the ufw is enabled on the system with the following command:\n\n$ sudo ufw status\nStatus: active\n\nIf the above command returns the status as \"inactive\" or any type of error, this is a finding.\n\nIf the ufw is not installed, ask the system administrator if another application firewall is installed. If a different firewall is active on the system, this is not a finding.",
+      "fix_text": "Enable the ufw by using the following command:\n\n$ sudo ufw enable\n\nNote: Enabling the firewall will potentially disrupt ssh sessions.",
+      "cci": [
+        "CCI-002314"
+      ],
+      "nist": [
+        "AC-17 (1)"
+      ],
+      "checks": [
+        {
+          "kind": "ufw_active"
+        }
+      ]
+    },
+    {
+      "id": "SV-270714",
+      "gid": "V-270714",
+      "rid": "SV-270714r1134808_rule",
+      "stig_id": "UBTU-24-300028",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not allow accounts configured in Pluggable Authentication Modules (PAM) with blank or null passwords.",
+      "description": "If an account has an empty password, anyone could log on and run commands with the privileges of that account. Accounts with empty passwords must never be used in operational environments.",
+      "check_text": "To verify null passwords cannot be used, run the following command:\n\n$ grep nullok /etc/pam.d/common-password /etc/pam.d/common-auth\n\nIf this produces any output, this is a finding.",
+      "fix_text": "If an account is configured for password authentication but does not have an assigned password, it is possible to log on to the account without authenticating.\n\nRemove any instances of the \"nullok\" option in \"/etc/pam.d/common-password\" to prevent logons with empty passwords.",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_lacks",
+          "files": [
+            "/etc/pam.d/common-password",
+            "/etc/pam.d/common-auth"
+          ],
+          "text": "nullok"
+        }
+      ]
+    }
+  ]
+}
