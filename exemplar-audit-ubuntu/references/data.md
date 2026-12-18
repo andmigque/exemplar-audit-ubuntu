@@ -290,6 +290,16 @@ A rule covers a port when it is inbound, its action is `limit` or `deny`, with o
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
+| SV-270790 | UBTU-24-900190 | medium | | `audit_rule` /usr/bin/chsh execution |
+| SV-270791 | UBTU-24-900200 | medium | | `audit_rule` /usr/bin/newgrp execution |
+| SV-270792 | UBTU-24-900210 | medium | | `audit_rule` /usr/bin/chcon execution |
+| SV-270793 | UBTU-24-900220 | medium | | `audit_rule` /sbin/apparmor_parser execution |
+| SV-270794 | UBTU-24-900230 | medium | | `audit_rule` /usr/bin/setfacl execution |
+| SV-270795 | UBTU-24-900240 | medium | | `audit_rule` /usr/bin/chacl execution |
+| SV-270796 | UBTU-24-900250 | medium | | `audit_rule` `-w /var/log/faillog -p wa` |
+| SV-270797 | UBTU-24-900260 | medium | | `audit_rule` `-w /var/log/lastlog -p wa` |
+| SV-270798 | UBTU-24-900270 | medium | | `audit_rule` /usr/bin/passwd execution |
+| SV-270799 | UBTU-24-900280 | medium | | `audit_rule` /sbin/unix_update execution |
 | SV-270800 | UBTU-24-900290 | medium | | `audit_rule` /usr/bin/gpasswd execution |
 | SV-270801 | UBTU-24-900300 | medium | | `audit_rule` /usr/bin/chage execution |
 | SV-270802 | UBTU-24-900310 | medium | | `audit_rule` /usr/sbin/usermod execution |
@@ -415,6 +425,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270752 | `makestep 1 -1` in `chrony.conf` | The same, and `timedatectl` reports NTP active and the clock synchronized | `makestep` only |
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
 | SV-270771 | `dmesg` shows NX active, or `flags` has `nx` | `dmesg` shows NX active | `flags` has `nx` (section 4.14) |
+| SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 
 MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, and SV-270771 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
