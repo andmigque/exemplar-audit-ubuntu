@@ -109,6 +109,9 @@
           "requires_package": {
             "$ref": "#/$defs/package"
           },
+          "not_applicable_service": {
+            "$ref": "#/$defs/service"
+          },
           "checks": {
             "type": "array",
             "minItems": 1,
