@@ -42,7 +42,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/audit_cli.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -150,4 +150,4 @@ MITRE also marks SV-270649 to SV-270655 not applicable inside containers. DISA's
 2. Write its `checks` with existing kinds that test what DISA's `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package.
 3. Run `python scripts/audit_cli.py run <rule ID>` and compare the result with DISA's manual check run by hand.
 
-A control no kind can test needs a new kind: a new class in `scripts/audit_cli.py`, an entry in `Auditor.CHECKS`, and a `$defs` entry in the schema, referenced from `checks`.
+A control no kind can test needs a new kind: a new class in `scripts/classes.py`, an entry in `Auditor.CHECKS`, and a `$defs` entry in the schema, referenced from `checks`.

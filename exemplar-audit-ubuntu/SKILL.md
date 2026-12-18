@@ -41,6 +41,15 @@ Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install h
 
   [1]: scripts/audit_cli.py
 
+The code is split by role, one file each. `audit_cli.py` is the only file you run; it imports the other three.
+
+| File | Role | Holds |
+|---|---|---|
+| [audit_cli.py](scripts/audit_cli.py) | CLI | Exit codes, paths, `CommandLine`, `main()` |
+| [records.py](scripts/records.py) | Records | The frozen dataclasses the audit reads and reports |
+| [errors.py](scripts/errors.py) | Exceptions | `DataError`, `SchemaError`, `RejectedError`, `CheckError` |
+| [classes.py](scripts/classes.py) | Classes | Reading and validating the controls, selecting them, every kind of check, and `Auditor` |
+
 ### 2.1 Run
 
 ```bash
