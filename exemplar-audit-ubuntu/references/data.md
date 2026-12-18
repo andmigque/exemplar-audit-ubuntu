@@ -290,6 +290,12 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270680 | UBTU-24-200060 | medium | | `file_lines` `TMOUT` set and not 0 in /etc/bash.bashrc and /etc/profile.d/* |
 | SV-270681 | UBTU-24-200090 | medium | | `file_contains` `auth.*`, `authpriv.*`, and `daemon.*` in /etc/rsyslog.* |
 | SV-270683 | UBTU-24-200260 | medium | | `setting` INACTIVE 1 to 35 in /etc/default/useradd |
+| SV-270684 | UBTU-24-200280 | medium | | `audit_rule` `-w /etc/passwd -p wa` |
+| SV-270685 | UBTU-24-200290 | medium | | `audit_rule` `-w /etc/group -p wa` |
+| SV-270686 | UBTU-24-200300 | medium | | `audit_rule` `-w /etc/shadow -p wa` |
+| SV-270687 | UBTU-24-200310 | medium | | `audit_rule` `-w /etc/gshadow -p wa` |
+| SV-270688 | UBTU-24-200320 | medium | | `audit_rule` `-w /etc/security/opasswd -p wa` |
+| SV-270689 | UBTU-24-200580 | medium | | `audit_rule` execve with `uid!=euid` and `euid=0`, and with `gid!=egid` and `egid=0`, b32 and b64 |
 | SV-270690 | UBTU-24-200610 | low | | `file_contains` `pam_faillock.so` in /etc/pam.d/common-auth; `file_contains` `silent` and `audit`, `setting` deny at most 3, fail_interval at most 900, unlock_time 0 in /etc/security/faillock.conf |
 | SV-270692 | UBTU-24-200650 | medium | gdm3 | `setting` banner-message-enable true in /etc/gdm3/greeter.dconf-defaults |
 | SV-270693 | UBTU-24-200660 | medium | gdm3 | `file_contains` the DOD banner as banner-message-text in /etc/gdm3/greeter.dconf-defaults |
@@ -301,6 +307,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270712 | UBTU-24-300026 | high | | `service_masked` ctrl-alt-del.target |
 | SV-270713 | UBTU-24-300027 | high | | `blank_password` /etc/shadow |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270715 | UBTU-24-300029 | medium | | `audit_rule` `-w /var/log/journal -p wa` |
 | SV-270716 | UBTU-24-300030 | medium | | `setting` UMASK 077 in /etc/login.defs |
 | SV-270718 | UBTU-24-300039 | medium | | `file_contains` `install usb-storage /bin/false` and `blacklist usb-storage` in /etc/modprobe.d/* |
 | SV-270720 | UBTU-24-400000 | medium | | `unique_uid` /etc/passwd, with login shells from /etc/shells |
@@ -322,6 +329,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270737 | UBTU-24-400375 | medium | | `file_contains` an uncommented `cert_policy` with `ca` in the `pkcs11_module opensc` block of /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270738 | UBTU-24-400380 | medium | libpam-pkcs11 | `file_contains` an uncommented `cert_policy` with `crl_auto` or `crl_offline` in /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270739 | UBTU-24-400400 | medium | | `setting` ENCRYPT_METHOD SHA512 in /etc/login.defs |
+| SV-270740 | UBTU-24-500010 | medium | | `audit_rule` `-w /var/log/sudo.log -p wa` |
 | SV-270744 | UBTU-24-600030 | high | | `kernel_parameter` crypto.fips_enabled 1 |
 | SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
 | SV-270747 | UBTU-24-600090 | medium | | `partitions_encrypted` /etc/crypttab, skipping /boot and /boot/efi |
@@ -329,6 +337,8 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
+| SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
+| SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
 | SV-270790 | UBTU-24-900190 | medium | | `audit_rule` /usr/bin/chsh execution |
 | SV-270791 | UBTU-24-900200 | medium | | `audit_rule` /usr/bin/newgrp execution |
 | SV-270792 | UBTU-24-900210 | medium | | `audit_rule` /usr/bin/chcon execution |
@@ -487,6 +497,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270680 | `TMOUT` set and not 0 | Not applicable in containers; also at most the `system_activity_timeout` input, 600 | Set and not 0 |
 | SV-270681 | `auth.*`, `authpriv.*`, and `daemon.*` logged | Not applicable in containers without openssh-server | All three |
 | SV-270683 | `INACTIVE` above 0 and at most 35 | `INACTIVE` from 0 to 35 | 1 to 35 |
+| SV-270684 to SV-270689, SV-270715, SV-270740, SV-270778, SV-270779 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270690 | `pam_faillock.so` in `common-auth`, and five options in `faillock.conf` | The five options only | `common-auth` and the five options |
 | SV-270692 | Uncommented `banner-message-enable=true`; not applicable without a GUI | Any line with `banner-message-enable = true`, commented lines included; skipped when `which Xorg` fails | Uncommented line; requires gdm3 |
 | SV-270693 | The banner text in `banner-message-text` | `banner-message-enable=true` in `/etc/dconf/db/local.d/*`, and no banner text; not applicable when `/usr/share/xsessions` is missing | The banner text; requires gdm3 |
