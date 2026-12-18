@@ -10,6 +10,8 @@ from errors import DataError, RejectedError, SchemaError
 from jsonschema import Draft202012Validator, ValidationError
 from records import InfoRecord
 
+from classes.audit import AuditRuleCheck
+
 SCHEMA_ERRORS_SHOWN = 3
 MESSAGE_MAX_LENGTH = 200
 
@@ -66,7 +68,8 @@ class SchemaValidator:
         """Accept the data, or raise the first violations.
 
         Also rejects what the schema cannot express: two controls with the
-        same ID, and a file_contains pattern that is not a regular expression.
+        same ID, a file_contains pattern that is not a regular expression,
+        and an audit_rule rule that does not parse.
 
         Args:
             data: The parsed control data.
@@ -75,7 +78,8 @@ class SchemaValidator:
 
         Raises:
             SchemaError: If the data violates the schema, repeats an ID, or
-                holds a pattern that does not compile.
+                holds a pattern that does not compile or a rule that does not
+                parse.
         """
         errors = sorted(
             Draft202012Validator(schema).iter_errors(data),
@@ -103,6 +107,12 @@ class SchemaValidator:
                             f"{name}: {control['id']} pattern "
                             f"{check['pattern']!r} does not compile: {error}"
                         ) from error
+                if check["kind"] == "audit_rule":
+                    for rule in check["rules"]:
+                        try:
+                            AuditRuleCheck.parse(rule)
+                        except ValueError as error:
+                            raise SchemaError(f"{name}: {control['id']} {error}") from error
 
     # Private because only validate() turns violations into a report message.
     @staticmethod

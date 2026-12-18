@@ -89,3 +89,23 @@ class CommandRecord:
     severity: str
     document: str
 
+
+
+@dataclass(frozen=True)
+class AuditRuleRecord:
+    """One audit rule, as `auditctl -l` prints it, without its key.
+
+    action is the -a list, watch the -w path, permissions the -p letters,
+    syscalls the -S names, all when the rule names none, and fields each -F
+    condition and any other option, such as -C.
+
+    >>> AuditRuleRecord(action=frozenset(), watch="/etc/passwd", permissions=frozenset("wa"),
+    ...     syscalls=frozenset({"all"}), fields=frozenset()).watch
+    '/etc/passwd'
+    """
+
+    action: frozenset[str]
+    watch: str
+    permissions: frozenset[str]
+    syscalls: frozenset[str]
+    fields: frozenset[str]

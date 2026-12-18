@@ -1,4 +1,4 @@
-"""Kinds of check that read a setting from a key = value file: remote_address."""
+"""Kinds of check that read settings from configuration files: remote_address and setting."""
 
 from __future__ import annotations
 
@@ -124,3 +124,121 @@ class RemoteAddressCheck:
         if finished.returncode != 0:
             raise CheckError(f"hostname -I exited {finished.returncode}: {finished.stderr.strip()}")
         return tuple(ipaddress.ip_address(part.split("%")[0]) for part in finished.stdout.split())
+
+
+class SettingCheck:
+    """Require a keyword's value in configuration files to be allowed, as `grep -ri` finds it."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record for each line with a value that is not allowed.
+
+        Each entry in files is a path, glob, or directory, read as
+        Machine.files() names them. A line sets the key when its first word,
+        in any letter case, is the key, followed by spaces or =; lines that
+        start with # are comments. Values are compared with runs of spaces
+        made one, equals in any letter case, min and max as integers.
+
+        Args:
+            check: A setting check: files, key, equals or min and max, and
+                optionally required.
+
+        Returns:
+            Empty when every line that sets the key has the same allowed
+            value, or no line sets it and required is false. Otherwise one
+            record per line with a value that is not allowed, one when the
+            lines disagree, and one when no line sets the key.
+
+        Raises:
+            CheckError: If a file exists but is unreadable.
+        """
+        key = check["key"]
+        names = [name for path in check["files"] for name in Machine.files(path)]
+        found = [
+            (f"{name}:{number}", line.strip(), value)
+            for name in names
+            if Path(name).is_file()
+            for number, line in enumerate(Machine.read_lines(name), start=1)
+            for word, value in (SettingCheck._parse(line),)
+            if word.casefold() == key.casefold()
+        ]
+        if not found:
+            if not check.get("required", True):
+                return ()
+            return (EvidenceRecord(source=", ".join(check["files"]), text=f"{key} is not set"),)
+        evidence = [
+            EvidenceRecord(source=source, text=line)
+            for source, line, value in found
+            if not SettingCheck._allowed(value, check)
+        ]
+        values = sorted({value.casefold() for _, _, value in found})
+        if len(values) > 1:
+            evidence.append(
+                EvidenceRecord(
+                    source=", ".join(check["files"]),
+                    text=f"{key} has conflicting values: {', '.join(values)}",
+                )
+            )
+        return tuple(evidence)
+
+    # Private because the line format is an internal detail of run().
+    @staticmethod
+    def _parse(line: str) -> tuple[str, str]:
+        """Return a line's keyword and value.
+
+        Args:
+            line: One line of a configuration file.
+
+        Returns:
+            The first word and the rest, with a leading = removed and runs of
+            spaces made one; two empty strings for a comment or blank line.
+
+        Raises:
+            Nothing.
+
+        >>> SettingCheck._parse("ClientAliveCountMax  1")
+        ('ClientAliveCountMax', '1')
+        >>> SettingCheck._parse("kernel.dmesg_restrict = 1")
+        ('kernel.dmesg_restrict', '1')
+        >>> SettingCheck._parse("TMOUT=600")
+        ('TMOUT', '600')
+        >>> SettingCheck._parse("# Ciphers aes256-ctr")
+        ('', '')
+        """
+        text = line.strip()
+        if not text or text.startswith("#"):
+            return "", ""
+        word = re.match(r"[^\s=]*", text).group()
+        rest = text[len(word) :].strip().removeprefix("=")
+        return word, " ".join(rest.split())
+
+    # Private because run() owns the evidence; this only judges one value.
+    @staticmethod
+    def _allowed(value: str, check: dict) -> bool:
+        """Return whether a value meets the check.
+
+        Args:
+            value: The value a line sets.
+            check: The setting check, with equals or min and max.
+
+        Returns:
+            True when the value is one of equals, in any letter case, or an
+            integer within min and max.
+
+        Raises:
+            Nothing.
+
+        >>> SettingCheck._allowed("NO", {"equals": ["no"]})
+        True
+        >>> SettingCheck._allowed("601", {"max": 600})
+        False
+        >>> SettingCheck._allowed("ten", {"min": 1})
+        False
+        """
+        if "equals" in check:
+            return value.casefold() in (allowed.casefold() for allowed in check["equals"])
+        try:
+            number = int(value)
+        except ValueError:
+            return False
+        return check.get("min", number) <= number <= check.get("max", number)

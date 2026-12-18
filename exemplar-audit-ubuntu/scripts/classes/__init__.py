@@ -8,6 +8,10 @@ One file per concern:
     packages.py   package_absent, package_present
     services.py   service_enabled, service_active
     tools.py      aide_check, ufw_active
-    settings.py   remote_address
+    settings.py   remote_address, setting
+    audit.py      audit_rule
+    metadata.py   file_mode, file_owner, file_group, sticky_bit
+    desktop.py    gsettings
+    kernel.py     kernel_parameter
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """

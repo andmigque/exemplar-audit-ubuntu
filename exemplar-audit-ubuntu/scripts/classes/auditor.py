@@ -12,11 +12,20 @@ from typing import ClassVar, Protocol
 from errors import CheckError
 from records import EvidenceRecord, ResultRecord, SummaryRecord
 
+from classes.audit import AuditRuleCheck
+from classes.desktop import GsettingsCheck
 from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
+from classes.kernel import KernelParameterCheck
 from classes.machine import Machine
+from classes.metadata import (
+    FileGroupCheck,
+    FileModeCheck,
+    FileOwnerCheck,
+    StickyBitCheck,
+)
 from classes.packages import PackageAbsentCheck, PackagePresentCheck
 from classes.services import ServiceActiveCheck, ServiceEnabledCheck
-from classes.settings import RemoteAddressCheck
+from classes.settings import RemoteAddressCheck, SettingCheck
 from classes.tools import AideCheck, UfwActiveCheck
 
 
@@ -52,6 +61,14 @@ class Auditor:
         "aide_check": AideCheck,
         "ufw_active": UfwActiveCheck,
         "remote_address": RemoteAddressCheck,
+        "audit_rule": AuditRuleCheck,
+        "file_mode": FileModeCheck,
+        "file_owner": FileOwnerCheck,
+        "file_group": FileGroupCheck,
+        "sticky_bit": StickyBitCheck,
+        "setting": SettingCheck,
+        "gsettings": GsettingsCheck,
+        "kernel_parameter": KernelParameterCheck,
     }
 
     @staticmethod

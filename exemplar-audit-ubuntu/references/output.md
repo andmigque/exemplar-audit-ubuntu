@@ -40,12 +40,17 @@ One result per audited control, in the order audited:
   - `error`: no check found anything, and at least one could not run.
 - `evidence`: one entry per cause, each with `source` and `text`. Empty on `pass` and `error`. On `not_applicable`, the required package and its state. On `finding`:
   - `file_lacks`: `source` is `file:line`, and `text` is that line.
-  - `file_contains`: `source` is each file, and `text` is `missing` or the pattern no line matches.
+  - `file_contains`: `source` is each file, and `text` is `missing` or the pattern no line matches; or `source` is a glob or directory, and `text` is `no file matches`.
   - `file_sha256`: `source` is the file, and `text` is its hash and the expected one, or `missing`.
   - `package_absent`, `package_present`: `source` is `dpkg-query`, and `text` is the package and its dpkg state.
   - `service_enabled`, `service_active`: `source` is the systemctl command, and `text` is the state it reported.
   - `aide_check`, `ufw_active`: `source` is the command, and `text` is its exit status and first or last line of output.
   - `remote_address`: `source` is the file, and `text` is `missing`, that the key is not set, or the value and why it fails.
+  - `audit_rule`: `source` is `auditctl -l`, and `text` names the required rule no loaded rule matches.
+  - `file_mode`, `file_owner`, `file_group`, `sticky_bit`: `source` is each entry, and `text` is its mode, owner, or group and what was expected, or `missing`.
+  - `setting`: `source` is `file:line` and `text` is that line; or `source` is the files, and `text` says the key is not set or lists the conflicting values.
+  - `gsettings`: `source` is the gsettings command, and `text` is its output, or its exit status and first line of error.
+  - `kernel_parameter`: `source` is the parameter's file under `/proc/sys`, and `text` is its value and the expected one, or that it is missing.
 - `errors`: one message per check that could not read the machine; empty when every check ran.
 
 ### 2.4 Summary

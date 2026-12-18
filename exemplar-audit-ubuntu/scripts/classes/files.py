@@ -19,7 +19,8 @@ class FileLacksCheck:
     def run(check: dict) -> tuple[EvidenceRecord, ...]:
         """Return every line of every file that contains the text.
 
-        Comment lines count, as they do for grep.
+        Comment lines count, as they do for grep. Each entry in files is a
+        path, glob, or directory, read as Machine.files() names them.
 
         Args:
             check: A file_lacks check: files and text.
@@ -34,7 +35,8 @@ class FileLacksCheck:
         text = check["text"].casefold()
         return tuple(
             EvidenceRecord(source=f"{name}:{number}", text=line.strip())
-            for name in check["files"]
+            for path in check["files"]
+            for name in Machine.files(path)
             for number, line in enumerate(Machine.read_lines(name), start=1)
             if text in line.casefold()
         )
@@ -47,27 +49,35 @@ class FileContainsCheck:
     def run(check: dict) -> tuple[EvidenceRecord, ...]:
         """Return a record per file when no line of any file matches the pattern.
 
-        A missing file holds no lines.
+        A missing file holds no lines. Each entry in files is a path, glob, or
+        directory, read as Machine.files() names them.
 
         Args:
             check: A file_contains check: files and pattern.
 
         Returns:
             Empty when a line matches; else one record per file, saying it is
-            missing or that no line matches.
+            missing or that no line matches, and one per glob or directory
+            that names no file.
 
         Raises:
             CheckError: If a file exists but is unreadable.
         """
         pattern = re.compile(check["pattern"])
         evidence = []
-        for name in check["files"]:
-            if not Path(name).exists():
-                evidence.append(EvidenceRecord(source=name, text="missing"))
-                continue
-            if any(pattern.search(line) for line in Machine.read_lines(name)):
-                return ()
-            evidence.append(EvidenceRecord(source=name, text=f"no line matches {pattern.pattern}"))
+        for path in check["files"]:
+            names = Machine.files(path)
+            if not names:
+                evidence.append(EvidenceRecord(source=path, text="no file matches"))
+            for name in names:
+                if not Path(name).exists():
+                    evidence.append(EvidenceRecord(source=name, text="missing"))
+                    continue
+                if any(pattern.search(line) for line in Machine.read_lines(name)):
+                    return ()
+                evidence.append(
+                    EvidenceRecord(source=name, text=f"no line matches {pattern.pattern}")
+                )
         return tuple(evidence)
 
 

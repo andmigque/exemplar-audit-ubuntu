@@ -31,9 +31,9 @@ Activate `.venv` before every session. Inside it, run every command as plain `py
 
 ### 1.2 Ubuntu
 
-Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `ufw status`, `aide --check`, and some files need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
+Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, and some files need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
 
-`systemctl is-active` needs systemd running as PID 1. In a container without it, that check is an error. SV-270650 runs `aide --check`, which reads the whole file system and can take minutes when AIDE is installed.
+`systemctl is-active` needs systemd running as PID 1, and `auditctl -l` needs the kernel audit system. In a container without them, those checks are errors. `gsettings` checks need the GNOME desktop; run as root, they read root's settings and the system defaults and locks. SV-270650 runs `aide --check`, which reads the whole file system and can take minutes when AIDE is installed.
 
 ## 2. Scripts
 
@@ -58,7 +58,11 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 | [packages.py](scripts/classes/packages.py) | `package_absent`, `package_present` |
 | [services.py](scripts/classes/services.py) | `service_enabled`, `service_active` |
 | [tools.py](scripts/classes/tools.py) | `aide_check`, `ufw_active` |
-| [settings.py](scripts/classes/settings.py) | `remote_address` |
+| [settings.py](scripts/classes/settings.py) | `remote_address`, `setting` |
+| [audit.py](scripts/classes/audit.py) | `audit_rule` |
+| [metadata.py](scripts/classes/metadata.py) | `file_mode`, `file_owner`, `file_group`, `sticky_bit` |
+| [desktop.py](scripts/classes/desktop.py) | `gsettings` |
+| [kernel.py](scripts/classes/kernel.py) | `kernel_parameter` |
 | [auditor.py](scripts/classes/auditor.py) | The `Check` protocol and `Auditor`, with its `CHECKS` table |
 
 ### 2.1 Run
@@ -88,7 +92,7 @@ python3 scripts/audit_cli.py show controls
 ### 3.1 Read-only
 
 > [!IMPORTANT]
-> The audit reads files, the package database, and the output of `systemctl`, `aide --check`, and `ufw status`. It never edits a file, installs, removes, starts, or stops anything.
+> The audit reads files, file metadata, the package database, `/proc/sys`, and the output of `systemctl`, `aide --check`, `ufw status`, `auditctl -l`, and `gsettings`. It never edits a file, installs, removes, starts, or stops anything.
 
 A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `config/controls.json` holds the STIG's fix.
 
@@ -98,11 +102,11 @@ A finding is reported; fixing it is the user's decision. Each control's `fix_tex
 
 ### 3.3 Validated before use
 
-Every run validates the controls against `config/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, or a pattern that does not compile stops the run with exit 7.
+Every run validates the controls against `config/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, a pattern that does not compile, or an audit rule that does not parse stops the run with exit 7.
 
 ### 3.4 Checks are typed
 
-Each control lists one or more checks, each a kind and its data: `file_lacks` and `file_contains` read files, `package_absent` and `package_present` read the package database, `service_enabled` and `service_active` ask systemctl, and `remote_address` reads a setting. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
+Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled` and `service_active` ask systemctl; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
 ### 3.5 Evidence or pass
 

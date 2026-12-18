@@ -51,25 +51,25 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, or `settings.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, or `kernel.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
 | Field | Value |
 |---|---|
-| `files` | Absolute paths of the files to read |
+| `files` | Absolute paths, globs, or directories to read (section 3.14) |
 | `text` | The text that makes a line a finding |
 
-A finding when any line of any file contains `text`, in any letter case, comment lines included, as `grep -i` finds it. A missing or unreadable file is an error.
+A finding when any line of any file contains `text`, in any letter case, comment lines included, as `grep -i` finds it. A missing path or an unreadable file is an error; a glob that matches nothing reads nothing.
 
 ### 3.2 file_contains
 
 | Field | Value |
 |---|---|
-| `files` | Absolute paths of the files to read |
+| `files` | Absolute paths, globs, or directories to read (section 3.14) |
 | `pattern` | A Python regular expression, matched against each line |
 
-A finding when no line of any file matches `pattern`. A missing file has no lines. An unreadable file is an error.
+A finding when no line of any file matches `pattern`. A missing file has no lines, and a glob or directory that names no file is reported. An unreadable file is an error.
 
 ### 3.3 file_sha256
 
@@ -121,6 +121,75 @@ A finding when the file is missing, no uncommented line sets the key, the value 
 - **Local:** a loopback or unspecified address, `localhost`, this machine's host name, or an address `hostname -I` lists.
 
 Host names are not resolved, so the check makes no network request.
+
+### 3.9 audit_rule
+
+| Field | Value |
+|---|---|
+| `rules` | Audit rules in `auditctl` syntax, such as `-w /etc/passwd -p wa -k identity` |
+
+Runs `auditctl -l` once per run. A finding for each rule that no loaded rule covers. A loaded rule covers a required one when both have the same `-a` action, `-w` path, and `-F` and `-C` conditions, the loaded `-p` letters include the required ones, and the loaded `-S` syscalls include the required ones; `-S all`, or no `-S`, includes every syscall. Keys (`-k` and `-F key=`) are ignored, as the check texts allow. Loaded rules that differ only in syscalls count as one, so a rule split over several lines still covers. The unset login ID matches whether it is written `-1`, `4294967295`, or `unset`. On a 32-bit machine, rules with `-F arch=b64` are skipped, as the check texts' notes allow.
+
+`auditctl -l` needs root and the kernel audit system; without them the check is an error. A rule that does not parse stops the run with exit 7.
+
+### 3.10 file_mode, file_owner, file_group, and sticky_bit
+
+| Field | Value |
+|---|---|
+| `paths` | Absolute paths or globs to select |
+| `recurse` | Optional. Also select everything below each directory, as `find` does |
+| `type` | Optional. `file` or `directory`, as `find -type f` or `-type d` |
+| `names` | Optional. Base-name globs, such as `*.so*`; an entry must match one |
+| `exclude_names` | Optional. Base-name globs; an entry that matches one is skipped |
+| `user_executable` | Optional. Select only entries the owner may execute, as `find -perm -u=x` |
+| `max` | `file_mode` only. The most permissive mode allowed, in octal, such as `0755` |
+| `owners` | `file_owner` only. The users allowed to own an entry |
+| `groups` | `file_group` only. The groups allowed to group-own an entry |
+
+Entries are read with `lstat`, as `find` and `stat` without `-L` read them: a link is the link itself, and a walk does not follow links into other directories. A walk skips `/proc` and `/sys`. A directory under `recurse` that does not exist is skipped, as `find` skips it; without `recurse`, a missing path is reported missing. A glob that matches nothing selects nothing. An entry that vanishes during a walk is skipped.
+
+- `file_mode` is a finding for each entry with a permission bit outside `max`. `find -perm /022` is `max` `7755`; "0755 or less permissive" is `0755`.
+- `file_owner` and `file_group` are findings for each entry whose owner or group is not listed. An ID with no account is shown as its number.
+- `sticky_bit` is a finding for each world-writable directory without the sticky bit, as `find -type d -perm -002 ! -perm -1000` lists them.
+
+### 3.11 setting
+
+| Field | Value |
+|---|---|
+| `files` | Absolute paths, globs, or directories to read (section 3.14) |
+| `key` | The keyword, matched in any letter case |
+| `equals` | The allowed values, matched in any letter case |
+| `min`, `max` | In place of `equals`. The allowed range; the value must be an integer |
+| `required` | Optional, `true` by default. With `false`, no line setting the key passes |
+
+A line sets the key when its first word is the key, followed by spaces or `=`, as in `Ciphers aes256-ctr`, `kernel.dmesg_restrict = 1`, or `TMOUT=600`. Lines that start with `#` are comments. Runs of spaces in a value count as one.
+
+A finding for each line whose value is not allowed, once when the lines set different values ("conflicting results" in the check texts), and, when required, once when no line sets the key.
+
+### 3.12 gsettings
+
+| Field | Value |
+|---|---|
+| `schema` | The GSettings schema, such as `org.gnome.desktop.session` |
+| `key` | The key, such as `idle-delay` |
+| `equals` | The whole output of `gsettings get`, such as `true` or `['']` |
+| `max` | In place of `equals`. The largest value allowed for the last word of the output, such as `600` in `uint32 600` |
+| `writable` | In place of `equals`. Whether users may change the key, as `gsettings writable` prints it |
+
+A finding when the output is not allowed, or when gsettings fails, as it does for a schema or key that does not exist. A missing `gsettings` is an error. Run as root, gsettings reads root's settings and the system defaults and locks.
+
+### 3.13 kernel_parameter
+
+| Field | Value |
+|---|---|
+| `name` | The parameter as `sysctl` names it, such as `kernel.dmesg_restrict` |
+| `equals` | The expected value |
+
+Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding when it is missing or its value differs. Runs of spaces and tabs count as one space. Saved values in `/etc/sysctl.d` and its sibling folders are a `setting` check.
+
+### 3.14 Paths, globs, and directories
+
+`file_lacks`, `file_contains`, and `setting` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
 
 ## 4. Controls
 
