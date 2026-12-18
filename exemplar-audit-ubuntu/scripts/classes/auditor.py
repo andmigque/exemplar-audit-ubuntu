@@ -16,7 +16,12 @@ from classes.accounts import AccountLockedCheck, BlankPasswordCheck, UniqueUidCh
 from classes.audit import AuditRuleCheck
 from classes.certificates import CertificateSubjectCheck
 from classes.desktop import GsettingsCheck
-from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
+from classes.files import (
+    FileContainsCheck,
+    FileLacksCheck,
+    FileSha256Check,
+    FileTextCheck,
+)
 from classes.firewall import UfwRateLimitCheck
 from classes.kernel import KernelParameterCheck
 from classes.lines import FileLinesCheck
@@ -87,6 +92,7 @@ class Auditor:
         "ufw_rate_limit": UfwRateLimitCheck,
         "file_lines": FileLinesCheck,
         "certificate_subject": CertificateSubjectCheck,
+        "file_text": FileTextCheck,
     }
 
     @staticmethod

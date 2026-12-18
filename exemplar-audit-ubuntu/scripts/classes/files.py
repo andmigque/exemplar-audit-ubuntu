@@ -1,4 +1,4 @@
-"""Kinds of check that read files: file_lacks, file_contains, and file_sha256."""
+"""Kinds of check that read files: file_lacks, file_contains, file_sha256, and file_text."""
 
 from __future__ import annotations
 
@@ -147,3 +147,66 @@ class FileSha256Check:
             return ()
         return (EvidenceRecord(source=name, text=f"sha256 {actual}, expected {check['sha256']}"),)
 
+
+
+class FileTextCheck:
+    """Compare a file's text with the expected text, runs of whitespace counted as one space."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record when the file is missing or its words differ from the text.
+
+        Both texts are split into words at runs of whitespace, so line breaks,
+        indentation, and blank lines do not count; every other character does.
+
+        Args:
+            check: A file_text check: file and text.
+
+        Returns:
+            Empty when the words match; else one record naming the first word
+            that differs, or saying the file is missing.
+
+        Raises:
+            CheckError: If the file exists but is unreadable.
+        """
+        name = check["file"]
+        if not Path(name).exists():
+            return (EvidenceRecord(source=name, text="missing"),)
+        actual = " ".join(Machine.read_lines(name)).split()
+        difference = FileTextCheck.difference(actual, check["text"].split())
+        if not difference:
+            return ()
+        return (EvidenceRecord(source=name, text=difference),)
+
+    @staticmethod
+    def difference(actual: list[str], expected: list[str]) -> str:
+        """Describe where two lists of words first differ.
+
+        Args:
+            actual: The file's words.
+            expected: The expected words.
+
+        Returns:
+            Empty when the lists are equal; else the first word that differs,
+            counted from 1, or which list runs out first.
+
+        Raises:
+            Nothing.
+
+        >>> FileTextCheck.difference(["a", "b"], ["a", "b"])
+        ''
+        >>> FileTextCheck.difference(["a", "c"], ["a", "b"])
+        "word 2 is 'c', expected 'b'"
+        >>> FileTextCheck.difference(["a"], ["a", "b"])
+        "ends after word 1, expected 'b' next"
+        >>> FileTextCheck.difference(["a", "b"], ["a"])
+        "goes on after word 1 with 'b'"
+        """
+        for number, (found, wanted) in enumerate(zip(actual, expected), start=1):
+            if found != wanted:
+                return f"word {number} is {found!r}, expected {wanted!r}"
+        if len(actual) < len(expected):
+            return f"ends after word {len(actual)}, expected {expected[len(actual)]!r} next"
+        if len(actual) > len(expected):
+            return f"goes on after word {len(expected)} with {actual[len(expected)]!r}"
+        return ""

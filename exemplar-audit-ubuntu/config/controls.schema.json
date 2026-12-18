@@ -191,6 +191,9 @@
                 },
                 {
                   "$ref": "#/$defs/certificate_subject"
+                },
+                {
+                  "$ref": "#/$defs/file_text"
                 }
               ]
             }
@@ -916,6 +919,28 @@
         },
         "subject": {
           "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "file_text": {
+      "description": "A finding when the file is missing or its words, split at runs of whitespace, differ from the text's.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_text"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

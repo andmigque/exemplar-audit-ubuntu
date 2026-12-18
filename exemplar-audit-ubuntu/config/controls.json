@@ -716,6 +716,104 @@
       ]
     },
     {
+      "id": "SV-270667",
+      "gid": "V-270667",
+      "rid": "SV-270667r1067107_rule",
+      "stig_id": "UBTU-24-100820",
+      "gtitle": "SRG-OS-000033-GPOS-00014",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the SSH daemon to use FIPS 140-3 approved ciphers to prevent the unauthorized disclosure of information and/or detect changes to information during transmission.",
+      "description": "Without cryptographic integrity protections, information can be altered by unauthorized users without detection.\n\nRemote access (e.g., RDP) is access to DOD nonpublic information systems by an authorized user (or an information system) communicating through an external, nonorganization-controlled network. Remote access methods include, for example, dial-up, broadband, and wireless.\n\nNonlocal maintenance and diagnostic activities are those activities conducted by individuals communicating through a network, either an external network (e.g., the internet) or an internal network.\n\nLocal maintenance and diagnostic activities are those activities carried out by individuals physically present at the information system or information system component and not communicating across a network connection.\n\nEncrypting information for transmission protects information from unauthorized disclosure and modification. Cryptographic mechanisms implemented to protect information integrity include, for example, cryptographic hash functions that have common application in digital signatures, checksums, and message authentication codes.",
+      "check_text": "Verify that the SSH daemon is configured to implement only FIPS-approved algorithms with the following command:\n\n$ sudo grep -r 'Ciphers' /etc/ssh/sshd_config*\nCiphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr\n\nIf any ciphers other than \"Ciphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr\" are listed, the \"Ciphers\" keyword is missing, or the returned line is commented out, or if multiple conflicting ciphers are returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to allow the SSH daemon to only implement FIPS-approved algorithms.\n\nAdd the following line (or modify the line to have the required value) to the \"/etc/ssh/sshd_config\" file (this file may be named differently or be in a different location if using a version of SSH that is provided by a third-party vendor):\n\nCiphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr\n\nRestart the \"sshd\" service for changes to take effect:\n\n$ sudo systemctl restart sshd",
+      "cci": [
+        "CCI-000068",
+        "CCI-002421",
+        "CCI-003123"
+      ],
+      "nist": [
+        "AC-17 (2)",
+        "SC-8 (1)",
+        "MA-4 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "Ciphers",
+          "equals": [
+            "aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes128-ctr"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270668",
+      "gid": "V-270668",
+      "rid": "SV-270668r1067110_rule",
+      "stig_id": "UBTU-24-100830",
+      "gtitle": "SRG-OS-000250-GPOS-00093",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the SSH daemon to use Message Authentication Codes (MACs) employing FIPS 140-3 approved cryptographic hashes to prevent the unauthorized disclosure of information and/or detect changes to information during transmission.",
+      "description": "Without cryptographic integrity protections, information can be altered by unauthorized users without detection.\n\nRemote access (e.g., RDP) is access to DOD nonpublic information systems by an authorized user (or an information system) communicating through an external, nonorganization-controlled network. Remote access methods include, for example, dial-up, broadband, and wireless. Nonlocal maintenance and diagnostic activities are those activities conducted by individuals communicating through a network, either an external network (e.g., the internet) or an internal network.\n\nLocal maintenance and diagnostic activities are those activities carried out by individuals physically present at the information system or information system component and not communicating across a network connection.\n\nEncrypting information for transmission protects information from unauthorized disclosure and modification. Cryptographic mechanisms implemented to protect information integrity include, for example, cryptographic hash functions that have common application in digital signatures, checksums, and message authentication codes.",
+      "check_text": "Verify the SSH daemon is configured to only use MACs that employ FIPS 140-3 approved ciphers with the following command:\n\n$ grep -irs macs /etc/ssh/sshd_config*\nMACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\n\nIf any algorithms other than \"hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\" are listed, the returned line is commented out, or if conflicting results are returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to allow the SSH daemon to only use MACs that employ FIPS 140-3 approved ciphers.\n\nAdd the following line (or modify the line to have the required value) to the \"/etc/ssh/sshd_config\" file (this file may be named differently or be in a different location if using a version of SSH that is provided by a third-party vendor):\n\nMACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\n\nRestart the \"sshd\" service for changes to take effect:\n\n$ sudo systemctl restart sshd",
+      "cci": [
+        "CCI-001453",
+        "CCI-002421",
+        "CCI-002890"
+      ],
+      "nist": [
+        "AC-17 (2)",
+        "SC-8 (1)",
+        "MA-4 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "MACs",
+          "equals": [
+            "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270669",
+      "gid": "V-270669",
+      "rid": "SV-270669r1134804_rule",
+      "stig_id": "UBTU-24-100840",
+      "gtitle": "SRG-OS-000033-GPOS-00014",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS SSH server must be configured to use only FIPS 140-3 validated key exchange algorithms.",
+      "description": "Without cryptographic integrity protections provided by FIPS-validated cryptographic algorithms, information can be viewed and altered by unauthorized users without detection.\n\nThe system will attempt to use the first algorithm presented by the client that matches the server list.",
+      "check_text": "Verify that the SSH daemon is configured to use only FIPS-validated key exchange algorithms with the following command:\n\n$ sudo grep -ir kexalgorithms /etc/ssh/sshd_config*\nKexAlgorithms ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group14-sha256\n\nIf \"KexAlgorithms\" does not contain only the algorithms \"ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group14-sha256\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure the SSH daemon to use only FIPS-validated key exchange algorithms by adding or modifying the following line in \"/etc/ssh/sshd_config\":\n\nKexAlgorithms ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group14-sha256\n\nRestart the \"sshd\" service for changes to take effect:\n\n$ sudo systemctl restart sshd",
+      "cci": [
+        "CCI-000068"
+      ],
+      "nist": [
+        "AC-17 (2)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "KexAlgorithms",
+          "equals": [
+            "ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group14-sha256"
+          ]
+        }
+      ]
+    },
+    {
       "id": "SV-270670",
       "gid": "V-270670",
       "rid": "SV-270670r1067115_rule",
@@ -1438,6 +1536,49 @@
       ]
     },
     {
+      "id": "SV-270691",
+      "gid": "V-270691",
+      "rid": "SV-270691r1066562_rule",
+      "stig_id": "UBTU-24-200640",
+      "gtitle": "SRG-OS-000023-GPOS-00006",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must display the Standard Mandatory DOD Notice and Consent Banner before granting access to via an SSH logon.",
+      "description": "Display of a standardized and approved use notification before granting access to the publicly accessible operating system ensures privacy and security notification verbiage used is consistent with applicable federal laws, Executive Orders, directives, policies, regulations, standards, and guidance.\n\nSystem use notifications are required only for access via logon interfaces with human users and are not required when such human interfaces do not exist.\n\nThe banner must be formatted in accordance with applicable DOD policy. Use the following verbiage for operating systems that can accommodate banners of 1300 characters:\n\n\"You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\"\n\nUse the following verbiage for operating systems that have severe limitations on the number of characters that can be displayed in the banner:\n\n\"I've read (literal ampersand) consent to terms in IS user agreem't.\"",
+      "check_text": "Verify Ubuntu 24.04 LTS displays the Standard Mandatory DOD Notice and Consent Banner before granting access via an SSH logon with the following command:\n\n$ sudo grep -ir banner /etc/ssh/sshd_config*\n/etc/ssh/sshd_config:Banner /etc/issue.net\n\nThe command will return the banner option along with the name of the file that contains the SSH banner. If the line is commented out, missing, or conflicting results are returned, this is a finding.\n\nVerify the specified banner file matches the Standard Mandatory DOD Notice and Consent Banner exactly:\n\n$ cat /etc/issue.net\n\"You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\"\n\nIf the banner text does not match the Standard Mandatory DOD Notice and Consent Banner exactly, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to display the Standard Mandatory DOD Notice and Consent Banner before granting access via an SSH logon.\n\nSet the parameter Banner in \"/etc/ssh/sshd_config\" to point to the \"/etc/issue.net\" file:\n\n$ sudo sed -i '/^Banner/d' /etc/ssh/sshd_config\n$ sudo sed -i '$aBanner /etc/issue.net' /etc/ssh/sshd_config\n\nEither create the file containing the banner or replace the text in the file with the Standard Mandatory DOD Notice and Consent Banner. The DOD required text is:\n\n\"You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\"\n\nRestart the SSH daemon for the changes to take effect and then signal the SSH server to reload the configuration file:\n\n$ sudo systemctl -s SIGHUP kill sshd",
+      "cci": [
+        "CCI-000048",
+        "CCI-001384",
+        "CCI-001385",
+        "CCI-001386",
+        "CCI-001387",
+        "CCI-001388"
+      ],
+      "nist": [
+        "AC-8 a",
+        "AC-8 c 1",
+        "AC-8 c 2",
+        "AC-8 c 3"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "Banner",
+          "equals": [
+            "/etc/issue.net"
+          ]
+        },
+        {
+          "kind": "file_text",
+          "file": "/etc/issue.net",
+          "text": "You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details."
+        }
+      ]
+    },
+    {
       "id": "SV-270692",
       "gid": "V-270692",
       "rid": "SV-270692r1066565_rule",
@@ -1501,6 +1642,31 @@
             "/etc/gdm3/greeter.dconf-defaults"
           ],
           "pattern": "^banner-message-text=([\"'])You are accessing a U\\.S\\. Government \\(USG\\) Information System \\(IS\\) that is provided for USG-authorized use only\\.(?:\\s|\\\\n)+By using this IS \\(which includes any device attached to this IS\\), you consent to the following conditions:(?:\\s|\\\\n)+-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct \\(PM\\), law enforcement \\(LE\\), and counterintelligence \\(CI\\) investigations\\.(?:\\s|\\\\n)+-At any time, the USG may inspect and seize data stored on this IS\\.(?:\\s|\\\\n)+-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose\\.(?:\\s|\\\\n)+-This IS includes security measures \\(e\\.g\\., authentication and access controls\\) to protect USG interests--not for your personal benefit or privacy\\.(?:\\s|\\\\n)+-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants\\. Such communications and work product are private and confidential\\. See User Agreement for details\\.\\1\\s*$"
+        }
+      ]
+    },
+    {
+      "id": "SV-270694",
+      "gid": "V-270694",
+      "rid": "SV-270694r1066571_rule",
+      "stig_id": "UBTU-24-200680",
+      "gtitle": "SRG-OS-000024-GPOS-00007",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured to enforce the acknowledgement of the Standard Mandatory DOD Notice and Consent Banner for all SSH connections.",
+      "description": "The banner must be acknowledged by the user prior to allowing the user access to Ubuntu 24.04 LTS. This provides assurance that the user has seen the message and accepted the conditions for access. If the consent banner is not acknowledged by the user, DOD will not be in compliance with system use notifications required by law.\n\nUbuntu 24.04 LTS must prevent further activity until the user executes a positive action to manifest agreement.",
+      "check_text": "Verify Ubuntu 24.04 LTS is configured to prompt a user to acknowledge the Standard Mandatory DOD Notice and Consent Banner before granting access with the following command:\n\n$ less /etc/profile.d/ssh_confirm.sh\n#!/bin/bash\n\nif [ -n \"$SSH_CLIENT\" ] || [ -n \"$SSH_TTY\" ]; then\n        while true; do\n                read -p \"\n\n\nYou are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\n\nDo you agree? [y/N] \" yn\n                case $yn in\n                        [Yy]* ) break ;;\n                        [Nn]* ) exit 1 ;;\n                esac\n        done\nfi\n\nIf the output does not match the text above, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to prompt a user to acknowledge the Standard Mandatory DOD Notice and Consent Banner before granting access:\n\n$ sudo vi /etc/profile.d/ssh_confirm.sh\n#!/bin/bash\n\nif [ -n \"$SSH_CLIENT\" ] || [ -n \"$SSH_TTY\" ]; then\n        while true; do\n                read -p \"\n\nYou are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\n\nDo you agree? [y/N] \" yn\n                case $yn in\n                        [Yy]* ) break ;;\n                        [Nn]* ) exit 1 ;;\n                esac\n        done\nfi\n\nNote: The \"ssh_confirm.sh\" script is provided as a supplemental file to this document.",
+      "cci": [
+        "CCI-000050"
+      ],
+      "nist": [
+        "AC-8 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_text",
+          "file": "/etc/profile.d/ssh_confirm.sh",
+          "text": "#!/bin/bash\n\nif [ -n \"$SSH_CLIENT\" ] || [ -n \"$SSH_TTY\" ]; then\n        while true; do\n                read -p \"\n\n\nYou are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.\n\nBy using this IS (which includes any device attached to this IS), you consent to the following conditions:\n\n-The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.\n\n-At any time, the USG may inspect and seize data stored on this IS.\n\n-Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.\n\n-This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.\n\n-Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.\n\nDo you agree? [y/N] \" yn\n                case $yn in\n                        [Yy]* ) break ;;\n                        [Nn]* ) exit 1 ;;\n                esac\n        done\nfi"
         }
       ]
     },
@@ -1660,6 +1826,66 @@
             "/etc/sudoers.d"
           ],
           "text": "!authenticate"
+        }
+      ]
+    },
+    {
+      "id": "SV-270708",
+      "gid": "V-270708",
+      "rid": "SV-270708r1066613_rule",
+      "stig_id": "UBTU-24-300022",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must be configured so that remote X connections are disabled, unless to fulfill documented and validated mission requirements.",
+      "description": "The security risk of using X11 forwarding is that the client's X11 display server may be exposed to attack when the SSH client requests forwarding. A system administrator (SA) must protect clients that may expose themselves to attack by unwittingly requesting X11 forwarding, which can warrant a ''no'' setting.\n\nX11 forwarding must be enabled with caution. Users with the ability to bypass file permissions on the remote host (for the user's X11 authorization database) can access the local X11 display through the forwarded connection. An attacker may then be able to perform activities such as keystroke monitoring if the ForwardX11Trusted option is also enabled.\n\nIf X11 services are not required for the system's intended function, they must be disabled or restricted as appropriate to the system's needs.",
+      "check_text": "Verify that X11Forwarding is disabled with the following command:\n\n$ sudo grep -ir x11forwarding /etc/ssh/sshd_config* | grep -v \"^#\"\nX11Forwarding no\n\nIf the \"X11Forwarding\" keyword is set to \"yes\" and is not documented with the information system security officer (ISSO) as an operational requirement, is missing, or multiple conflicting results are returned, this is a finding.",
+      "fix_text": "Edit the \"/etc/ssh/sshd_config\" file to uncomment or add the line for the \"X11Forwarding\" keyword and set its value to \"no\" (this file may be named differently or be in a different location if using a version of SSH that is provided by a third-party vendor):\n\nX11Forwarding no\n\nRestart the SSH daemon for the changes to take effect:\n\n$ sudo systemctl restart sshd.service",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "X11Forwarding",
+          "equals": [
+            "no"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270709",
+      "gid": "V-270709",
+      "rid": "SV-270709r1066616_rule",
+      "stig_id": "UBTU-24-300023",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS SSH daemon must prevent remote hosts from connecting to the proxy display.",
+      "description": "When X11 forwarding is enabled, there may be additional exposure to the server and client displays if the sshd proxy display is configured to listen on the wildcard address. By default, sshd binds the forwarding server to the loopback address and sets the hostname part of the DISPLAY environment variable to localhost. This prevents remote hosts from connecting to the proxy display.",
+      "check_text": "Verify the SSH daemon prevents remote hosts from connecting to the proxy display with the following command:\n\n$ sudo grep -ir x11uselocalhost /etc/ssh/sshd_config*\nX11UseLocalhost yes\n\nIf the \"X11UseLocalhost\" keyword is set to \"no\", is commented out, is missing, or multiple conflicting results are returned, this is a finding.",
+      "fix_text": "Configure the SSH daemon to prevent remote hosts from connecting to the proxy display.\n\nEdit the \"/etc/ssh/sshd_config\" file to uncomment or add the line for the \"X11UseLocalhost\" keyword and set its value to \"yes\" (this file may be named differently or be in a different location if using a version of SSH that is provided by a third-party vendor):\n\nX11UseLocalhost yes\n\nRestart the SSH daemon for the changes to take effect:\n\n$ sudo systemctl restart sshd.service",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "X11UseLocalhost",
+          "equals": [
+            "yes"
+          ]
         }
       ]
     },
@@ -1825,6 +2051,46 @@
       ]
     },
     {
+      "id": "SV-270717",
+      "gid": "V-270717",
+      "rid": "SV-270717r1067177_rule",
+      "stig_id": "UBTU-24-300031",
+      "gtitle": "SRG-OS-000480-GPOS-00229",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not allow unattended or automatic login via SSH.",
+      "description": "Failure to restrict system access to authenticated users negatively impacts Ubuntu 24.04 LTS security.",
+      "check_text": "Verify unattended or automatic login via SSH is disabled with the following command:\n\n$ egrep -r '(Permit(.*?)(Passwords|Environment))' /etc/ssh/sshd_config\nPermitEmptyPasswords no\nPermitUserEnvironment no\n\nIf the \"PermitEmptyPasswords\" or \"PermitUserEnvironment\" keywords are set to a value other than \"no\", are commented out, are both missing, or conflicting results are returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to allow the SSH daemon to not allow unattended or automatic login to the system.\n\nAdd or edit the following lines in the \"/etc/ssh/sshd_config\" file:\n\nPermitEmptyPasswords no\nPermitUserEnvironment no\n\nRestart the SSH daemon for the changes to take effect:\n\n$ sudo systemctl restart sshd.service",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config"
+          ],
+          "key": "PermitEmptyPasswords",
+          "equals": [
+            "no"
+          ]
+        },
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config"
+          ],
+          "key": "PermitUserEnvironment",
+          "equals": [
+            "no"
+          ]
+        }
+      ]
+    },
+    {
       "id": "SV-270718",
       "gid": "V-270718",
       "rid": "SV-270718r1134811_rule",
@@ -1921,6 +2187,38 @@
             "/etc/pam.d/common-auth"
           ],
           "pattern": "^\\s*auth\\s.*\\bpam_pkcs11\\.so\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270722",
+      "gid": "V-270722",
+      "rid": "SV-270722r1067130_rule",
+      "stig_id": "UBTU-24-400030",
+      "gtitle": "SRG-OS-000105-GPOS-00052",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must implement smart card logins for multifactor authentication for local and network access to privileged and nonprivileged accounts over SSH.",
+      "description": "Without the use of multifactor authentication, the ease of access to privileged functions is greatly increased.\n\nMultifactor authentication requires using two or more factors to achieve authentication.\n\nFactors include:\n1) Something a user knows (e.g., password/PIN);\n2) Something a user has (e.g., cryptographic identification device, token); and\n3) Something a user is (e.g., biometric).\n\nA privileged account is defined as an information system account with authorizations of a privileged user.\n\nNetwork access is defined as access to an information system by a user (or a process acting on behalf of a user) communicating through a network (e.g., local area network, wide area network, or the internet).\n\nThe DOD common access card (CAC) with DOD-approved PKI is an example of multifactor authentication.\n\n",
+      "check_text": "Verify the sshd daemon allows public key authentication with the following command:\n\n$ sudo grep -r ^PubkeyAuthentication /etc/ssh/sshd_config*\n/etc/ssh/sshd_config:PubkeyAuthentication yes\n\nIf \"PubkeyAuthentication\" is not set to \"yes\", is commented out, is missing, or conflicting results are returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to use multifactor authentication for access to accounts.\n\nSet the sshd option \"PubkeyAuthentication\" to \"yes\" in the \"/etc/ssh/sshd_config\" file.\n\nPubkeyAuthentication yes",
+      "cci": [
+        "CCI-000765",
+        "CCI-000766"
+      ],
+      "nist": [
+        "IA-2 (1)",
+        "IA-2 (2)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "PubkeyAuthentication",
+          "equals": [
+            "yes"
+          ]
         }
       ]
     },
@@ -2490,6 +2788,95 @@
           "rules": [
             "-w /var/log/sudo.log -p wa -k maintenance"
           ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270741",
+      "gid": "V-270741",
+      "rid": "SV-270741r1066712_rule",
+      "stig_id": "UBTU-24-500050",
+      "gtitle": "SRG-OS-000125-GPOS-00065",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must use strong authenticators in establishing nonlocal maintenance and diagnostic sessions.",
+      "description": "Nonlocal maintenance and diagnostic activities are those activities conducted by individuals communicating through a network, either an external network (e.g., the internet) or an internal network. Local maintenance and diagnostic activities are those activities carried out by individuals physically present at the information system or information system component and not communicating across a network connection. Typically, strong authentication requires authenticators that are resistant to replay attacks and employ multifactor authentication. Strong authenticators include, for example, PKI where certificates are stored on a token protected by a password, passphrase, or biometric.",
+      "check_text": "Verify Ubuntu 24.04 LTS is configured to use strong authenticators in the establishment of nonlocal maintenance and diagnostic maintenance with the following command:\n\n$ sudo grep -r ^UsePAM /etc/ssh/sshd_config*\n/etc/ssh/sshd_config:UsePAM yes\n\nIf \"UsePAM\" is not set to \"yes\", conflicting results are returned, the line is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to use strong authentication when establishing nonlocal maintenance and diagnostic sessions.\n\nAdd or modify the following line to /etc/ssh/sshd_config:\n\nUsePAM yes",
+      "cci": [
+        "CCI-000877"
+      ],
+      "nist": [
+        "MA-4 c"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "UsePAM",
+          "equals": [
+            "yes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270742",
+      "gid": "V-270742",
+      "rid": "SV-270742r1066715_rule",
+      "stig_id": "UBTU-24-600000",
+      "gtitle": "SRG-OS-000163-GPOS-00072",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must immediately terminate all network connections associated with SSH traffic after a period of inactivity.",
+      "description": "Automatic session termination addresses the termination of user-initiated logical sessions in contrast to the termination of network connections that are associated with communications sessions (i.e., network disconnect). A logical session (for local, network, and remote access) is initiated whenever a user (or process acting on behalf of a user) accesses an organizational information system. Such user sessions can be terminated (and thus terminate user access) without terminating network sessions.\n\nSession termination terminates all processes associated with a user's logical session except those processes that are specifically created by the user (i.e., session owner) to continue after the session is terminated.\n\nConditions or trigger events requiring automatic session termination can include, for example, organization-defined periods of user inactivity, targeted responses to certain types of incidents, and time-of-day restrictions on information system use.\n\nThis capability is typically reserved for specific Ubuntu 24.04 LTS functionality where the system owner, data owner, or organization requires additional assurance.",
+      "check_text": "Verify that all network connections associated with SSH traffic automatically terminate after a period of inactivity with the following command:\n\n$ sudo grep -ir ClientAliveCountMax /etc/ssh/sshd_config*\n/etc/ssh/sshd_config:ClientAliveCountMax  1\n\nIf \"ClientAliveCountMax\" is not to \"1\", if conflicting results are returned, is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to automatically terminate inactive SSH sessions after a period of inactivity.\n\nModify or append the following line in the \"/etc/ssh/sshd_config\" file, replacing \"[Count]\" with a value of 1:\n\nClientAliveCountMax 1\n\nRestart the SSH daemon for the changes to take effect:\n\n$ sudo systemctl restart ssh.service",
+      "cci": [
+        "CCI-001133"
+      ],
+      "nist": [
+        "SC-10"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "ClientAliveCountMax",
+          "equals": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270743",
+      "gid": "V-270743",
+      "rid": "SV-270743r1066718_rule",
+      "stig_id": "UBTU-24-600010",
+      "gtitle": "SRG-OS-000163-GPOS-00072",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must immediately terminate all network connections associated with SSH traffic at the end of the session or after 10 minutes of inactivity.",
+      "description": "Terminating an idle session within a short time period reduces the window of opportunity for unauthorized personnel to take control of a management session enabled on the console or console port that has been left unattended. In addition, quickly terminating an idle session will also free up resources committed by the managed network element.\n\nTerminating network connections associated with communications sessions includes, for example, de-allocating associated TCP/IP address/port pairs at Ubuntu 24.04 LTS level, and de-allocating networking assignments at the application level if multiple application sessions are using a single operating system-level network connection. This does not mean that Ubuntu 24.04 LTS terminates all sessions or network access; it only ends the inactive session and releases the resources associated with that session.",
+      "check_text": "Verify that all network connections associated with SSH traffic are automatically terminated at the end of the session or after 10 minutes of inactivity with the following command:\n\n$ grep -ir ClientAliveInterval /etc/ssh/sshd_config*\n/etc/ssh/sshd_config:ClientAliveInterval 600\n\nIf \"ClientAliveInterval\" does not exist, is not set to a value of \"600\" or less in \"/etc/ssh/sshd_config\", if conflicting results are returned, is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to automatically terminate all network connections associated with SSH traffic at the end of a session or after a 10-minute period of inactivity.\n\nIn the file /etc/ssh/sshd_config set ClientAliveInterval to a value of \"600\" or less:\n\nClientAliveInterval 600\n\nRestart the SSH daemon for the changes to take effect:\n\n$ sudo systemctl restart sshd.service",
+      "cci": [
+        "CCI-001133"
+      ],
+      "nist": [
+        "SC-10"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/ssh/sshd_config*"
+          ],
+          "key": "ClientAliveInterval",
+          "min": 1,
+          "max": 600
         }
       ]
     },

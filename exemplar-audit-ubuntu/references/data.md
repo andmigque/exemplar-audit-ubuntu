@@ -253,6 +253,15 @@ Reads every PEM certificate (`-----BEGIN CERTIFICATE-----`) in every file and de
 
 A finding when no subject matches. Files without a certificate, such as the Java keystore in `/etc/ssl/certs/java`, and links that point nowhere are skipped; an unreadable file is an error. The expression must compile, or the run stops with exit 7.
 
+### 3.20 file_text
+
+| Field | Value |
+|---|---|
+| `file` | The absolute path of the file |
+| `text` | The expected text |
+
+Splits the file and the text into words at runs of whitespace and compares the words, so line breaks, indentation, and blank lines do not count; every other character, quotation marks and punctuation included, must match. A finding when the file is missing or a word differs; the evidence names the first word that differs. An unreadable file is an error.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -279,6 +288,9 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270666 | UBTU-24-100810 | high | | `service_enabled`, `service_active` ssh |
+| SV-270667 | UBTU-24-100820 | medium |  | `setting` `Ciphers` equals the four FIPS ciphers in /etc/ssh/sshd_config* |
+| SV-270668 | UBTU-24-100830 | medium |  | `setting` `MACs` equals the four FIPS MACs in /etc/ssh/sshd_config* |
+| SV-270669 | UBTU-24-100840 | medium |  | `setting` `KexAlgorithms` equals the six FIPS key exchanges in /etc/ssh/sshd_config* |
 | SV-270670 | UBTU-24-100850 | medium | | `setting` `Ciphers` equals the four FIPS ciphers in /etc/ssh/ssh_config* |
 | SV-270671 | UBTU-24-100860 | medium | | `setting` `MACs` equals the four FIPS MACs in /etc/ssh/ssh_config* |
 | SV-270672 | UBTU-24-100900 | medium | | `package_present` opensc-pkcs11 |
@@ -299,22 +311,28 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270688 | UBTU-24-200320 | medium | | `audit_rule` `-w /etc/security/opasswd -p wa` |
 | SV-270689 | UBTU-24-200580 | medium | | `audit_rule` execve with `uid!=euid` and `euid=0`, and with `gid!=egid` and `egid=0`, b32 and b64 |
 | SV-270690 | UBTU-24-200610 | low | | `file_contains` `pam_faillock.so` in /etc/pam.d/common-auth; `file_contains` `silent` and `audit`, `setting` deny at most 3, fail_interval at most 900, unlock_time 0 in /etc/security/faillock.conf |
+| SV-270691 | UBTU-24-200640 | medium |  | `setting` `Banner` /etc/issue.net in /etc/ssh/sshd_config*; `file_text` the DOD banner in /etc/issue.net |
 | SV-270692 | UBTU-24-200650 | medium | gdm3 | `setting` banner-message-enable true in /etc/gdm3/greeter.dconf-defaults |
 | SV-270693 | UBTU-24-200660 | medium | gdm3 | `file_contains` the DOD banner as banner-message-text in /etc/gdm3/greeter.dconf-defaults |
+| SV-270694 | UBTU-24-200680 | medium |  | `file_text` the acknowledgement script in /etc/profile.d/ssh_confirm.sh |
 | SV-270695 | UBTU-24-300001 | low | | `file_lines` no `AllowUnauthenticated` set to anything but false in /etc/apt/apt.conf.d |
 | SV-270704 | UBTU-24-300014 | medium | | `setting` dictcheck 1 in /etc/security/pwquality.conf |
 | SV-270705 | UBTU-24-300016 | medium | | `setting` `enforcing` 1 in /etc/security/pwquality.conf; `file_contains` a `password requisite pam_pwquality.so` line in /etc/pam.d/common-password whose `retry` is not 0 or above 3 |
 | SV-270706 | UBTU-24-300017 | low | | `file_contains` an `auth` line for `pam_faildelay.so` with `delay` 4000000 or more in /etc/pam.d/common-auth |
 | SV-270707 | UBTU-24-300021 | medium | | `file_lacks` `!authenticate` in /etc/sudoers and /etc/sudoers.d |
+| SV-270708 | UBTU-24-300022 | high |  | `setting` `X11Forwarding` no in /etc/ssh/sshd_config* |
+| SV-270709 | UBTU-24-300023 | medium |  | `setting` `X11UseLocalhost` yes in /etc/ssh/sshd_config* |
 | SV-270711 | UBTU-24-300025 | high | gnome-shell | `gsettings` media-keys `logout` equals `['']` |
 | SV-270712 | UBTU-24-300026 | high | | `service_masked` ctrl-alt-del.target |
 | SV-270713 | UBTU-24-300027 | high | | `blank_password` /etc/shadow |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
 | SV-270715 | UBTU-24-300029 | medium | | `audit_rule` `-w /var/log/journal -p wa` |
 | SV-270716 | UBTU-24-300030 | medium | | `setting` UMASK 077 in /etc/login.defs |
+| SV-270717 | UBTU-24-300031 | high |  | `setting` `PermitEmptyPasswords` no and `PermitUserEnvironment` no in /etc/ssh/sshd_config |
 | SV-270718 | UBTU-24-300039 | medium | | `file_contains` `install usb-storage /bin/false` and `blacklist usb-storage` in /etc/modprobe.d/* |
 | SV-270720 | UBTU-24-400000 | medium | | `unique_uid` /etc/passwd, with login shells from /etc/shells |
 | SV-270721 | UBTU-24-400020 | medium | | `file_contains` an `auth` line for `pam_pkcs11.so` in /etc/pam.d/common-auth |
+| SV-270722 | UBTU-24-400030 | medium |  | `setting` `PubkeyAuthentication` yes in /etc/ssh/sshd_config* |
 | SV-270723 | UBTU-24-400060 | medium | | `file_contains` an uncommented `cert_policy` with `ocsp_on` in the `pkcs11_module opensc` block of /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270724 | UBTU-24-400110 | medium | | `account_locked` root |
 | SV-270725 | UBTU-24-400220 | medium | | `file_contains` a `password` line for `pam_unix.so` with `sha512` and `rounds` 100000 or more in /etc/pam.d/common-password |
@@ -333,6 +351,9 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270738 | UBTU-24-400380 | medium | libpam-pkcs11 | `file_contains` an uncommented `cert_policy` with `crl_auto` or `crl_offline` in /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270739 | UBTU-24-400400 | medium | | `setting` ENCRYPT_METHOD SHA512 in /etc/login.defs |
 | SV-270740 | UBTU-24-500010 | medium | | `audit_rule` `-w /var/log/sudo.log -p wa` |
+| SV-270741 | UBTU-24-500050 | medium |  | `setting` `UsePAM` yes in /etc/ssh/sshd_config* |
+| SV-270742 | UBTU-24-600000 | medium |  | `setting` `ClientAliveCountMax` 1 in /etc/ssh/sshd_config* |
+| SV-270743 | UBTU-24-600010 | medium |  | `setting` `ClientAliveInterval` 1 to 600 in /etc/ssh/sshd_config* |
 | SV-270744 | UBTU-24-600030 | high | | `kernel_parameter` crypto.fips_enabled 1 |
 | SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
 | SV-270747 | UBTU-24-600090 | medium | | `partitions_encrypted` /etc/crypttab, skipping /boot and /boot/efi |
@@ -541,6 +562,16 @@ SV-270767's check text makes it not applicable while rsyslog is enabled and acti
 
 SV-270768 to SV-270770, SV-270775 to SV-270777, and SV-270821 name their files, and a missing one is a finding: the check texts expect each to exist, and none has a not-applicable note. So without rsyslog, `/var/log/syslog` is missing, and without auditd, the audit files and tools are. `/etc/audit/rules.d/*` and `/sbin/audispd*` are globs, and a glob that matches nothing selects nothing; Ubuntu 24.04's auditd ships no `audispd` program.
 
+### 4.28 SSH server settings
+
+SV-270667 to SV-270669, SV-270708, SV-270709, SV-270722, and SV-270741 to SV-270743 read `/etc/ssh/sshd_config*`, as their check texts' `grep -r` does: `sshd_config` and every file below `sshd_config.d`. A commented-out keyword counts as not set. Without openssh-server, `sshd_config` is missing and each control is a finding; the check texts have no exception for that.
+
+SV-270717's check text reads only `/etc/ssh/sshd_config`, and calls either keyword commented out a finding, so both must be set to `no` there, as MITRE's code requires. SV-270743 allows 1 to 600: `ClientAliveInterval 0` turns the timeout off, which its title forbids. SV-270708's check text accepts `X11Forwarding yes` when it is documented with the ISSO as an operational requirement; a person applies that exception to the finding.
+
+### 4.29 The SSH banners
+
+SV-270691 requires `Banner /etc/issue.net`, the file its check text shows, and compares `/etc/issue.net` with the banner in its check text, without the quotation marks around it, word by word (section 3.20). A banner kept in another file is a finding a person can clear by reading that file. SV-270694 compares `/etc/profile.d/ssh_confirm.sh` with the script in its check text the same way, so the check text's indentation and blank lines do not count.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -556,6 +587,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270666 | `ssh` enabled and active | `sshd.service` running | `ssh` enabled and active |
+| SV-270667 | `Ciphers` in `sshd_config*` is exactly the four ciphers | The same ciphers in any order; not applicable with the `disable_fips` input, and skipped in containers | The check text's list, in its order |
+| SV-270668, SV-270669 | `MACs` and `KexAlgorithms` in `sshd_config*` | The running server's values from `sshd -T`; not applicable in containers without SSH | The values in the files |
 | SV-270670 | `Ciphers` in `/etc/ssh/ssh_config*`, the SSH client | `Ciphers` in `sshd_config`, the SSH server; not applicable when the `disable_fips` input is set, and skipped in containers | The client files |
 | SV-270671 | `MACs` in `/etc/ssh/ssh_config*`, the SSH client | `sshd -T` and `MACs` in `sshd_config`, the SSH server; not applicable in containers without sshd | The client files |
 | SV-270672 | `opensc-pkcs11` installed | `opensc` installed, and not applicable unless the `smart_card_enabled` input is set | `opensc-pkcs11` installed |
@@ -568,12 +601,15 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270683 | `INACTIVE` above 0 and at most 35 | `INACTIVE` from 0 to 35 | 1 to 35 |
 | SV-270684 to SV-270689, SV-270715, SV-270740, SV-270778, SV-270779 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270690 | `pam_faillock.so` in `common-auth`, and five options in `faillock.conf` | The five options only | `common-auth` and the five options |
+| SV-270691 | `Banner` set, and its file matches the banner exactly | Whatever file `Banner` names, compared with all whitespace removed; not applicable in containers without openssh-server | `Banner /etc/issue.net`, compared word by word (section 4.29) |
 | SV-270692 | Uncommented `banner-message-enable=true`; not applicable without a GUI | Any line with `banner-message-enable = true`, commented lines included; skipped when `which Xorg` fails | Uncommented line; requires gdm3 |
 | SV-270693 | The banner text in `banner-message-text` | `banner-message-enable=true` in `/etc/dconf/db/local.d/*`, and no banner text; not applicable when `/usr/share/xsessions` is missing | The banner text; requires gdm3 |
+| SV-270694 | `/etc/profile.d/ssh_confirm.sh` matches the script | The file equals the `ssh_ack_script_content` input exactly, a copy without the check text's indentation | Compared word by word |
 | SV-270695 | `AllowUnauthenticated` set to true is a finding | Every `AllowUnauthenticated` line, comments included, must be `"false"` | Uncommented lines must be a false value (section 4.16) |
 | SV-270705 | `enforcing = 1`, and a `password requisite pam_pwquality.so` line whose `retry` is not 0 or above 3 | libpam-pwquality installed, `enforcing` 1, and the line exactly `password requisite pam_pwquality.so retry=3` | `enforcing` 1, and a line with `retry` 1 to 3 or unset (section 4.9) |
 | SV-270706 | `pam_faildelay` `delay` 4000000 or more | An `auth required` line with `delay` equal to the `login_prompt_delay` input, 4 seconds (4000000) by default | Any `auth` line for `pam_faildelay.so` with `delay` 4000000 or more |
 | SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
+| SV-270708, SV-270709, SV-270717, SV-270742 | Each keyword in `sshd_config*`, or `sshd_config` for SV-270717 | InSpec's `sshd_active_config`; not applicable in containers without openssh-server | Every line in the files, and the lines agree |
 | SV-270711 | `gsettings get` of `logout` is `['']` | Not applicable without Xorg; greps `/etc/dconf/db/local.d/` for `logout=''` | `gsettings`, requiring gnome-shell |
 | SV-270712 | `ctrl-alt-del.target` masked | The unit not enabled and not running | `systemctl is-enabled` reports `masked` |
 | SV-270713 | `awk -F: '!$2 {print $1}' /etc/shadow` prints nothing | The same, less the accounts in the `users_allowed_blank_passwords` input, empty by default | Every account; no exceptions |
@@ -597,6 +633,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270737 | `cert_policy` in the `pkcs11_module opensc` block includes `ca` | `use_pkcs11_module` set, and `cert_policy` anywhere includes `ca`; not applicable with the `pki_disabled` input | The `opensc` block (section 4.10) |
 | SV-270738 | `cert_policy` includes `crl_auto` or `crl_offline`; not applicable without smart card authentication | The same; not applicable with the `pki_disabled` input | Requires libpam-pkcs11 (section 4.10) |
 | SV-270739 | `ENCRYPT_METHOD SHA512` in `login.defs` | Every password hash in `/etc/shadow` starts with `$6$` | `login.defs`, as the check text reads it |
+| SV-270743 | `ClientAliveInterval` 600 or less | Equal to the `sshd_config_values` input; in containers, only that openssh-server is installed when the `allow_container_openssh_server` input allows it | 1 to 600 (section 4.28) |
 | SV-270745 | A certificate whose subject matches DOD ROOT CA | Every certificate's SHA-256 fingerprint matches the `allowed_ca_fingerprints_regex` input | A DoD root subject (section 4.18) |
 | SV-270746 | An active kdump-tools service is a finding unless documented | kdump-tools not enabled, not running, and masked | In `config/review.json` (section 4.4) |
 | SV-270747 | Every partition but boot ones listed in `/etc/crypttab` | Every device `blkid` lists is `crypto_LUKS`, except `/dev/mapper` devices and the `luks_exceptions` input; not applicable with the `data_at_rest_exempt` input | Partitions compared with `/etc/crypttab` (section 4.12) |
@@ -634,7 +671,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-274871 | `gsettings writable` of `picture-uri` is false | Not applicable in containers; requires `picture-uri=''` and its lock in the `local` database files | `gsettings writable` |
 | SV-274872, SV-274873 | `gsettings writable` of the key is false | Not applicable in containers; requires the lock in `/etc/dconf/db/local.d/locks/00-security-settings-lock` | `gsettings writable` |
 
-MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270722, SV-270723, SV-270737, SV-270738, SV-270741, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 

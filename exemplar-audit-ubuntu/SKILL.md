@@ -54,7 +54,7 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 |---|---|
 | [controls.py](scripts/classes/controls.py) | `ControlData`, `SchemaValidator`, `ControlSelector` |
 | [machine.py](scripts/classes/machine.py) | `Machine`, the one way checks read files, packages, and commands |
-| [files.py](scripts/classes/files.py) | `file_lacks`, `file_contains`, `file_sha256` |
+| [files.py](scripts/classes/files.py) | `file_lacks`, `file_contains`, `file_sha256`, `file_text` |
 | [packages.py](scripts/classes/packages.py) | `package_absent`, `package_present` |
 | [services.py](scripts/classes/services.py) | `service_enabled`, `service_active`, `service_masked` |
 | [tools.py](scripts/classes/tools.py) | `aide_check`, `ufw_active` |
@@ -111,7 +111,7 @@ Every run validates the controls against `config/controls.schema.json`: ID shape
 
 ### 3.4 Checks are typed
 
-Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, `file_lines`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `certificate_subject` reads certificates in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
+Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, `file_lines`, `file_sha256`, and `file_text` read files; `setting` and `remote_address` read settings in files; `certificate_subject` reads certificates in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
 ### 3.5 Evidence or pass
 
