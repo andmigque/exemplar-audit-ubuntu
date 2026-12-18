@@ -217,6 +217,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270780 | UBTU-24-900090 | medium | | `audit_rule` /usr/bin/mount execution |
+| SV-270781 | UBTU-24-900100 | medium | | `audit_rule` /usr/bin/umount execution |
+| SV-270782 | UBTU-24-900110 | medium | | `audit_rule` /usr/bin/ssh-agent execution |
+| SV-270783 | UBTU-24-900120 | medium | | `audit_rule` /usr/lib/openssh/ssh-keysign execution |
+| SV-270784 | UBTU-24-900130 | medium | | `audit_rule` setxattr, fsetxattr, lsetxattr, removexattr, fremovexattr, and lremovexattr, for `auid>=1000` and for `auid=0`, b32 and b64 |
+| SV-270785 | UBTU-24-900140 | medium | | `audit_rule` chown, fchown, fchownat, and lchown, b32 and b64 |
+| SV-270786 | UBTU-24-900150 | medium | | `audit_rule` chmod, fchmod, and fchmodat, b32 and b64 |
+| SV-270787 | UBTU-24-900160 | medium | | `audit_rule` creat, open, openat, open_by_handle_at, truncate, and ftruncate failing with `-EPERM` and with `-EACCES`, b32 and b64 |
+| SV-270788 | UBTU-24-900170 | medium | | `audit_rule` /usr/bin/sudo execution |
+| SV-270789 | UBTU-24-900180 | medium | | `audit_rule` /usr/bin/sudoedit execution |
 
 ### 4.1 Applicability
 
@@ -254,6 +264,9 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270780 to SV-270789 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270784 | Rules for `auid>=1000` and for `auid=0` | Rules whose fields, taken together, include `auid>=1000` and `auid!=-1`; no `auid=0` rule | Both rules, for each architecture |
+| SV-270787 | Rules for failures with `-EPERM` and with `-EACCES` | Rules for the syscalls with `auid>=1000` and `auid!=-1`; no `exit` condition | Both rules, for each architecture |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
