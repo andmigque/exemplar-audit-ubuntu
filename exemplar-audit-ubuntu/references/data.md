@@ -217,6 +217,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270800 | UBTU-24-900290 | medium | | `audit_rule` /usr/bin/gpasswd execution |
+| SV-270801 | UBTU-24-900300 | medium | | `audit_rule` /usr/bin/chage execution |
+| SV-270802 | UBTU-24-900310 | medium | | `audit_rule` /usr/sbin/usermod execution |
+| SV-270803 | UBTU-24-900320 | medium | | `audit_rule` /usr/bin/crontab execution |
+| SV-270804 | UBTU-24-900330 | medium | | `audit_rule` /usr/sbin/pam_timestamp_check execution |
+| SV-270805 | UBTU-24-900340 | medium | | `audit_rule` init_module and finit_module, b32 and b64 |
+| SV-270806 | UBTU-24-900350 | medium | | `audit_rule` delete_module, b32 and b64 |
+| SV-270807 | UBTU-24-900510 | medium | | `audit_rule` `-w /etc/sudoers -p wa` |
+| SV-270808 | UBTU-24-900520 | medium | | `audit_rule` `-w /etc/sudoers.d -p wa` |
+| SV-270809 | UBTU-24-900540 | medium | | `audit_rule` unlink, unlinkat, rename, renameat, and rmdir, b32 and b64 |
 
 ### 4.1 Applicability
 
@@ -254,6 +264,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
