@@ -51,7 +51,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, `accounts.py`, `storage.py`, or `firewall.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, `accounts.py`, `storage.py`, `firewall.py`, `lines.py`, or `certificates.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -192,7 +192,7 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 
 ### 3.14 Paths, globs, and directories
 
-`file_lacks`, `file_contains`, and `setting` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
+`file_lacks`, `file_contains`, `setting`, and `file_lines` read `files`, and `certificate_subject` reads `paths`, as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
 
 ### 3.15 blank_password, unique_uid, and account_locked
 
@@ -228,6 +228,30 @@ Runs `ss --no-header --listening --numeric --tcp` for the listening TCP ports, a
 
 A rule covers a port when it is inbound, its action is `limit` or `deny`, with or without logging, its protocol is `tcp` or `any`, and its destination ports name the port, singly, in a list, or in a range. Route rules and rules for any port cover nothing. The tuples hold the ports of application profiles, such as OpenSSH, which `ufw status` shows only by name. A missing rule file holds no rules. The rule files need root; without it the check is an error, as is a missing or failing `ss`.
 
+### 3.18 file_lines
+
+| Field | Value |
+|---|---|
+| `files` | Absolute paths, globs, or directories to read (section 3.14) |
+| `select` | A Python regular expression that picks the lines to judge |
+| `pattern` | A Python regular expression every selected line must match |
+| `required` | Optional, `true` by default. With `false`, no selected line passes |
+
+Both expressions are searched anywhere in each line, as `grep -E` finds them, and are case sensitive unless they start with `(?i)`. Comment lines are lines like any other, so `select` skips them itself, as `^[^#]*` does.
+
+A finding for each selected line that `pattern` does not match, as `grep select | grep -v pattern` lists them, and, when required, once when no line is selected. A missing file has no lines. An unreadable file is an error. Use it where a check text requires every line of a kind to hold a value, such as `audit=1` on each `linux` line of `grub.cfg`.
+
+### 3.19 certificate_subject
+
+| Field | Value |
+|---|---|
+| `paths` | Absolute paths, globs, or directories to read (section 3.14) |
+| `subject` | A Python regular expression, searched in each certificate's subject |
+
+Reads every PEM certificate (`-----BEGIN CERTIFICATE-----`) in every file and decodes its subject from the certificate's DER. The subject is written as RFC 4514 and `openssl x509 -subject -nameopt RFC2253` write it, most specific attribute first, such as `CN=DoD Root CA 3,OU=PKI,OU=DoD,O=U.S. Government,C=US`. The issuer is not read, so a certificate a DoD root issued does not match a DoD root's subject.
+
+A finding when no subject matches. Files without a certificate, such as the Java keystore in `/etc/ssl/certs/java`, and links that point nowhere are skipped; an unreadable file is an error. The expression must compile, or the run stops with exit 7.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -254,21 +278,33 @@ A rule covers a port when it is inbound, its action is `limit` or `deny`, with o
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270666 | UBTU-24-100810 | high | | `service_enabled`, `service_active` ssh |
+| SV-270670 | UBTU-24-100850 | medium | | `setting` `Ciphers` equals the four FIPS ciphers in /etc/ssh/ssh_config* |
+| SV-270671 | UBTU-24-100860 | medium | | `setting` `MACs` equals the four FIPS MACs in /etc/ssh/ssh_config* |
 | SV-270672 | UBTU-24-100900 | medium | | `package_present` opensc-pkcs11 |
 | SV-270673 | UBTU-24-100910 | medium | | `package_present` libpam-pkcs11 |
 | SV-270674 | UBTU-24-101000 | medium | | `package_present` vlock |
 | SV-270675 | UBTU-24-102000 | high | | `file_contains` `password_pbkdf2 root grub.pbkdf2.` in /boot/grub/grub.cfg |
+| SV-270676 | UBTU-24-102010 | medium | | `file_lines` `audit=1` on every `GRUB_CMDLINE_LINUX` line of /etc/default/grub and every `linux` line of /boot/grub/grub.cfg |
+| SV-270677 | UBTU-24-200000 | low | | `file_lines` `maxlogins` 10 or less in /etc/security/limits.conf and /etc/security/limits.d/*.conf |
+| SV-270679 | UBTU-24-200040 | medium | gnome-shell | `file_contains` the `automount-open` lock in /etc/dconf/db/*.d/locks |
+| SV-270680 | UBTU-24-200060 | medium | | `file_lines` `TMOUT` set and not 0 in /etc/bash.bashrc and /etc/profile.d/* |
+| SV-270681 | UBTU-24-200090 | medium | | `file_contains` `auth.*`, `authpriv.*`, and `daemon.*` in /etc/rsyslog.* |
 | SV-270683 | UBTU-24-200260 | medium | | `setting` INACTIVE 1 to 35 in /etc/default/useradd |
 | SV-270690 | UBTU-24-200610 | low | | `file_contains` `pam_faillock.so` in /etc/pam.d/common-auth; `file_contains` `silent` and `audit`, `setting` deny at most 3, fail_interval at most 900, unlock_time 0 in /etc/security/faillock.conf |
 | SV-270692 | UBTU-24-200650 | medium | gdm3 | `setting` banner-message-enable true in /etc/gdm3/greeter.dconf-defaults |
 | SV-270693 | UBTU-24-200660 | medium | gdm3 | `file_contains` the DOD banner as banner-message-text in /etc/gdm3/greeter.dconf-defaults |
+| SV-270695 | UBTU-24-300001 | low | | `file_lines` no `AllowUnauthenticated` set to anything but false in /etc/apt/apt.conf.d |
 | SV-270704 | UBTU-24-300014 | medium | | `setting` dictcheck 1 in /etc/security/pwquality.conf |
 | SV-270705 | UBTU-24-300016 | medium | | `setting` `enforcing` 1 in /etc/security/pwquality.conf; `file_contains` a `password requisite pam_pwquality.so` line in /etc/pam.d/common-password whose `retry` is not 0 or above 3 |
 | SV-270706 | UBTU-24-300017 | low | | `file_contains` an `auth` line for `pam_faildelay.so` with `delay` 4000000 or more in /etc/pam.d/common-auth |
+| SV-270707 | UBTU-24-300021 | medium | | `file_lacks` `!authenticate` in /etc/sudoers and /etc/sudoers.d |
 | SV-270712 | UBTU-24-300026 | high | | `service_masked` ctrl-alt-del.target |
 | SV-270713 | UBTU-24-300027 | high | | `blank_password` /etc/shadow |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270716 | UBTU-24-300030 | medium | | `setting` UMASK 077 in /etc/login.defs |
+| SV-270718 | UBTU-24-300039 | medium | | `file_contains` `install usb-storage /bin/false` and `blacklist usb-storage` in /etc/modprobe.d/* |
 | SV-270720 | UBTU-24-400000 | medium | | `unique_uid` /etc/passwd, with login shells from /etc/shells |
+| SV-270721 | UBTU-24-400020 | medium | | `file_contains` an `auth` line for `pam_pkcs11.so` in /etc/pam.d/common-auth |
 | SV-270723 | UBTU-24-400060 | medium | | `file_contains` an uncommented `cert_policy` with `ocsp_on` in the `pkcs11_module opensc` block of /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270724 | UBTU-24-400110 | medium | | `account_locked` root |
 | SV-270725 | UBTU-24-400220 | medium | | `file_contains` a `password` line for `pam_unix.so` with `sha512` and `rounds` 100000 or more in /etc/pam.d/common-password |
@@ -280,13 +316,16 @@ A rule covers a port when it is inbound, its action is `limit` or `deny`, with o
 | SV-270731 | UBTU-24-400310 | medium | | `setting` `PASS_MAX_DAYS` 1 to 60 in /etc/login.defs |
 | SV-270732 | UBTU-24-400320 | medium | | `setting` `minlen` at least 15 in /etc/security/pwquality.conf |
 | SV-270733 | UBTU-24-400330 | medium | | `setting` `ocredit` at most -1 in /etc/security/pwquality.conf |
+| SV-270734 | UBTU-24-400340 | low | libpam-pkcs11 | `setting` offline_credentials_expiration 1 in /etc/sssd/sssd.conf and /etc/sssd/conf.d/*.conf |
 | SV-270735 | UBTU-24-400360 | medium | | `file_contains` `services` with `pam`, `pam_cert_auth = True`, and `certificate_verification` with `ca_cert` in /etc/sssd/sssd.conf |
 | SV-270736 | UBTU-24-400370 | high | | `file_contains` `ldap_user_certificate=userCertificate;binary` in /etc/sssd/sssd.conf |
 | SV-270737 | UBTU-24-400375 | medium | | `file_contains` an uncommented `cert_policy` with `ca` in the `pkcs11_module opensc` block of /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270738 | UBTU-24-400380 | medium | libpam-pkcs11 | `file_contains` an uncommented `cert_policy` with `crl_auto` or `crl_offline` in /etc/pam_pkcs11/pam_pkcs11.conf |
 | SV-270739 | UBTU-24-400400 | medium | | `setting` ENCRYPT_METHOD SHA512 in /etc/login.defs |
 | SV-270744 | UBTU-24-600030 | high | | `kernel_parameter` crypto.fips_enabled 1 |
+| SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
 | SV-270747 | UBTU-24-600090 | medium | | `partitions_encrypted` /etc/crypttab, skipping /boot and /boot/efi |
+| SV-270751 | UBTU-24-600160 | low | | `file_contains` a `server` line, and `file_lines` `maxpoll` 16 or less on every `server` and `pool` line, in /etc/chrony* |
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
@@ -310,6 +349,7 @@ A rule covers a port when it is inbound, its action is `limit` or `deny`, with o
 | SV-270807 | UBTU-24-900510 | medium | | `audit_rule` `-w /etc/sudoers -p wa` |
 | SV-270808 | UBTU-24-900520 | medium | | `audit_rule` `-w /etc/sudoers.d -p wa` |
 | SV-270809 | UBTU-24-900540 | medium | | `audit_rule` unlink, unlinkat, rename, renameat, and rmdir, b32 and b64 |
+| SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
 
 ### 4.1 Applicability
 
@@ -333,6 +373,7 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270719 | UBTU-24-300041 | medium | The firewall's allowed ports, protocols, and services are compared with the site's PPSM CLSA and the PPSM CAL |
 | SV-270746 | UBTU-24-600070 | medium | An active kdump-tools service is a finding only when its use is not documented with the ISSO |
 | SV-270748 | UBTU-24-600130 | high | Which sudo group members need access to security functions is the site's decision |
+| SV-274868 | UBTU-24-300020 | medium | A `NOPASSWD` entry is a finding only when it is not documented with the ISSO as an administrative group using MFA |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
 ### 4.5 The graphical logon
@@ -379,6 +420,30 @@ SV-270754 checks that ufw is active, and that every listening TCP port has a `LI
 
 SV-270771 reads the `flags` line of `/proc/cpuinfo` for `nx`, as `grep -w nx` finds it, and does not run `dmesg`. The check text passes the control when `dmesg` shows NX protection active, and otherwise makes it a finding only when `flags` lacks `nx`. The kernel shows NX protection active only when the processor has it, so `flags` decides the result either way. `dmesg` also needs root and loses its boot messages when the ring buffer wraps.
 
+### 4.15 The automount lock
+
+SV-270679's check text reads the locks of the dconf database that `/etc/dconf/profile/user` names, `local` in its example. This skill reads the locks of every database in `/etc/dconf/db/*.d/locks`, so a lock in any system database passes. It requires gnome-shell, the GNOME desktop, because the check text makes the control not applicable without a graphical user interface.
+
+### 4.16 Lines that must all hold a value
+
+SV-270676 needs `audit=1` on every `GRUB_CMDLINE_LINUX` and `GRUB_CMDLINE_LINUX_DEFAULT` line and every `linux` line of `grub.cfg`; a missing file or a file with no such line is a finding. SV-270677 needs every uncommented `maxlogins` line in the limits files to be 10 or less, and at least one. SV-270680 needs at least one uncommented `TMOUT=` line, and none set to 0. SV-270695 passes with no `AllowUnauthenticated` line; a line that is not commented with `#` or `//` must set it to one of APT's false values: `false`, `no`, `off`, `without`, `disable`, or `0`.
+
+### 4.17 USB storage and smart cards
+
+SV-270718 reads `/etc/modprobe.d/*`, as its check text's `grep` does, and needs both an `install usb-storage /bin/false` line and a `blacklist usb-storage` line, uncommented; `blacklist` matches in any letter case, as `grep -i` finds it. SV-270734 requires libpam-pkcs11, as SV-270738 does: its check text makes it not applicable without smart card authentication, and pam_pkcs11 is the smart card module SV-270721 requires.
+
+### 4.18 DoD root certificates
+
+SV-270745's check text asks for a certificate in `/etc/ssl/certs` whose subject matches "DOD ROOT CA". Its example command, `grep -ir DOD`, searches the PEM text, where a certificate's names are base64 and a short word such as `DOD` can appear by chance. So the check decodes each certificate's subject and needs a `CN` that starts with `DoD Root CA`, in any letter case (section 3.19).
+
+### 4.19 Time servers
+
+SV-270751 reads `/etc/chrony*`, as its check text's `grep -ir` does, so `chrony.conf` and the files in `/etc/chrony` count. It needs a `server` line, and every `server` and `pool` line must set `maxpoll` 16 or less. Whether the server is an authoritative DoD time source is the site's to say; a person checks the name the evidence shows. The check text makes the control not applicable on a system that is not networked; a person applies that exemption.
+
+### 4.20 Sudo for everyone
+
+SV-274869 is a finding for each uncommented line that grants `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL`, in any letter case and spacing. Its `file_lines` pattern, `(?!)`, matches nothing, so every selected line is reported, and `required` is false, so no such line passes.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -394,18 +459,30 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270666 | `ssh` enabled and active | `sshd.service` running | `ssh` enabled and active |
+| SV-270670 | `Ciphers` in `/etc/ssh/ssh_config*`, the SSH client | `Ciphers` in `sshd_config`, the SSH server; not applicable when the `disable_fips` input is set, and skipped in containers | The client files |
+| SV-270671 | `MACs` in `/etc/ssh/ssh_config*`, the SSH client | `sshd -T` and `MACs` in `sshd_config`, the SSH server; not applicable in containers without sshd | The client files |
 | SV-270672 | `opensc-pkcs11` installed | `opensc` installed, and not applicable unless the `smart_card_enabled` input is set | `opensc-pkcs11` installed |
+| SV-270676 | `audit=1` on every GRUB command line and `linux` line | Not applicable in containers | Every line (section 4.16) |
+| SV-270677 | `maxlogins` 10 or less | Not applicable in containers; requires a `* hard maxlogins 10` line | Every line 10 or less, any domain and type |
+| SV-270679 | The lock in the profile's database | Not applicable in containers; requires gnome-shell or `/usr/bin/gnome-shell` | The lock in any database (section 4.15) |
+| SV-270680 | `TMOUT` set and not 0 | Not applicable in containers; also at most the `system_activity_timeout` input, 600 | Set and not 0 |
+| SV-270681 | `auth.*`, `authpriv.*`, and `daemon.*` logged | Not applicable in containers without openssh-server | All three |
 | SV-270683 | `INACTIVE` above 0 and at most 35 | `INACTIVE` from 0 to 35 | 1 to 35 |
 | SV-270690 | `pam_faillock.so` in `common-auth`, and five options in `faillock.conf` | The five options only | `common-auth` and the five options |
 | SV-270692 | Uncommented `banner-message-enable=true`; not applicable without a GUI | Any line with `banner-message-enable = true`, commented lines included; skipped when `which Xorg` fails | Uncommented line; requires gdm3 |
 | SV-270693 | The banner text in `banner-message-text` | `banner-message-enable=true` in `/etc/dconf/db/local.d/*`, and no banner text; not applicable when `/usr/share/xsessions` is missing | The banner text; requires gdm3 |
+| SV-270695 | `AllowUnauthenticated` set to true is a finding | Every `AllowUnauthenticated` line, comments included, must be `"false"` | Uncommented lines must be a false value (section 4.16) |
 | SV-270705 | `enforcing = 1`, and a `password requisite pam_pwquality.so` line whose `retry` is not 0 or above 3 | libpam-pwquality installed, `enforcing` 1, and the line exactly `password requisite pam_pwquality.so retry=3` | `enforcing` 1, and a line with `retry` 1 to 3 or unset (section 4.9) |
 | SV-270706 | `pam_faildelay` `delay` 4000000 or more | An `auth required` line with `delay` equal to the `login_prompt_delay` input, 4 seconds (4000000) by default | Any `auth` line for `pam_faildelay.so` with `delay` 4000000 or more |
+| SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
 | SV-270712 | `ctrl-alt-del.target` masked | The unit not enabled and not running | `systemctl is-enabled` reports `masked` |
 | SV-270713 | `awk -F: '!$2 {print $1}' /etc/shadow` prints nothing | The same, less the accounts in the `users_allowed_blank_passwords` input, empty by default | Every account; no exceptions |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270716 | `UMASK 077` in `login.defs` | `UMASK` equals the `permissions_for_shells` input's `default_umask` | `UMASK 077` |
+| SV-270718 | `install usb-storage /bin/false` and `blacklist usb-storage` in `/etc/modprobe.d/*` | The same greps, commented lines included; not applicable in containers | Uncommented lines (section 4.17) |
 | SV-270719 | Firewall rules match the site's PPSM CLSA and the PPSM CAL | ufw active; the rule listing skipped as a manual check | In `config/review.json` (section 4.4); SV-270655 checks that ufw is active |
 | SV-270720 | No duplicate UIDs among interactive accounts | No duplicate UIDs among accounts with UID 1000 or more | No duplicate UIDs among accounts whose shell is in `/etc/shells`, UID 0 included |
+| SV-270721 | A `pam_pkcs11.so` line in `common-auth` | libpam-pkcs11 installed, and the exact line `auth [success=2 default=ignore] pam_pkcs11.so`; not applicable in containers and with the `pki_disabled` input | Any `auth` line for `pam_pkcs11.so` |
 | SV-270723 | A `cert_policy` line with `ocsp_on` in the `pkcs11_module opensc` block | `cert_policy` anywhere in the file includes `ocsp_on` | Only the `opensc` block, as the check text's `awk` reads it |
 | SV-270724 | `passwd -S root` reports `L` | `passwd -S root` reports `L`, and root's hash in `/etc/shadow` starts with `!` or `*` | `passwd -S root` |
 | SV-270725 | `sha512` on the `pam_unix.so` line and `rounds` 100000 or more | The line `password [success=1 default=ignore] pam_unix.so obscure sha512 shadow` with `rounds` at least the `password_hash_rounds` input, 5000 by default | Any `password` line for `pam_unix.so` with `sha512` and `rounds` 100000 or more |
@@ -414,20 +491,25 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270730 | `PASS_MIN_DAYS` less than 1 is a finding | `PASS_MIN_DAYS` at most the input, so 0 passes | At least 1 |
 | SV-270731 | `PASS_MAX_DAYS` less than 60 is a finding (section 4.7) | At most the input, 60, so -1 passes | 1 to 60 |
 | SV-270733 | `ocredit` greater than -1 is a finding | Set exactly once and at most 0, so 0 passes | Every line at most -1, and the lines agree |
+| SV-270734 | `offline_credentials_expiration = 1` in `sssd.conf` and `conf.d/*.conf`; not applicable without smart card authentication | `sssd.conf` only, passing too when `cache_credentials = true` is absent; skipped when the `smart_card_enabled` input is set, the reverse of the check text | Both places, conflicting values a finding; requires libpam-pkcs11 (section 4.17) |
 | SV-270735 | `pam` in `services`, `pam_cert_auth = True`, `certificate_verification` with `ca` | Not applicable in containers and when the `pki_disabled` input is set; reads the file as INI, with `ca_cert` in a `domain/` section | The three lines anywhere in the file (section 4.8) |
 | SV-270736 | `grep -i ldap_user_certificate` | Not applicable in containers; the value `userCertificate;binary` in that letter case | The line, in any letter case |
 | SV-270737 | `cert_policy` in the `pkcs11_module opensc` block includes `ca` | `use_pkcs11_module` set, and `cert_policy` anywhere includes `ca`; not applicable with the `pki_disabled` input | The `opensc` block (section 4.10) |
 | SV-270738 | `cert_policy` includes `crl_auto` or `crl_offline`; not applicable without smart card authentication | The same; not applicable with the `pki_disabled` input | Requires libpam-pkcs11 (section 4.10) |
 | SV-270739 | `ENCRYPT_METHOD SHA512` in `login.defs` | Every password hash in `/etc/shadow` starts with `$6$` | `login.defs`, as the check text reads it |
+| SV-270745 | A certificate whose subject matches DOD ROOT CA | Every certificate's SHA-256 fingerprint matches the `allowed_ca_fingerprints_regex` input | A DoD root subject (section 4.18) |
 | SV-270746 | An active kdump-tools service is a finding unless documented | kdump-tools not enabled, not running, and masked | In `config/review.json` (section 4.4) |
 | SV-270747 | Every partition but boot ones listed in `/etc/crypttab` | Every device `blkid` lists is `crypto_LUKS`, except `/dev/mapper` devices and the `luks_exceptions` input; not applicable with the `data_at_rest_exempt` input | Partitions compared with `/etc/crypttab` (section 4.12) |
 | SV-270748 | The sudo group holds only users who need it | The sudo group's members include the `sudo_accounts` input, or it has none | In `config/review.json` (section 4.4) |
+| SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.19) |
 | SV-270752 | `makestep 1 -1` in `chrony.conf` | The same, and `timedatectl` reports NTP active and the clock synchronized | `makestep` only |
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
 | SV-270771 | `dmesg` shows NX active, or `flags` has `nx` | `dmesg` shows NX active | `flags` has `nx` (section 4.14) |
 | SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
+| SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.20) |
 
 MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, and SV-270771 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 

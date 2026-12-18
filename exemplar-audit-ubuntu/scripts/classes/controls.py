@@ -14,6 +14,12 @@ from classes.audit import AuditRuleCheck
 
 SCHEMA_ERRORS_SHOWN = 3
 MESSAGE_MAX_LENGTH = 200
+# The fields of each kind of check that hold a regular expression.
+PATTERN_FIELDS = {
+    "file_contains": ("pattern", "block"),
+    "file_lines": ("select", "pattern"),
+    "certificate_subject": ("subject",),
+}
 
 
 class ControlData:
@@ -68,8 +74,8 @@ class SchemaValidator:
         """Accept the data, or raise the first violations.
 
         Also rejects what the schema cannot express: two controls with the
-        same ID, a file_contains pattern or block that is not a regular expression,
-        and an audit_rule rule that does not parse.
+        same ID, a file_contains pattern or block, file_lines, or certificate_subject
+        expression that does not compile, and an audit_rule rule that does not parse.
 
         Args:
             data: The parsed control data.
@@ -99,15 +105,16 @@ class SchemaValidator:
             raise SchemaError(f"{name} repeats control IDs: {', '.join(repeated)}")
         for control in data["controls"]:
             for check in control["checks"]:
-                if check["kind"] == "file_contains":
-                    for field in ("pattern", "block"):
-                        try:
-                            re.compile(check.get(field, ""))
-                        except re.error as error:
-                            raise SchemaError(
-                                f"{name}: {control['id']} {field} "
-                                f"{check[field]!r} does not compile: {error}"
-                            ) from error
+                for field in PATTERN_FIELDS.get(check["kind"], ()):
+                    if field not in check:
+                        continue
+                    try:
+                        re.compile(check[field])
+                    except re.error as error:
+                        raise SchemaError(
+                            f"{name}: {control['id']} {field} "
+                            f"{check[field]!r} does not compile: {error}"
+                        ) from error
                 if check["kind"] == "audit_rule":
                     for rule in check["rules"]:
                         try:

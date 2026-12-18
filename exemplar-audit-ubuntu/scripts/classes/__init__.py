@@ -16,5 +16,7 @@ One file per concern:
     accounts.py   blank_password, unique_uid, account_locked
     storage.py    partitions_encrypted
     firewall.py   ufw_rate_limit
+    lines.py      file_lines
+    certificates.py certificate_subject
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """

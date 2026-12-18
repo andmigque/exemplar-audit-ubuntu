@@ -56,6 +56,8 @@ One result per audited control, in the order audited:
   - `account_locked`: `source` is the passwd command, and `text` is the line it printed.
   - `partitions_encrypted`: `source` is `lsblk --json --paths`, and `text` names a partition, its file system and mount points, and the crypttab it is missing from.
   - `ufw_rate_limit`: `source` is the ufw rule file for the IP version, and `text` names the listening TCP port and its address, which no limit or deny rule covers.
+  - `file_lines`: `source` is `file:line` and `text` is that line; or `source` is the files, and `text` is `no line matches` and the `select` expression.
+  - `certificate_subject`: `source` is the paths, and `text` says how many certificates were read and that no subject matches the expression.
 - `errors`: one message per check that could not read the machine; empty when every check ran.
 
 ### 2.4 Summary

@@ -66,6 +66,8 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 | [accounts.py](scripts/classes/accounts.py) | `blank_password`, `unique_uid`, `account_locked` |
 | [storage.py](scripts/classes/storage.py) | `partitions_encrypted` |
 | [firewall.py](scripts/classes/firewall.py) | `ufw_rate_limit` |
+| [lines.py](scripts/classes/lines.py) | `file_lines` |
+| [certificates.py](scripts/classes/certificates.py) | `certificate_subject` |
 | [auditor.py](scripts/classes/auditor.py) | The `Check` protocol and `Auditor`, with its `CHECKS` table |
 
 ### 2.1 Run
@@ -109,7 +111,7 @@ Every run validates the controls against `config/controls.schema.json`: ID shape
 
 ### 3.4 Checks are typed
 
-Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
+Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, `file_lines`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `certificate_subject` reads certificates in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
 ### 3.5 Evidence or pass
 

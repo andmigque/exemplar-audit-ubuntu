@@ -14,10 +14,12 @@ from records import EvidenceRecord, ResultRecord, SummaryRecord
 
 from classes.accounts import AccountLockedCheck, BlankPasswordCheck, UniqueUidCheck
 from classes.audit import AuditRuleCheck
+from classes.certificates import CertificateSubjectCheck
 from classes.desktop import GsettingsCheck
 from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
 from classes.firewall import UfwRateLimitCheck
 from classes.kernel import KernelParameterCheck
+from classes.lines import FileLinesCheck
 from classes.machine import Machine
 from classes.metadata import (
     FileGroupCheck,
@@ -78,6 +80,8 @@ class Auditor:
         "account_locked": AccountLockedCheck,
         "partitions_encrypted": PartitionsEncryptedCheck,
         "ufw_rate_limit": UfwRateLimitCheck,
+        "file_lines": FileLinesCheck,
+        "certificate_subject": CertificateSubjectCheck,
     }
 
     @staticmethod
