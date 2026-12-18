@@ -167,6 +167,9 @@
                 },
                 {
                   "$ref": "#/$defs/kernel_parameter"
+                },
+                {
+                  "$ref": "#/$defs/file_lines"
                 }
               ]
             }
@@ -713,6 +716,34 @@
         },
         "equals": {
           "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "file_lines": {
+      "description": "A finding for each line that matches select and not pattern, and, when required, when no line matches select. Each entry in files is a path, a glob, or a directory read recursively.",
+      "type": "object",
+      "required": [
+        "kind",
+        "files",
+        "select",
+        "pattern"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_lines"
+        },
+        "files": {
+          "$ref": "#/$defs/paths"
+        },
+        "select": {
+          "$ref": "#/$defs/text"
+        },
+        "pattern": {
+          "$ref": "#/$defs/text"
+        },
+        "required": {
+          "type": "boolean"
         }
       }
     },

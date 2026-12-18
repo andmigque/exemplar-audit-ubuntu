@@ -16,6 +16,7 @@ from classes.audit import AuditRuleCheck
 from classes.desktop import GsettingsCheck
 from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
 from classes.kernel import KernelParameterCheck
+from classes.lines import FileLinesCheck
 from classes.machine import Machine
 from classes.metadata import (
     FileGroupCheck,
@@ -69,6 +70,7 @@ class Auditor:
         "setting": SettingCheck,
         "gsettings": GsettingsCheck,
         "kernel_parameter": KernelParameterCheck,
+        "file_lines": FileLinesCheck,
     }
 
     @staticmethod

@@ -51,7 +51,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, or `kernel.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, or `lines.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -189,7 +189,20 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 
 ### 3.14 Paths, globs, and directories
 
-`file_lacks`, `file_contains`, and `setting` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
+`file_lacks`, `file_contains`, `setting`, and `file_lines` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
+
+### 3.15 file_lines
+
+| Field | Value |
+|---|---|
+| `files` | Absolute paths, globs, or directories to read (section 3.14) |
+| `select` | A Python regular expression that picks the lines to judge |
+| `pattern` | A Python regular expression every selected line must match |
+| `required` | Optional, `true` by default. With `false`, no selected line passes |
+
+Both expressions are searched anywhere in each line, as `grep -E` finds them, and are case sensitive unless they start with `(?i)`. Comment lines are lines like any other, so `select` skips them itself, as `^[^#]*` does.
+
+A finding for each selected line that `pattern` does not match, as `grep select | grep -v pattern` lists them, and, when required, once when no line is selected. A missing file has no lines. An unreadable file is an error. Use it where a check text requires every line of a kind to hold a value, such as `audit=1` on each `linux` line of `grub.cfg`.
 
 ## 4. Controls
 
@@ -216,6 +229,15 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
+| SV-270670 | UBTU-24-100850 | medium | | `setting` `Ciphers` equals the four FIPS ciphers in /etc/ssh/ssh_config* |
+| SV-270671 | UBTU-24-100860 | medium | | `setting` `MACs` equals the four FIPS MACs in /etc/ssh/ssh_config* |
+| SV-270676 | UBTU-24-102010 | medium | | `file_lines` `audit=1` on every `GRUB_CMDLINE_LINUX` line of /etc/default/grub and every `linux` line of /boot/grub/grub.cfg |
+| SV-270677 | UBTU-24-200000 | low | | `file_lines` `maxlogins` 10 or less in /etc/security/limits.conf and /etc/security/limits.d/*.conf |
+| SV-270679 | UBTU-24-200040 | medium | gnome-shell | `file_contains` the `automount-open` lock in /etc/dconf/db/*.d/locks |
+| SV-270680 | UBTU-24-200060 | medium | | `file_lines` `TMOUT` set and not 0 in /etc/bash.bashrc and /etc/profile.d/* |
+| SV-270681 | UBTU-24-200090 | medium | | `file_contains` `auth.*`, `authpriv.*`, and `daemon.*` in /etc/rsyslog.* |
+| SV-270695 | UBTU-24-300001 | low | | `file_lines` no `AllowUnauthenticated` set to anything but false in /etc/apt/apt.conf.d |
+| SV-270707 | UBTU-24-300021 | medium | | `file_lacks` `!authenticate` in /etc/sudoers and /etc/sudoers.d |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
 
 ### 4.1 Applicability
@@ -239,6 +261,14 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 The automount lock
+
+SV-270679's check text reads the locks of the dconf database that `/etc/dconf/profile/user` names, `local` in its example. This skill reads the locks of every database in `/etc/dconf/db/*.d/locks`, so a lock in any system database passes. It requires gnome-shell, the GNOME desktop, because the check text makes the control not applicable without a graphical user interface.
+
+### 4.6 Lines that must all hold a value
+
+SV-270676 needs `audit=1` on every `GRUB_CMDLINE_LINUX` and `GRUB_CMDLINE_LINUX_DEFAULT` line and every `linux` line of `grub.cfg`; a missing file or a file with no such line is a finding. SV-270677 needs every uncommented `maxlogins` line in the limits files to be 10 or less, and at least one. SV-270680 needs at least one uncommented `TMOUT=` line, and none set to 0. SV-270695 passes with no `AllowUnauthenticated` line; a line that is not commented with `#` or `//` must set it to one of APT's false values: `false`, `no`, `off`, `without`, `disable`, or `0`.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -253,6 +283,15 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
+| SV-270670 | `Ciphers` in `/etc/ssh/ssh_config*`, the SSH client | `Ciphers` in `sshd_config`, the SSH server; not applicable when the `disable_fips` input is set, and skipped in containers | The client files |
+| SV-270671 | `MACs` in `/etc/ssh/ssh_config*`, the SSH client | `sshd -T` and `MACs` in `sshd_config`, the SSH server; not applicable in containers without sshd | The client files |
+| SV-270676 | `audit=1` on every GRUB command line and `linux` line | Not applicable in containers | Every line (section 4.6) |
+| SV-270677 | `maxlogins` 10 or less | Not applicable in containers; requires a `* hard maxlogins 10` line | Every line 10 or less, any domain and type |
+| SV-270679 | The lock in the profile's database | Not applicable in containers; requires gnome-shell or `/usr/bin/gnome-shell` | The lock in any database (section 4.5) |
+| SV-270680 | `TMOUT` set and not 0 | Not applicable in containers; also at most the `system_activity_timeout` input, 600 | Set and not 0 |
+| SV-270681 | `auth.*`, `authpriv.*`, and `daemon.*` logged | Not applicable in containers without openssh-server | All three |
+| SV-270695 | `AllowUnauthenticated` set to true is a finding | Every `AllowUnauthenticated` line, comments included, must be `"false"` | Uncommented lines must be a false value (section 4.6) |
+| SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.

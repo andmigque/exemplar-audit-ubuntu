@@ -13,5 +13,6 @@ One file per concern:
     metadata.py   file_mode, file_owner, file_group, sticky_bit
     desktop.py    gsettings
     kernel.py     kernel_parameter
+    lines.py      file_lines
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """
