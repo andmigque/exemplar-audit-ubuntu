@@ -829,7 +829,7 @@
       }
     },
     "partitions_encrypted": {
-      "description": "A finding for each persistent disk partition, other than a BIOS boot partition or one mounted on a boot mount point, that has no entry in crypttab.",
+      "description": "A finding for each persistent disk partition, or disk in use without partitions, other than a BIOS boot partition or one mounted on a boot mount point, that has no entry in crypttab.",
       "type": "object",
       "required": [
         "kind",

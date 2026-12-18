@@ -20,11 +20,13 @@ LSBLK = (
 )
 # The GPT type of a BIOS boot partition, which holds GRUB's core image and no file system.
 BIOS_BOOT = "21686148-6449-6e6f-744e-656564454649"
+# Disks held in memory, whose data does not persist.
+RAM_DISKS = ("/dev/zram", "/dev/ram")
 
 
 @dataclass(frozen=True)
 class Partition:
-    """One partition as lsblk lists it.
+    """One partition, or one disk used without partitions, as lsblk lists it.
 
     >>> part = Partition(path="/dev/vda3", fstype="ext4", uuid="AB-1", partuuid="",
     ...                  label="", parttype="", removable=False, mounts=("/",))
@@ -63,13 +65,17 @@ class Partition:
 
 
 class PartitionsEncryptedCheck:
-    """Require every persistent disk partition, except boot ones, to have an entry in crypttab."""
+    """Require every persistent partition, except boot ones, to have an entry in crypttab.
+
+    A disk used whole, with no partition table, counts as one partition.
+    """
 
     @staticmethod
     def run(check: dict) -> tuple[EvidenceRecord, ...]:
         """Return a record for each partition crypttab does not list.
 
-        Partitions are listed with lsblk. Removable partitions, BIOS boot
+        Partitions are listed with lsblk, and so is each disk in use with no
+        partitions (section 3.16 of the data reference). Removable partitions, BIOS boot
         partitions, and partitions mounted on one of the boot mount points
         are skipped. A crypttab line lists a partition when its device field
         names it by path, UUID=, PARTUUID=, LABEL=, or a /dev/disk/by-* link.
@@ -128,10 +134,10 @@ class PartitionsEncryptedCheck:
     # Private because the lsblk format is an internal detail of run().
     @staticmethod
     def _partitions() -> tuple[Partition, ...]:
-        """Return every partition lsblk lists, at any depth.
+        """Return every partition lsblk lists, at any depth, and each disk used whole.
 
         Returns:
-            The partitions, in lsblk's order.
+            The partitions and whole disks, in lsblk's order.
 
         Raises:
             CheckError: If lsblk is missing, fails, or prints no JSON.
@@ -149,11 +155,16 @@ class PartitionsEncryptedCheck:
     def parse(devices: list[dict]) -> tuple[Partition, ...]:
         """Return the partitions in lsblk's JSON device tree.
 
+        A disk with no partitions counts as one when it is in use: it holds a
+        file system, is mounted, or has children such as LVM volumes or an
+        opened LUKS device. Disks held in memory, such as zram, do not count.
+
         Args:
             devices: The blockdevices list from `lsblk --json`.
 
         Returns:
-            Every device of type part, children included.
+            Every device of type part, children included, and every disk used
+            whole.
 
         Raises:
             Nothing.
@@ -163,10 +174,15 @@ class PartitionsEncryptedCheck:
         ...                        "uuid": "1-2", "rm": "0", "mountpoints": ["/boot/efi"]}]}]
         >>> [(p.path, p.removable, p.mounts) for p in PartitionsEncryptedCheck.parse(tree)]
         [('/dev/vda1', False, ('/boot/efi',))]
+        >>> whole = [{"name": "/dev/vdb", "type": "disk", "fstype": "ext4", "mountpoints": ["/"]},
+        ...          {"name": "/dev/vdc", "type": "disk", "fstype": None, "mountpoints": [None]},
+        ...          {"name": "/dev/zram0", "type": "disk", "mountpoints": ["[SWAP]"]}]
+        >>> [p.path for p in PartitionsEncryptedCheck.parse(whole)]
+        ['/dev/vdb']
         """
         found = []
         for device in devices:
-            if device.get("type") == "part":
+            if device.get("type") == "part" or PartitionsEncryptedCheck._whole(device):
                 found.append(
                     Partition(
                         path=device.get("name") or "",
@@ -181,3 +197,26 @@ class PartitionsEncryptedCheck:
                 )
             found.extend(PartitionsEncryptedCheck.parse(device.get("children") or []))
         return tuple(found)
+
+    # Private because only parse() decides what counts as a partition.
+    @staticmethod
+    def _whole(device: dict) -> bool:
+        """Return whether a device is a persistent disk in use with no partitions.
+
+        Args:
+            device: One device from lsblk's JSON tree.
+
+        Returns:
+            True for a disk outside memory with no partition children that
+            holds a file system, is mounted, or has children.
+
+        Raises:
+            Nothing.
+        """
+        children = device.get("children") or []
+        return (
+            device.get("type") == "disk"
+            and not (device.get("name") or "").startswith(RAM_DISKS)
+            and not any(child.get("type") == "part" for child in children)
+            and bool(device.get("fstype") or children or any(device.get("mountpoints") or ()))
+        )

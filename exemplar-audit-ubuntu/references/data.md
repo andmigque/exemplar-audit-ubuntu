@@ -214,7 +214,7 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | `crypttab` | The absolute path of the crypttab file, such as `/etc/crypttab` |
 | `boot` | The mount points of boot partitions, such as `/boot` and `/boot/efi` |
 
-Lists partitions with `lsblk --json --paths`, the partition table `fdisk -l` reads. A finding for each partition with no entry in `crypttab`. Skipped are removable partitions, BIOS boot partitions, which hold GRUB and no file system, and partitions mounted on a `boot` mount point. Disks used whole, without a partition table, are not partitions and are not listed.
+Lists partitions with `lsblk --json --paths`, the partition table `fdisk -l` reads. A disk used whole, without a partition table, counts as one partition when it holds a file system, is mounted, or has children such as LVM volumes or an opened LUKS device; disks held in memory, `/dev/zram*` and `/dev/ram*`, do not. A finding for each partition with no entry in `crypttab`. Skipped are removable partitions, BIOS boot partitions, which hold GRUB and no file system, and partitions mounted on a `boot` mount point.
 
 An entry lists a partition when its second field, the source device, names it by path, `UUID=`, `PARTUUID=`, or `LABEL=`, or by its `/dev/disk/by-uuid`, `by-partuuid`, or `by-label` link, in any letter case. Comment lines start with `#`. A missing `crypttab` lists nothing. A missing or failing `lsblk` is an error.
 
