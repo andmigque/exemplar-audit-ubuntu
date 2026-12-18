@@ -27,7 +27,7 @@ source .venv/bin/activate
 pip install jsonschema
 ```
 
-Activate `.venv` before every session. Exit 6 means jsonschema is missing: run this section.
+Activate `.venv` before every session. Inside it, run every command as plain `python3`. Exit 6 means jsonschema is missing: run this section.
 
 ### 1.2 Ubuntu
 
