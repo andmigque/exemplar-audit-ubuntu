@@ -43,6 +43,7 @@ One result per audited control, in the order audited:
   - `file_contains`: `source` is each file, and `text` is `missing` or the pattern no line matches; or `source` is a glob or directory, and `text` is `no file matches`.
   - `file_sha256`: `source` is the file, and `text` is its hash and the expected one, or `missing`.
   - `file_text`: `source` is the file, and `text` is `missing` or the first word that differs from the expected text.
+  - `path_absent`: `source` is each path that exists, and `text` is `exists`.
   - `package_absent`, `package_present`: `source` is `dpkg-query`, and `text` is the package and its dpkg state.
   - `service_enabled`, `service_active`, `service_masked`: `source` is the systemctl command, and `text` is the state it reported.
   - `aide_check`, `ufw_active`: `source` is the command, and `text` is its exit status and first or last line of output.

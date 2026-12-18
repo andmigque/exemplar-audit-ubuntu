@@ -21,6 +21,7 @@ from classes.files import (
     FileLacksCheck,
     FileSha256Check,
     FileTextCheck,
+    PathAbsentCheck,
 )
 from classes.firewall import UfwRateLimitCheck
 from classes.kernel import KernelParameterCheck
@@ -94,6 +95,7 @@ class Auditor:
         "certificate_subject": CertificateSubjectCheck,
         "file_text": FileTextCheck,
         "time_zone": TimeZoneCheck,
+        "path_absent": PathAbsentCheck,
     }
 
     @staticmethod

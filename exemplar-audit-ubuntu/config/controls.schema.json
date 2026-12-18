@@ -197,6 +197,9 @@
                 },
                 {
                   "$ref": "#/$defs/time_zone"
+                },
+                {
+                  "$ref": "#/$defs/path_absent"
                 }
               ]
             }
@@ -971,6 +974,23 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$"
           }
+        }
+      }
+    },
+    "path_absent": {
+      "description": "A finding for each path or glob match that exists, links followed.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "path_absent"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
         }
       }
     }

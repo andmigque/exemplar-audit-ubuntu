@@ -1,15 +1,20 @@
-"""Kinds of check that read files: file_lacks, file_contains, file_sha256, and file_text."""
+"""Kinds of check that read files and paths.
+
+file_lacks, file_contains, file_sha256, file_text, and path_absent.
+"""
 
 from __future__ import annotations
 
+import glob
 import hashlib
+import os
 import re
 from pathlib import Path
 
 from errors import CheckError
 from records import EvidenceRecord
 
-from classes.machine import Machine
+from classes.machine import GLOB_CHARACTERS, Machine
 
 
 class FileLacksCheck:
@@ -210,3 +215,36 @@ class FileTextCheck:
         if len(actual) > len(expected):
             return f"goes on after word {len(expected)} with {actual[len(expected)]!r}"
         return ""
+
+
+class PathAbsentCheck:
+    """Require that no path matches, as `ls -L -d` lists none."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record for each path that exists.
+
+        A path with *, ?, or [ is a glob; links are followed, as `ls -L`
+        follows them, so a link that points nowhere does not exist.
+
+        Args:
+            check: A path_absent check: paths.
+
+        Returns:
+            One record per existing path, sorted; empty when none exists.
+
+        Raises:
+            Nothing.
+
+        >>> PathAbsentCheck.run({"paths": ["/no/such/*/path"]})
+        ()
+        >>> PathAbsentCheck.run({"paths": ["/"]})[0].text
+        'exists'
+        """
+        found = sorted(
+            name
+            for path in check["paths"]
+            for name in (glob.glob(path) if GLOB_CHARACTERS & set(path) else [path])
+            if os.path.exists(name)
+        )
+        return tuple(EvidenceRecord(source=name, text="exists") for name in found)

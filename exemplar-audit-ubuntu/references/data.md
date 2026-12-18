@@ -271,6 +271,14 @@ Splits the file and the text into words at runs of whitespace and compares the w
 
 Reads where the link points, as `timedatectl` does, and takes the part after the last `zoneinfo/` as the time zone, so the check works without systemd running. A finding when the zone is not in `zones`, when the file is missing, or when it is a file and not a link, since then it names no time zone. A link that cannot be read is an error.
 
+### 3.22 path_absent
+
+| Field | Value |
+|---|---|
+| `paths` | Absolute paths or globs that must not exist |
+
+A finding for each path, or each path a glob matches, that exists. Links are followed, as `ls -L` follows them, so a link that points nowhere does not exist.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -325,6 +333,14 @@ Reads where the link points, as `timedatectl` does, and takes the part after the
 | SV-270693 | UBTU-24-200660 | medium | gdm3 | `file_contains` the DOD banner as banner-message-text in /etc/gdm3/greeter.dconf-defaults |
 | SV-270694 | UBTU-24-200680 | medium |  | `file_text` the acknowledgement script in /etc/profile.d/ssh_confirm.sh |
 | SV-270695 | UBTU-24-300001 | low | | `file_lines` no `AllowUnauthenticated` set to anything but false in /etc/apt/apt.conf.d |
+| SV-270696 | UBTU-24-300006 | medium | | `file_mode` at most 7755 for `*.so*` files below /lib, /lib64, /usr/lib, /usr/lib64 |
+| SV-270697 | UBTU-24-300007 | medium | | `file_owner` root for `*.so*` files below /lib, /lib64, /usr/lib, /usr/lib64 |
+| SV-270698 | UBTU-24-300008 | medium | | `file_owner` root for directories below /lib, /lib64, /usr/lib, /usr/lib64 |
+| SV-270699 | UBTU-24-300009 | medium | | `file_group` root for `*.so*` files below /lib, /lib64, /usr/lib, /usr/lib64 |
+| SV-270700 | UBTU-24-300010 | medium | | `file_group` root for directories below /lib, /usr/lib, /lib64 |
+| SV-270701 | UBTU-24-300011 | medium | | `file_mode` at most 7755 for files below /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/sbin |
+| SV-270702 | UBTU-24-300012 | medium | | `file_owner` root for files below /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/sbin |
+| SV-270703 | UBTU-24-300013 | medium | | `file_group` root, daemon, adm, shadow, mail, crontab, or _ssh for owner-executable files below /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, /usr/local/sbin |
 | SV-270704 | UBTU-24-300014 | medium | | `setting` dictcheck 1 in /etc/security/pwquality.conf |
 | SV-270705 | UBTU-24-300016 | medium | | `setting` `enforcing` 1 in /etc/security/pwquality.conf; `file_contains` a `password requisite pam_pwquality.so` line in /etc/pam.d/common-password whose `retry` is not 0 or above 3 |
 | SV-270706 | UBTU-24-300017 | low | | `file_contains` an `auth` line for `pam_faildelay.so` with `delay` 4000000 or more in /etc/pam.d/common-auth |
@@ -367,10 +383,12 @@ Reads where the link points, as `timedatectl` does, and takes the part after the
 | SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
 | SV-270747 | UBTU-24-600090 | medium | | `partitions_encrypted` /etc/crypttab, skipping /boot and /boot/efi |
 | SV-270749 | UBTU-24-600140 | low |  | `kernel_parameter` kernel.dmesg_restrict 1; `setting` every saved value 1 in the sysctl folders and /etc/sysctl.conf |
+| SV-270750 | UBTU-24-600150 | medium | | `sticky_bit` for directories below / |
 | SV-270751 | UBTU-24-600160 | low | | `file_contains` a `server` line, and `file_lines` `maxpoll` 16 or less on every `server` and `pool` line, in /etc/chrony* |
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
 | SV-270753 | UBTU-24-600190 | medium |  | `kernel_parameter` net.ipv4.tcp_syncookies 1; `setting` saved as 1 in the sysctl `*.conf` files and /etc/sysctl.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
+| SV-270755 | UBTU-24-600230 | medium | | `path_absent` /sys/class/net/*/wireless |
 | SV-270756 | UBTU-24-700010 | medium | | `file_mode` files under /var/log at most 7640, except `*[bw]tmp`, `*lastlog`, `history.log`, and `eipp.log.xz` |
 | SV-270757 | UBTU-24-700020 | medium | | `file_mode` directories under /run/log/journal and /var/log/journal at most 2640, files at most 0640 |
 | SV-270758 | UBTU-24-700030 | medium | | `file_mode` /usr/bin/journalctl at most 0740 |
@@ -599,6 +617,16 @@ SV-270831's check text asks for selection lines for "seven audit tools" and list
 
 SV-270820's check text reads the time zone from `timedatectl status`. timedatectl takes it from the `/etc/localtime` link, and needs systemd running to answer; this skill reads the link (section 3.21). The zones that are UTC or GMT under any of their tz database names pass: `Etc/UTC`, `UTC`, `Etc/UCT`, `UCT`, `Etc/Universal`, `Universal`, `Etc/Zulu`, `Zulu`, `Etc/GMT`, `GMT`, `Etc/GMT0`, `GMT0`, `Etc/GMT+0`, `GMT+0`, `Etc/GMT-0`, `GMT-0`, `Etc/Greenwich`, and `Greenwich`. A zone that only follows GMT part of the year, such as `Europe/London`, is a finding.
 
+### 4.32 Libraries and commands
+
+SV-270696 and SV-270701 report what their check texts' `find -perm /022` reports, a group- or world-writable file, so `max` is `7755` (section 3.10); their titles say 0755. SV-270699's title allows a system account, and its check text's `find ! -group root` allows only root; this skill follows the check text. SV-270700 reads `/lib`, `/usr/lib`, and `/lib64`, as its check text does. On Ubuntu 24.04 `/lib` and `/lib64` are links into `/usr`, and a walk does not follow them, as `find` without `-L` does not.
+
+SV-270702 reports every command not owned by root, as its check text's `find` lists them; a person decides whether a listed command is owned by a required system account. SV-270703 allows the seven groups its check text's `awk` filters out; a site with other required system accounts adds them to `groups`.
+
+### 4.33 Public directories and wireless adapters
+
+SV-270750 walks every directory below `/`, as the check text's `find /` does, mounted file systems included; `/proc` and `/sys` are skipped. SV-270755 is a finding for each interface with a `wireless` directory, as the check text's `ls -L -d` lists them (section 3.22); a person applies the check text's exception for an interface documented and approved by the ISSO. Without a wireless adapter the check text makes the control not applicable, and this skill reports a pass, since it finds no interface.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -633,6 +661,10 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270693 | The banner text in `banner-message-text` | `banner-message-enable=true` in `/etc/dconf/db/local.d/*`, and no banner text; not applicable when `/usr/share/xsessions` is missing | The banner text; requires gdm3 |
 | SV-270694 | `/etc/profile.d/ssh_confirm.sh` matches the script | The file equals the `ssh_ack_script_content` input exactly, a copy without the check text's indentation | Compared word by word |
 | SV-270695 | `AllowUnauthenticated` set to true is a finding | Every `AllowUnauthenticated` line, comments included, must be `"false"` | Uncommented lines must be a false value (section 4.16) |
+| SV-270696, SV-270697, SV-270701, SV-270702 | `find` without `-L` | `find -L`, which follows links, so `/lib` is read through its link | Links not followed |
+| SV-270698 | `find` below the four directories | The four directories themselves | Every directory below them |
+| SV-270700 | `find` below `/lib`, `/usr/lib`, and `/lib64` | Each of the three directories, group-owned by an account in the `required_system_accounts` input | Every directory below them |
+| SV-270703 | Owner-executable files, groups filtered by `awk` | Every file not group-owned by root, setgid files skipped | Owner-executable files, the `awk` groups allowed |
 | SV-270705 | `enforcing = 1`, and a `password requisite pam_pwquality.so` line whose `retry` is not 0 or above 3 | libpam-pwquality installed, `enforcing` 1, and the line exactly `password requisite pam_pwquality.so retry=3` | `enforcing` 1, and a line with `retry` 1 to 3 or unset (section 4.9) |
 | SV-270706 | `pam_faildelay` `delay` 4000000 or more | An `auth required` line with `delay` equal to the `login_prompt_delay` input, 4 seconds (4000000) by default | Any `auth` line for `pam_faildelay.so` with `delay` 4000000 or more |
 | SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
@@ -666,9 +698,11 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270747 | Every partition but boot ones listed in `/etc/crypttab` | Every device `blkid` lists is `crypto_LUKS`, except `/dev/mapper` devices and the `luks_exceptions` input; not applicable with the `data_at_rest_exempt` input | Partitions compared with `/etc/crypttab` (section 4.12) |
 | SV-270748 | The sudo group holds only users who need it | The sudo group's members include the `sudo_accounts` input, or it has none | In `config/review.json` (section 4.4) |
 | SV-270749, SV-270753, SV-270772 | `sysctl` and the saved values in the files the check text lists | Not applicable in containers; reads `systemd-sysctl --cat-config` and requires a saved line with the value | The running value, and the saved values in the listed files (section 4.24) |
+| SV-270750 | `find /` | `find / -xdev`, the root file system only | Every file system below `/` |
 | SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.19) |
 | SV-270752 | `makestep 1 -1` in `chrony.conf` | The same, and `timedatectl` reports NTP active and the clock synchronized | `makestep` only |
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
+| SV-270755 | `/sys/class/net/*/wireless`; not applicable without a wireless adapter | `nmcli device` shows no connected wifi, when the `wifi_hardware` input is set; otherwise not applicable | `/sys/class/net/*/wireless` (section 4.33) |
 | SV-270758 to SV-270760 | `stat` of `/usr/bin/journalctl` | Not applicable in containers | The file as it is |
 | SV-270761 to SV-270764 | `find /run/log/journal /var/log/journal -type d` or `-type f` | Not applicable in containers; `find -L`, which follows links | lstat, links not followed, as the check text's `find` |
 | SV-270767 | `/var/log` 0755 or less; not applicable while rsyslog is enabled and active | `/var/log` 0755 or less, with no rsyslog exception | The mode, unless rsyslog is enabled and active (section 4.26) |

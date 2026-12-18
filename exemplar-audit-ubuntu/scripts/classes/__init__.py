@@ -4,7 +4,7 @@ One file per concern:
 
     controls.py   ControlData, SchemaValidator, ControlSelector
     machine.py    Machine, the one way checks read files, packages, and commands
-    files.py      file_lacks, file_contains, file_sha256, file_text
+    files.py      file_lacks, file_contains, file_sha256, file_text, path_absent
     packages.py   package_absent, package_present
     services.py   service_enabled, service_active, service_masked
     tools.py      aide_check, ufw_active

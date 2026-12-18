@@ -1702,6 +1702,295 @@
       ]
     },
     {
+      "id": "SV-270696",
+      "gid": "V-270696",
+      "rid": "SV-270696r1107306_rule",
+      "stig_id": "UBTU-24-300006",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS library files must have mode 0755 or less permissive.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to operating systems with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" have mode 0755 or less permissive.\n\nCheck that the systemwide shared library files have mode 0755 or less permissive with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' -perm /022 -exec stat -c \"%n %a\" {} +\n\nIf any output is returned, this is a finding.",
+      "fix_text": "Configure the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" to have mode 0755 or less permissive with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' -perm /022 -exec chmod go-w {} +",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/lib",
+            "/lib64",
+            "/usr/lib",
+            "/usr/lib64"
+          ],
+          "recurse": true,
+          "type": "file",
+          "names": [
+            "*.so*"
+          ],
+          "max": "7755"
+        }
+      ]
+    },
+    {
+      "id": "SV-270697",
+      "gid": "V-270697",
+      "rid": "SV-270697r1107308_rule",
+      "stig_id": "UBTU-24-300007",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS library files must be owned by root.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to operating systems with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" are owned by root with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' ! -user root -exec stat -c \"%n %U\" {} +\n\nIf any output is returned, this is a finding.",
+      "fix_text": "Configure the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" to be owned by root with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' ! -user root -exec chown root {} +",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/lib",
+            "/lib64",
+            "/usr/lib",
+            "/usr/lib64"
+          ],
+          "recurse": true,
+          "type": "file",
+          "names": [
+            "*.so*"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270698",
+      "gid": "V-270698",
+      "rid": "SV-270698r1101751_rule",
+      "stig_id": "UBTU-24-300008",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS library directories must be owned by root.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to operating systems with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the systemwide shared library directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" are owned by root with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 ! -user root -type d -exec stat -c \"%n %U\" '{}' \\;\n\nIf any systemwide library directory is returned, this is a finding.",
+      "fix_text": "Configure the library files and their respective parent directories to be protected from unauthorized access. Run the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 ! -user root -type d -exec chown root '{}' \\;",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/lib",
+            "/lib64",
+            "/usr/lib",
+            "/usr/lib64"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270699",
+      "gid": "V-270699",
+      "rid": "SV-270699r1107310_rule",
+      "stig_id": "UBTU-24-300009",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS library files must be group-owned by root or a system account.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to operating systems with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" are group owned by root with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' ! -group root -exec stat -c \"%n %G\" {} +\n\nIf any output is returned, this is a finding.",
+      "fix_text": "Configure the systemwide shared library files contained in the directories \"/lib\", \"/lib64\", \"/usr/lib\", and \"/usr/lib64\" to be group owned by root with the following command:\n\n$ sudo find /lib /lib64 /usr/lib /usr/lib64 -type f -name '*.so*' ! -group root -exec chown :root {} +",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/lib",
+            "/lib64",
+            "/usr/lib",
+            "/usr/lib64"
+          ],
+          "recurse": true,
+          "type": "file",
+          "names": [
+            "*.so*"
+          ],
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270700",
+      "gid": "V-270700",
+      "rid": "SV-270700r1066589_rule",
+      "stig_id": "UBTU-24-300010",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS library directories must be group-owned by root.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to operating systems with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the systemwide library directories \"/lib\", \"/lib64\", and \"/usr/lib\" are group-owned by root with the following command:\n\n$ sudo find /lib /usr/lib /lib64 ! -group root -type d -exec stat -c \"%n %G\" '{}' \\;\n\nIf any systemwide shared library directory is returned, this is a finding.",
+      "fix_text": "Configure the system library directories to be protected from unauthorized access. Run the following command:\n\n$ sudo find /lib /usr/lib /lib64 ! -group root -type d -exec chgrp root '{}' \\;",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/lib",
+            "/usr/lib",
+            "/lib64"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270701",
+      "gid": "V-270701",
+      "rid": "SV-270701r1066592_rule",
+      "stig_id": "UBTU-24-300011",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have system commands set to a mode of 0755 or less permissive.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to Ubuntu 24.04 LTS with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the system commands contained in the following directories have mode 0755 or less permissive with the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -perm /022 -type f -exec stat -c \"%n %a\" '{}' \\;\n\nIf any files are found to be group-writable or world-writable, this is a finding.",
+      "fix_text": "Configure the system commands to be protected from unauthorized access. Run the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -perm /022 -type f -exec chmod 755 '{}' \\;",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "file",
+          "max": "7755"
+        }
+      ]
+    },
+    {
+      "id": "SV-270702",
+      "gid": "V-270702",
+      "rid": "SV-270702r1066595_rule",
+      "stig_id": "UBTU-24-300012",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have system commands owned by root or a system account.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to Ubuntu 24.04 LTS with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the system commands contained in the following directories are owned by root, or a required system account, with the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -user root -type f -exec stat -c \"%n %U\" '{}' \\;\n\nIf any system commands are returned and not owned by a required system account, this is a finding.",
+      "fix_text": "Configure the system commands and their respective parent directories to be protected from unauthorized access. Run the following command, replacing \"[FILE]\" with any system command file not owned by \"root\" or a required system account:\n\n$ sudo chown root [FILE]",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "file",
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270703",
+      "gid": "V-270703",
+      "rid": "SV-270703r1066598_rule",
+      "stig_id": "UBTU-24-300013",
+      "gtitle": "SRG-OS-000259-GPOS-00100",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have system commands group-owned by root or a system account.",
+      "description": "If Ubuntu 24.04 LTS were to allow any user to make changes to software libraries, then those changes might be implemented without undergoing the appropriate testing and approvals that are part of a robust change management process.\n\nThis requirement applies to Ubuntu 24.04 LTS with software libraries that are accessible and configurable, as in the case of interpreted languages. Software libraries also include privileged programs that execute with escalated privileges. Only qualified and authorized individuals must be allowed to obtain access to information system components for purposes of initiating changes, including upgrades and modifications.",
+      "check_text": "Verify the system commands contained in the following directories are group-owned by root or a required system account with the following command:\n\n$ find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin \\-type f -perm -u=x -exec stat --format=\"%n %G\" {} + |  \\awk '$2 != \"root\" && $2 != \"daemon\" && $2 != \"adm\" && $2 != \"shadow\" && $2 != \"mail\" && $2 != \"crontab\" && $2 != \"_ssh\"'\n\nNote: The above command uses awk to filter out common system accounts. If your system uses other required system accounts, add them to the awk condition to filter them out of the results.\n\nIf any system commands are returned that are not group-owned by a required system account, this is a finding.",
+      "fix_text": "Configure the system commands to be protected from unauthorized access. Run the following command, replacing \"[FILE]\" with any system command file not group-owned by \"root\" or a required system account:\n\n$ sudo chgrp [SYSTEMACCOUNT] [FILE]",
+      "cci": [
+        "CCI-001499"
+      ],
+      "nist": [
+        "CM-5 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "file",
+          "user_executable": true,
+          "groups": [
+            "root",
+            "daemon",
+            "adm",
+            "shadow",
+            "mail",
+            "crontab",
+            "_ssh"
+          ]
+        }
+      ]
+    },
+    {
       "id": "SV-270704",
       "gid": "V-270704",
       "rid": "SV-270704r1066601_rule",
@@ -3013,6 +3302,34 @@
       ]
     },
     {
+      "id": "SV-270750",
+      "gid": "V-270750",
+      "rid": "SV-270750r1137695_rule",
+      "stig_id": "UBTU-24-600150",
+      "gtitle": "SRG-OS-000138-GPOS-00069",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must set a sticky bit on all public directories to prevent unauthorized and unintended information transferred via shared system resources.",
+      "description": "Preventing unauthorized information transfers mitigates the risk of information, including encrypted representations of information, produced by the actions of prior users/roles (or the actions of processes acting on behalf of prior users/roles) from being available to any current users/roles (or current processes) that obtain access to shared system resources (e.g., registers, main memory, hard disks) after those resources have been released back to information systems. The control of information in shared resources is also commonly referred to as object reuse and residual information protection.\n\nThis requirement generally applies to the design of an information technology product, but it can also apply to the configuration of particular information system components that are, or use, such products. This can be verified by acceptance/validation processes in DOD or other government agencies.\n\nThere may be shared resources with configurable protections (e.g., files in storage) that may be assessed on specific information system components.",
+      "check_text": "Verify all public (world-writeable) directories have the public sticky bit set with the following command:\n\n$ sudo find / -type d -perm -002 ! -perm -1000\n\nIf any world-writable directories are found missing the sticky bit, this is a finding.",
+      "fix_text": "Configure all public directories to have the sticky bit set to prevent unauthorized and unintended information transferred via shared system resources.\n\nSet the sticky bit on all public directories using the following command, replacing \"[Public Directory]\" with any directory path missing the sticky bit:\n\n$ sudo chmod +t  [Public Directory]",
+      "cci": [
+        "CCI-001090"
+      ],
+      "nist": [
+        "SC-4"
+      ],
+      "checks": [
+        {
+          "kind": "sticky_bit",
+          "paths": [
+            "/"
+          ],
+          "recurse": true,
+          "type": "directory"
+        }
+      ]
+    },
+    {
       "id": "SV-270751",
       "gid": "V-270751",
       "rid": "SV-270751r1066742_rule",
@@ -3151,6 +3468,37 @@
           "kind": "ufw_rate_limit",
           "rules": "/etc/ufw/user.rules",
           "rules6": "/etc/ufw/user6.rules"
+        }
+      ]
+    },
+    {
+      "id": "SV-270755",
+      "gid": "V-270755",
+      "rid": "SV-270755r1066754_rule",
+      "stig_id": "UBTU-24-600230",
+      "gtitle": "SRG-OS-000481-GPOS-00481",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must disable all wireless network adapters.",
+      "description": "Without protection of communications with wireless peripherals, confidentiality and integrity may be compromised because unprotected communications can be intercepted and either read, altered, or used to compromise Ubuntu 24.04 LTS.\n\nThis requirement applies to wireless peripheral technologies (e.g., wireless mice, keyboards, displays, etc.) used with an operating system. Wireless peripherals (e.g., Wi-Fi/Bluetooth/IR Keyboards, Mice, and Pointing Devices and Near Field Communications [NFC]) present a unique challenge by creating an open, unsecured port on a computer. Wireless peripherals must meet DOD requirements for wireless data transmission and be approved for use by the approving authority (AO). Even though some wireless peripherals, such as mice and pointing devices, do not ordinarily carry information that need to be protected, modification of communications with these wireless peripherals may be used to compromise Ubuntu 24.04 LTS. Communication paths outside the physical protection of a controlled boundary are exposed to the possibility of interception and modification.\n\nProtecting the confidentiality and integrity of communications with wireless peripherals can be accomplished by physical means (e.g., employing physical barriers to wireless radio frequencies) or by logical means (e.g., employing cryptographic techniques). If physical means of protection are employed, then logical means (cryptography) do not have to be employed, and vice versa. If the wireless peripheral is only passing telemetry data, encryption of the data may not be required.",
+      "check_text": "Note: This requirement is not applicable for systems that do not have physical wireless network radios.\n\nVerify there are no wireless interfaces configured on the system with the following command:\n\n$ ls -L -d /sys/class/net/*/wireless | xargs dirname | xargs basename\n\nIf a wireless interface is configured and has not been documented and approved by the information system security officer (ISSO), this is a finding.",
+      "fix_text": "List all the wireless interfaces with the following command:\n\n$ ls -L -d /sys/class/net/*/wireless | xargs dirname | xargs basename\n\nFor each interface, configure the system to disable wireless network interfaces with the following command:\n\n$ sudo ifdown <interface name>\n\nFor each interface listed, find their respective module with the following command:\n\n$ basename $(readlink -f /sys/class/net/<interface name>/device/driver)\n\nwhere <interface name> must be substituted by the actual interface name.\n\nCreate a file in the \"/etc/modprobe.d\" directory and for each module, add the following line:\n\ninstall <module name> /bin/true\n\nFor each module from the system, execute the following command to remove it:\n\n$ sudo modprobe -r <module name>",
+      "cci": [
+        "CCI-001444",
+        "CCI-001443",
+        "CCI-002418",
+        "CCI-002421"
+      ],
+      "nist": [
+        "AC-18 (1)",
+        "SC-8",
+        "SC-8 (1)"
+      ],
+      "checks": [
+        {
+          "kind": "path_absent",
+          "paths": [
+            "/sys/class/net/*/wireless"
+          ]
         }
       ]
     },
