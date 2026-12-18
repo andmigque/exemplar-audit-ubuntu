@@ -237,6 +237,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270733 | UBTU-24-400330 | medium | | `setting` `ocredit` at most -1 in /etc/security/pwquality.conf |
 | SV-270735 | UBTU-24-400360 | medium | | `file_contains` `services` with `pam`, `pam_cert_auth = True`, and `certificate_verification` with `ca_cert` in /etc/sssd/sssd.conf |
 | SV-270736 | UBTU-24-400370 | high | | `file_contains` `ldap_user_certificate=userCertificate;binary` in /etc/sssd/sssd.conf |
+| SV-270800 | UBTU-24-900290 | medium | | `audit_rule` /usr/bin/gpasswd execution |
+| SV-270801 | UBTU-24-900300 | medium | | `audit_rule` /usr/bin/chage execution |
+| SV-270802 | UBTU-24-900310 | medium | | `audit_rule` /usr/sbin/usermod execution |
+| SV-270803 | UBTU-24-900320 | medium | | `audit_rule` /usr/bin/crontab execution |
+| SV-270804 | UBTU-24-900330 | medium | | `audit_rule` /usr/sbin/pam_timestamp_check execution |
+| SV-270805 | UBTU-24-900340 | medium | | `audit_rule` init_module and finit_module, b32 and b64 |
+| SV-270806 | UBTU-24-900350 | medium | | `audit_rule` delete_module, b32 and b64 |
+| SV-270807 | UBTU-24-900510 | medium | | `audit_rule` `-w /etc/sudoers -p wa` |
+| SV-270808 | UBTU-24-900520 | medium | | `audit_rule` `-w /etc/sudoers.d -p wa` |
+| SV-270809 | UBTU-24-900540 | medium | | `audit_rule` unlink, unlinkat, rename, renameat, and rmdir, b32 and b64 |
 
 ### 4.1 Applicability
 
@@ -303,6 +313,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270733 | `ocredit` greater than -1 is a finding | Set exactly once and at most 0, so 0 passes | Every line at most -1, and the lines agree |
 | SV-270735 | `pam` in `services`, `pam_cert_auth = True`, `certificate_verification` with `ca` | Not applicable in containers and when the `pki_disabled` input is set; reads the file as INI, with `ca_cert` in a `domain/` section | The three lines anywhere in the file (section 4.8) |
 | SV-270736 | `grep -i ldap_user_certificate` | Not applicable in containers; the value `userCertificate;binary` in that letter case | The line, in any letter case |
+| SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 
 MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
