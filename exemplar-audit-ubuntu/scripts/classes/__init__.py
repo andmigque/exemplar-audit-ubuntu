@@ -14,5 +14,6 @@ One file per concern:
     desktop.py    gsettings
     kernel.py     kernel_parameter
     lines.py      file_lines
+    certificates.py certificate_subject
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """

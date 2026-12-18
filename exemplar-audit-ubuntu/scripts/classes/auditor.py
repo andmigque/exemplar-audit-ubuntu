@@ -13,6 +13,7 @@ from errors import CheckError
 from records import EvidenceRecord, ResultRecord, SummaryRecord
 
 from classes.audit import AuditRuleCheck
+from classes.certificates import CertificateSubjectCheck
 from classes.desktop import GsettingsCheck
 from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
 from classes.kernel import KernelParameterCheck
@@ -71,6 +72,7 @@ class Auditor:
         "gsettings": GsettingsCheck,
         "kernel_parameter": KernelParameterCheck,
         "file_lines": FileLinesCheck,
+        "certificate_subject": CertificateSubjectCheck,
     }
 
     @staticmethod

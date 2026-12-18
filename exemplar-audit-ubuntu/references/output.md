@@ -52,6 +52,7 @@ One result per audited control, in the order audited:
   - `gsettings`: `source` is the gsettings command, and `text` is its output, or its exit status and first line of error.
   - `kernel_parameter`: `source` is the parameter's file under `/proc/sys`, and `text` is its value and the expected one, or that it is missing.
   - `file_lines`: `source` is `file:line` and `text` is that line; or `source` is the files, and `text` is `no line matches` and the `select` expression.
+  - `certificate_subject`: `source` is the paths, and `text` says how many certificates were read and that no subject matches the expression.
 - `errors`: one message per check that could not read the machine; empty when every check ran.
 
 ### 2.4 Summary

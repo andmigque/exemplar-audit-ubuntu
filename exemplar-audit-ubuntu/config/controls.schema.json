@@ -170,6 +170,9 @@
                 },
                 {
                   "$ref": "#/$defs/file_lines"
+                },
+                {
+                  "$ref": "#/$defs/certificate_subject"
                 }
               ]
             }
@@ -754,6 +757,27 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+      }
+    },
+    "certificate_subject": {
+      "description": "A finding when no PEM certificate in the files has a subject, written as RFC 4514 writes it, that matches the regular expression. Each entry in paths is a path, a glob, or a directory read recursively.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "certificate_subject"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "subject": {
+          "$ref": "#/$defs/text"
+        }
       }
     }
   }

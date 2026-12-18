@@ -51,7 +51,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, or `lines.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, `lines.py`, or `certificates.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -189,7 +189,7 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 
 ### 3.14 Paths, globs, and directories
 
-`file_lacks`, `file_contains`, `setting`, and `file_lines` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
+`file_lacks`, `file_contains`, `setting`, and `file_lines` read `files`, and `certificate_subject` reads `paths`, as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
 
 ### 3.15 file_lines
 
@@ -203,6 +203,17 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 Both expressions are searched anywhere in each line, as `grep -E` finds them, and are case sensitive unless they start with `(?i)`. Comment lines are lines like any other, so `select` skips them itself, as `^[^#]*` does.
 
 A finding for each selected line that `pattern` does not match, as `grep select | grep -v pattern` lists them, and, when required, once when no line is selected. A missing file has no lines. An unreadable file is an error. Use it where a check text requires every line of a kind to hold a value, such as `audit=1` on each `linux` line of `grub.cfg`.
+
+### 3.16 certificate_subject
+
+| Field | Value |
+|---|---|
+| `paths` | Absolute paths, globs, or directories to read (section 3.14) |
+| `subject` | A Python regular expression, searched in each certificate's subject |
+
+Reads every PEM certificate (`-----BEGIN CERTIFICATE-----`) in every file and decodes its subject from the certificate's DER. The subject is written as RFC 4514 and `openssl x509 -subject -nameopt RFC2253` write it, most specific attribute first, such as `CN=DoD Root CA 3,OU=PKI,OU=DoD,O=U.S. Government,C=US`. The issuer is not read, so a certificate a DoD root issued does not match a DoD root's subject.
+
+A finding when no subject matches. Files without a certificate, such as the Java keystore in `/etc/ssl/certs/java`, and links that point nowhere are skipped; an unreadable file is an error. The expression must compile, or the run stops with exit 7.
 
 ## 4. Controls
 
@@ -239,6 +250,13 @@ A finding for each selected line that `pattern` does not match, as `grep select 
 | SV-270695 | UBTU-24-300001 | low | | `file_lines` no `AllowUnauthenticated` set to anything but false in /etc/apt/apt.conf.d |
 | SV-270707 | UBTU-24-300021 | medium | | `file_lacks` `!authenticate` in /etc/sudoers and /etc/sudoers.d |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270716 | UBTU-24-300030 | medium | | `setting` UMASK 077 in /etc/login.defs |
+| SV-270718 | UBTU-24-300039 | medium | | `file_contains` `install usb-storage /bin/false` and `blacklist usb-storage` in /etc/modprobe.d/* |
+| SV-270721 | UBTU-24-400020 | medium | | `file_contains` an `auth` line for `pam_pkcs11.so` in /etc/pam.d/common-auth |
+| SV-270734 | UBTU-24-400340 | low | libpam-pkcs11 | `setting` offline_credentials_expiration 1 in /etc/sssd/sssd.conf and /etc/sssd/conf.d/*.conf |
+| SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
+| SV-270751 | UBTU-24-600160 | low | | `file_contains` a `server` line, and `file_lines` `maxpoll` 16 or less on every `server` and `pool` line, in /etc/chrony* |
+| SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
 
 ### 4.1 Applicability
 
@@ -259,6 +277,7 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | Rule ID | STIG ID | Severity | Reason |
 |---|---|---|---|
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
+| SV-274868 | UBTU-24-300020 | medium | A `NOPASSWD` entry is a finding only when it is not documented with the ISSO as an administrative group using MFA |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
 ### 4.5 The automount lock
@@ -268,6 +287,22 @@ SV-270679's check text reads the locks of the dconf database that `/etc/dconf/pr
 ### 4.6 Lines that must all hold a value
 
 SV-270676 needs `audit=1` on every `GRUB_CMDLINE_LINUX` and `GRUB_CMDLINE_LINUX_DEFAULT` line and every `linux` line of `grub.cfg`; a missing file or a file with no such line is a finding. SV-270677 needs every uncommented `maxlogins` line in the limits files to be 10 or less, and at least one. SV-270680 needs at least one uncommented `TMOUT=` line, and none set to 0. SV-270695 passes with no `AllowUnauthenticated` line; a line that is not commented with `#` or `//` must set it to one of APT's false values: `false`, `no`, `off`, `without`, `disable`, or `0`.
+
+### 4.7 USB storage and smart cards
+
+SV-270718 reads `/etc/modprobe.d/*`, as its check text's `grep` does, and needs both an `install usb-storage /bin/false` line and a `blacklist usb-storage` line, uncommented; `blacklist` matches in any letter case, as `grep -i` finds it. SV-270734 requires libpam-pkcs11, as SV-270738 does: its check text makes it not applicable without smart card authentication, and pam_pkcs11 is the smart card module SV-270721 requires.
+
+### 4.8 DoD root certificates
+
+SV-270745's check text asks for a certificate in `/etc/ssl/certs` whose subject matches "DOD ROOT CA". Its example command, `grep -ir DOD`, searches the PEM text, where a certificate's names are base64 and a short word such as `DOD` can appear by chance. So the check decodes each certificate's subject and needs a `CN` that starts with `DoD Root CA`, in any letter case (section 3.16).
+
+### 4.9 Time servers
+
+SV-270751 reads `/etc/chrony*`, as its check text's `grep -ir` does, so `chrony.conf` and the files in `/etc/chrony` count. It needs a `server` line, and every `server` and `pool` line must set `maxpoll` 16 or less. Whether the server is an authoritative DoD time source is the site's to say; a person checks the name the evidence shows. The check text makes the control not applicable on a system that is not networked; a person applies that exemption.
+
+### 4.10 Sudo for everyone
+
+SV-274869 is a finding for each uncommented line that grants `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL`, in any letter case and spacing. Its `file_lines` pattern, `(?!)`, matches nothing, so every selected line is reported, and `required` is false, so no such line passes.
 
 ## 5. Differences from MITRE's checks
 
@@ -293,6 +328,14 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270695 | `AllowUnauthenticated` set to true is a finding | Every `AllowUnauthenticated` line, comments included, must be `"false"` | Uncommented lines must be a false value (section 4.6) |
 | SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270716 | `UMASK 077` in `login.defs` | `UMASK` equals the `permissions_for_shells` input's `default_umask` | `UMASK 077` |
+| SV-270718 | `install usb-storage /bin/false` and `blacklist usb-storage` in `/etc/modprobe.d/*` | The same greps, commented lines included; not applicable in containers | Uncommented lines (section 4.7) |
+| SV-270721 | A `pam_pkcs11.so` line in `common-auth` | libpam-pkcs11 installed, and the exact line `auth [success=2 default=ignore] pam_pkcs11.so`; not applicable in containers and with the `pki_disabled` input | Any `auth` line for `pam_pkcs11.so` |
+| SV-270734 | `offline_credentials_expiration = 1` in `sssd.conf` and `conf.d/*.conf`; not applicable without smart card authentication | `sssd.conf` only, passing too when `cache_credentials = true` is absent; skipped when the `smart_card_enabled` input is set, the reverse of the check text | Both places, conflicting values a finding; requires libpam-pkcs11 (section 4.7) |
+| SV-270745 | A certificate whose subject matches DOD ROOT CA | Every certificate's SHA-256 fingerprint matches the `allowed_ca_fingerprints_regex` input | A DoD root subject (section 4.8) |
+| SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.9) |
+| SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
+| SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.10) |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 

@@ -15,7 +15,11 @@ from classes.audit import AuditRuleCheck
 SCHEMA_ERRORS_SHOWN = 3
 MESSAGE_MAX_LENGTH = 200
 # The fields of each kind of check that hold a regular expression.
-PATTERN_FIELDS = {"file_contains": ("pattern",), "file_lines": ("select", "pattern")}
+PATTERN_FIELDS = {
+    "file_contains": ("pattern",),
+    "file_lines": ("select", "pattern"),
+    "certificate_subject": ("subject",),
+}
 
 
 class ControlData:
@@ -70,8 +74,8 @@ class SchemaValidator:
         """Accept the data, or raise the first violations.
 
         Also rejects what the schema cannot express: two controls with the
-        same ID, a file_contains or file_lines expression that does not compile,
-        and an audit_rule rule that does not parse.
+        same ID, a file_contains, file_lines, or certificate_subject expression
+        that does not compile, and an audit_rule rule that does not parse.
 
         Args:
             data: The parsed control data.
