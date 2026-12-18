@@ -11,7 +11,10 @@ from classes.machine import Machine
 
 
 class FileLinesCheck:
-    """Require every line that matches one expression to match another, as `grep` then `grep -v` finds them."""
+    """Require every line that matches one expression to match another.
+
+    The lines are the ones `grep` then `grep -v` would find.
+    """
 
     @staticmethod
     def run(check: dict) -> tuple[EvidenceRecord, ...]:

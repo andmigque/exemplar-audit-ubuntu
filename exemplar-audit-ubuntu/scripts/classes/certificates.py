@@ -204,7 +204,9 @@ class CertificateSubjectCheck:
             fields = fields[1:]
         name = fields[FIELDS_BEFORE_SUBJECT]
         parts = [
-            "+".join(CertificateSubjectCheck._attribute(attribute) for attribute in relative.children())
+            "+".join(
+                CertificateSubjectCheck._attribute(attribute) for attribute in relative.children()
+            )
             for relative in name.children()
             if relative.tag == SET
         ]
@@ -254,9 +256,11 @@ class CertificateSubjectCheck:
         Raises:
             ValueError: If the attribute is not an identifier and a value.
 
-        >>> CertificateSubjectCheck._attribute(Element.read(bytes.fromhex("3009060355040a13026124"), 0))
+        >>> attribute = Element.read(bytes.fromhex("3009060355040a13026124"), 0)
+        >>> CertificateSubjectCheck._attribute(attribute)
         'O=a$'
-        >>> CertificateSubjectCheck._attribute(Element.read(bytes.fromhex("3009060355040a13022c62"), 0))
+        >>> attribute = Element.read(bytes.fromhex("3009060355040a13022c62"), 0)
+        >>> CertificateSubjectCheck._attribute(attribute)
         'O=\\\\,b'
         """
         oid, value = attribute.children()[:2]
