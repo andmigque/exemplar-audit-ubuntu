@@ -217,6 +217,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270726 | UBTU-24-400260 | medium | | `setting` `ucredit` at most -1 in /etc/security/pwquality.conf |
+| SV-270727 | UBTU-24-400270 | medium | | `setting` `lcredit` at most -1 in /etc/security/pwquality.conf |
+| SV-270728 | UBTU-24-400280 | medium | | `setting` `dcredit` at most -1 in /etc/security/pwquality.conf |
+| SV-270729 | UBTU-24-400290 | medium | | `setting` `difok` at least 8 in /etc/security/pwquality.conf |
+| SV-270730 | UBTU-24-400300 | medium | | `setting` `PASS_MIN_DAYS` at least 1 in /etc/login.defs |
+| SV-270731 | UBTU-24-400310 | medium | | `setting` `PASS_MAX_DAYS` 1 to 60 in /etc/login.defs |
+| SV-270732 | UBTU-24-400320 | medium | | `setting` `minlen` at least 15 in /etc/security/pwquality.conf |
+| SV-270733 | UBTU-24-400330 | medium | | `setting` `ocredit` at most -1 in /etc/security/pwquality.conf |
+| SV-270735 | UBTU-24-400360 | medium | | `file_contains` `services` with `pam`, `pam_cert_auth = True`, and `certificate_verification` with `ca_cert` in /etc/sssd/sssd.conf |
+| SV-270736 | UBTU-24-400370 | high | | `file_contains` `ldap_user_certificate=userCertificate;binary` in /etc/sssd/sssd.conf |
 
 ### 4.1 Applicability
 
@@ -239,6 +249,14 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 The password lifetime
+
+SV-270731's check text calls a `PASS_MAX_DAYS` value "less than 60" a finding, while its title and fix require a 60-day maximum. This skill follows the title and fix: a value from 1 to 60 passes. `-1`, which turns the limit off, and `0` are findings.
+
+### 4.6 SSSD sections
+
+SV-270735's check text reads the line after `[sssd]` and `[pam]` with `grep -A 1`. This skill finds each line anywhere in `/etc/sssd/sssd.conf`: a `services` line that lists `pam`, `pam_cert_auth = True` in any letter case, and a `certificate_verification` line that lists `ca_cert`. SSSD sets `services` only in `[sssd]` and `pam_cert_auth` only in `[pam]`. SV-270735 and SV-270736 read only `sssd.conf`, as their check texts do, not `/etc/sssd/conf.d`. The file is readable only by root.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -254,6 +272,13 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270726, SV-270727, SV-270728 | The credit is set and at most -1 | Set exactly once and below 0 | Every line at most -1, and the lines agree |
+| SV-270729 | `difok` at least 8 in `pwquality.conf` | Also greps `/etc/security/pwquality.conf/*.conf`, a path that cannot exist, and fails when set more than once | `pwquality.conf`; every line at least 8, and the lines agree |
+| SV-270730 | `PASS_MIN_DAYS` less than 1 is a finding | `PASS_MIN_DAYS` at most the input, so 0 passes | At least 1 |
+| SV-270731 | `PASS_MAX_DAYS` less than 60 is a finding (section 4.5) | At most the input, 60, so -1 passes | 1 to 60 |
+| SV-270733 | `ocredit` greater than -1 is a finding | Set exactly once and at most 0, so 0 passes | Every line at most -1, and the lines agree |
+| SV-270735 | `pam` in `services`, `pam_cert_auth = True`, `certificate_verification` with `ca` | Not applicable in containers and when the `pki_disabled` input is set; reads the file as INI, with `ca_cert` in a `domain/` section | The three lines anywhere in the file (section 4.6) |
+| SV-270736 | `grep -i ldap_user_certificate` | Not applicable in containers; the value `userCertificate;binary` in that letter case | The line, in any letter case |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
