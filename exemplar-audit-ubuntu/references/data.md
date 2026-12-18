@@ -216,6 +216,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
+| SV-270666 | UBTU-24-100810 | high | | `service_enabled`, `service_active` ssh |
+| SV-270672 | UBTU-24-100900 | medium | | `package_present` opensc-pkcs11 |
+| SV-270673 | UBTU-24-100910 | medium | | `package_present` libpam-pkcs11 |
+| SV-270674 | UBTU-24-101000 | medium | | `package_present` vlock |
+| SV-270675 | UBTU-24-102000 | high | | `file_contains` `password_pbkdf2 root grub.pbkdf2.` in /boot/grub/grub.cfg |
+| SV-270683 | UBTU-24-200260 | medium | | `setting` INACTIVE 1 to 35 in /etc/default/useradd |
+| SV-270690 | UBTU-24-200610 | low | | `file_contains` `pam_faillock.so` in /etc/pam.d/common-auth; `file_contains` `silent` and `audit`, `setting` deny at most 3, fail_interval at most 900, unlock_time 0 in /etc/security/faillock.conf |
+| SV-270692 | UBTU-24-200650 | medium | gdm3 | `setting` banner-message-enable true in /etc/gdm3/greeter.dconf-defaults |
+| SV-270693 | UBTU-24-200660 | medium | gdm3 | `file_contains` the DOD banner as banner-message-text in /etc/gdm3/greeter.dconf-defaults |
+| SV-270704 | UBTU-24-300014 | medium | | `setting` dictcheck 1 in /etc/security/pwquality.conf |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
 
 ### 4.1 Applicability
@@ -239,6 +249,14 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 The graphical logon
+
+SV-270692 and SV-270693 require gdm3. Their check text makes them not applicable without a graphical user interface, and the file they read, `/etc/gdm3/greeter.dconf-defaults`, ships with gdm3.
+
+### 4.6 The DOD banner
+
+SV-270693's pattern is the banner in its check text. Where the check text writes `\s+` between paragraphs, the pattern accepts spaces or the two characters `\n`, as the fix text writes them; the rest must match exactly. The value may be in single or double quotes, and the line must start with `banner-message-text=`, as the check text's `grep ^banner-message-text` requires.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -253,9 +271,15 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
+| SV-270666 | `ssh` enabled and active | `sshd.service` running | `ssh` enabled and active |
+| SV-270672 | `opensc-pkcs11` installed | `opensc` installed, and not applicable unless the `smart_card_enabled` input is set | `opensc-pkcs11` installed |
+| SV-270683 | `INACTIVE` above 0 and at most 35 | `INACTIVE` from 0 to 35 | 1 to 35 |
+| SV-270690 | `pam_faillock.so` in `common-auth`, and five options in `faillock.conf` | The five options only | `common-auth` and the five options |
+| SV-270692 | Uncommented `banner-message-enable=true`; not applicable without a GUI | Any line with `banner-message-enable = true`, commented lines included; skipped when `which Xorg` fails | Uncommented line; requires gdm3 |
+| SV-270693 | The banner text in `banner-message-text` | `banner-message-enable=true` in `/etc/dconf/db/local.d/*`, and no banner text; not applicable when `/usr/share/xsessions` is missing | The banner text; requires gdm3 |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
 
-MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 
