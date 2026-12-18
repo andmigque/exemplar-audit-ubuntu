@@ -122,7 +122,7 @@ Each control lists one or more checks, each a kind and its data: `file_lacks`, `
 
 ### 3.6 Every control gets a verdict
 
-A control whose required package is missing is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
+A control whose required package is missing, or whose exempting service is enabled and active, is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
 
 A control whose check text ends in a judgment the machine cannot make is in `config/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
 

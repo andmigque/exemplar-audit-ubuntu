@@ -194,6 +194,9 @@
                 }
               ]
             }
+          },
+          "not_applicable_service": {
+            "$ref": "#/$defs/service"
           }
         }
       }

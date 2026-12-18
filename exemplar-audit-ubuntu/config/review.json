@@ -86,6 +86,25 @@
       "reason": "The check asks whether each member of the sudo group needs access to security functions. That is the site's decision, and the machine does not record it."
     },
     {
+      "id": "SV-270817",
+      "gid": "V-270817",
+      "rid": "SV-270817r1066940_rule",
+      "stig_id": "UBTU-24-900950",
+      "gtitle": "SRG-OS-000479-GPOS-00224",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must have a crontab script running weekly to offload audit events of standalone systems.",
+      "description": "Information stored in one location is vulnerable to accidental or incidental deletion or alteration.\n\nOffloading is a common process in information systems with limited audit storage capacity.",
+      "check_text": "Note: If this is an interconnected system, this is not applicable.\n\nVerify there is a script that offloads audit data and that script runs weekly with the following command:\n\n$ ls /etc/cron.weekly\naudit-offload\n\nCheck if the script inside the file offloads audit logs to external media.\n\nIf the script file does not exist or does not offload audit logs, this is a finding.",
+      "fix_text": "Create a script that offloads audit logs to external media and runs weekly.\n\nThe script must be located in the \"/etc/cron.weekly\" directory.",
+      "cci": [
+        "CCI-001851"
+      ],
+      "nist": [
+        "AU-4 (1)"
+      ],
+      "reason": "The check asks a person to read the weekly cron script and judge whether it offloads audit logs to external media, and it does not apply to an interconnected system. Neither can be read from the machine."
+    },
+    {
       "id": "SV-274868",
       "gid": "V-274868",
       "rid": "SV-274868r1107313_rule",

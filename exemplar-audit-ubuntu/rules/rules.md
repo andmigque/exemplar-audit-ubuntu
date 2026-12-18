@@ -38,7 +38,7 @@
 
 ### 2.2 Not applicable and error
 
-#### 2.2.1 Report a `not_applicable` control with the package it requires and that package's state.
+#### 2.2.1 Report a `not_applicable` control with its evidence: the package it requires and that package's state, or the service that exempts it and that service's states.
 
 #### 2.2.2 Report an `error` control as not audited, with every message in its `errors`; never count it as a pass.
 

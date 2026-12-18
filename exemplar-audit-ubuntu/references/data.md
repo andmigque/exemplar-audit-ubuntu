@@ -37,13 +37,14 @@ All three ship with the skill. Nothing is downloaded.
 | `cci` | The Control Correlation Identifiers the rule maps to |
 | `nist` | The NIST SP 800-53 controls the rule maps to |
 | `requires_package` | Optional. The package the control applies to; when it is not installed, the control is `not_applicable` and no check runs |
+| `not_applicable_service` | Optional. A systemd unit whose running exempts the control; when `systemctl is-enabled` reports `enabled` and `is-active` reports `active`, the control is `not_applicable` and no check runs. `is-active` is asked only when the unit is enabled, so without systemd running an enabled unit makes the control an `error` |
 | `checks` | One or more checks, each one of the kinds in section 3. Evidence from any check makes the control a finding |
 
-Every field except `requires_package` and `checks` is copied from the MITRE control file of the same rule ID, at tag v1.4.2.
+Every field except `requires_package`, `not_applicable_service`, and `checks` is copied from the MITRE control file of the same rule ID, at tag v1.4.2.
 
 ### 2.3 review
 
-`config/review.json` has the same `info`, and its `controls` hold the same fields as section 2.2 without `requires_package` and `checks`, plus:
+`config/review.json` has the same `info`, and its `controls` hold the same fields as section 2.2 without `requires_package`, `not_applicable_service`, and `checks`, plus:
 
 | Field | Value |
 |---|---|
@@ -350,8 +351,16 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270763 | UBTU-24-700080 | medium | | `file_owner` directories under /run/log/journal and /var/log/journal root |
 | SV-270764 | UBTU-24-700090 | medium | | `file_owner` files under /run/log/journal and /var/log/journal root |
 | SV-270765 | UBTU-24-700100 | medium | | `file_group` /var/log syslog |
+| SV-270766 | UBTU-24-700110 | medium | | `file_owner` /var/log root |
+| SV-270767 | UBTU-24-700120 | medium | not while rsyslog is enabled and active | `file_mode` /var/log 0755 |
+| SV-270768 | UBTU-24-700130 | medium | | `file_group` /var/log/syslog adm |
+| SV-270769 | UBTU-24-700140 | medium | | `file_owner` /var/log/syslog syslog |
+| SV-270770 | UBTU-24-700150 | medium | | `file_mode` /var/log/syslog 0640 |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
 | SV-270772 | UBTU-24-700310 | medium |  | `kernel_parameter` kernel.randomize_va_space 2; `setting` no saved value but 2 in /etc/sysctl.conf and /etc/sysctl.d |
+| SV-270775 | UBTU-24-900040 | medium | | `file_mode` 0640 on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
+| SV-270776 | UBTU-24-900050 | medium | | `file_owner` root on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
+| SV-270777 | UBTU-24-900060 | medium | | `file_group` root on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
 | SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
 | SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
 | SV-270780 | UBTU-24-900090 | medium | | `audit_rule` /usr/bin/mount execution |
@@ -390,6 +399,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270813 | UBTU-24-900730 | medium | | `audit_rule` `-w /sbin/modprobe -p x` |
 | SV-270814 | UBTU-24-900740 | medium | | `audit_rule` `-w /bin/kmod -p x` |
 | SV-270815 | UBTU-24-900750 | medium | | `audit_rule` `-w /usr/sbin/fdisk -p x` |
+| SV-270821 | UBTU-24-901230 | medium | | `file_mode` 0755 on /sbin/auditctl, aureport, ausearch, autrace, auditd, audispd*, and augenrules |
 | SV-270822 | UBTU-24-901240 | medium | | `file_owner` root on the audit tools in /sbin |
 | SV-270823 | UBTU-24-901250 | medium | | `file_group` root on the audit tools in /sbin |
 | SV-270824 | UBTU-24-901260 | medium | | `file_mode` `7755` on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
@@ -427,6 +437,7 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270719 | UBTU-24-300041 | medium | The firewall's allowed ports, protocols, and services are compared with the site's PPSM CLSA and the PPSM CAL |
 | SV-270746 | UBTU-24-600070 | medium | An active kdump-tools service is a finding only when its use is not documented with the ISSO |
 | SV-270748 | UBTU-24-600130 | high | Which sudo group members need access to security functions is the site's decision |
+| SV-270817 | UBTU-24-900950 | low | Whether the weekly cron script offloads audit logs to external media, and whether the system is standalone, need a person |
 | SV-274868 | UBTU-24-300020 | medium | A `NOPASSWD` entry is a finding only when it is not documented with the ISSO as an administrative group using MFA |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
@@ -522,6 +533,14 @@ SV-270749 and SV-270772 do not require a saved value; a saved value that is not 
 
 SV-270810 to SV-270815 and SV-274870 require the watch path in the check text's example, such as `/sbin/modprobe`. The check text's `grep` would also accept a rule that only contains the path, such as `-w /usr/sbin/modprobe`, or any rule that mentions `kmod` or `fdisk`; this skill requires the example's path and permissions. SV-274870's fix text writes `/etc/cron.d/` and `/var/spool/cron/` with a trailing slash, which `audit_rule` matches (section 3.9).
 
+### 4.26 /var/log and rsyslog
+
+SV-270767's check text makes it not applicable while rsyslog is enabled and active, so it names rsyslog in `not_applicable_service` (section 2.2). On a stock Ubuntu install rsyslog runs and `/var/log` is `0775`, so the control is not applicable there.
+
+### 4.27 Missing files
+
+SV-270768 to SV-270770, SV-270775 to SV-270777, and SV-270821 name their files, and a missing one is a finding: the check texts expect each to exist, and none has a not-applicable note. So without rsyslog, `/var/log/syslog` is missing, and without auditd, the audit files and tools are. `/etc/audit/rules.d/*` and `/sbin/audispd*` are globs, and a glob that matches nothing selects nothing; Ubuntu 24.04's auditd ships no `audispd` program.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -588,7 +607,12 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
 | SV-270758 to SV-270760 | `stat` of `/usr/bin/journalctl` | Not applicable in containers | The file as it is |
 | SV-270761 to SV-270764 | `find /run/log/journal /var/log/journal -type d` or `-type f` | Not applicable in containers; `find -L`, which follows links | lstat, links not followed, as the check text's `find` |
+| SV-270767 | `/var/log` 0755 or less; not applicable while rsyslog is enabled and active | `/var/log` 0755 or less, with no rsyslog exception | The mode, unless rsyslog is enabled and active (section 4.26) |
+| SV-270768 | `/var/log/syslog` group-owned by adm | Group adm, or the file missing; not applicable in containers | Group adm; a missing file is a finding (section 4.27) |
 | SV-270771 | `dmesg` shows NX active, or `flags` has `nx` | `dmesg` shows NX active | `flags` has `nx` (section 4.14) |
+| SV-270775 | `audit.rules`, `rules.d/*`, and `auditd.conf` 0640 or less | The same files, missing ones skipped, and only regular files in `rules.d`; not applicable in containers | Every entry the paths name; a missing file is a finding |
+| SV-270776 | `audit.rules`, `rules.d/*`, and `auditd.conf` owned by root | Every `*.rules` and `*.conf` file under `/etc/audit`, and the files in `rules.d`; skipped when there are none; not applicable in containers | The check text's paths; a missing file is a finding |
+| SV-270777 | `audit.rules`, `rules.d/*`, and `auditd.conf` group-owned by root | The audit log file that `auditd.conf` names is group-owned by one of the `admin_groups` input | The check text's files, group root |
 | SV-270780 to SV-270789 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270784 | Rules for `auid>=1000` and for `auid=0` | Rules whose fields, taken together, include `auid>=1000` and `auid!=-1`; no `auid=0` rule | Both rules, for each architecture |
 | SV-270787 | Rules for failures with `-EPERM` and with `-EACCES` | Rules for the syscalls with `auid>=1000` and `auid!=-1`; no `exit` condition | Both rules, for each architecture |
@@ -596,6 +620,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270810 to SV-270815, SV-274870 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270817 | A weekly cron script offloads audit logs to external media | The `audit_offload_script` input exists, is executable, and is not empty; not applicable in containers and with the `airgapped_system` input | In `config/review.json` (section 4.4) |
+| SV-270821 | The audit tools, `/sbin/audispd*` included, 0755 or less | The `audit_tools` input, without `audispd*`; not applicable in containers | The check text's paths |
 | SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
 | SV-270823 | Each audit tool group-owned by root | Each audit tool owned by root, the user, not the group | Group-owned by root |
 | SV-270824 | `find … -perm /022 -type d` | `find -L`, following links | Links are not followed (section 3.10) |
@@ -613,7 +639,7 @@ MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not
 ## 6. Adding a control
 
 1. Copy its text and tags from the MITRE control file into a new entry in `config/controls.json`, in rule ID order. If its check text ends in a judgment the machine cannot make, put the entry in `config/review.json` instead, with a `reason` and without `checks`, and add it to section 4.4.
-2. Write its `checks` with existing kinds that test what its `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package.
+2. Write its `checks` with existing kinds that test what its `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package, and `not_applicable_service` only when it says the control is not applicable while that service is enabled and active.
 3. Run `python3 scripts/audit_cli.py run <rule ID>` and compare the result with the manual check in `check_text`, run by hand.
 
 A control no kind can test needs a new kind: a new class in the family file in `scripts/classes/`, an entry in `Auditor.CHECKS` in `auditor.py`, and a `$defs` entry in the schema, referenced from `checks`.

@@ -28,7 +28,12 @@ from classes.metadata import (
     StickyBitCheck,
 )
 from classes.packages import PackageAbsentCheck, PackagePresentCheck
-from classes.services import ServiceActiveCheck, ServiceEnabledCheck, ServiceMaskedCheck
+from classes.services import (
+    ServiceActiveCheck,
+    ServiceEnabledCheck,
+    ServiceMaskedCheck,
+    ServiceState,
+)
 from classes.settings import RemoteAddressCheck, SettingCheck
 from classes.storage import PartitionsEncryptedCheck
 from classes.tools import AideCheck, UfwActiveCheck
@@ -89,7 +94,8 @@ class Auditor:
         """Return the control's result.
 
         A control with requires_package is not applicable when that package
-        is not installed. Otherwise every check runs: evidence from any check
+        is not installed, and one with not_applicable_service when that
+        service is enabled and active. Otherwise every check runs: evidence from any check
         makes a finding; a check that cannot read the machine is recorded in
         errors and, with no evidence, makes an error.
 
@@ -157,8 +163,8 @@ class Auditor:
             not_applicable, finding, error, or pass.
 
         Raises:
-            CheckError: If the package database cannot be read to decide
-                applicability.
+            CheckError: If the package database or systemctl cannot be read
+                to decide applicability.
         """
         required = control.get("requires_package", "")
         if required:
@@ -166,6 +172,13 @@ class Auditor:
             if not installed:
                 evidence.append(EvidenceRecord(source="dpkg-query", text=f"{required} {state}"))
                 return "not_applicable"
+        exempting = control.get("not_applicable_service", "")
+        if exempting and Auditor._running(exempting):
+            evidence.extend(
+                EvidenceRecord(source=f"systemctl {verb} {exempting}", text=state)
+                for verb, state in (("is-enabled", "enabled"), ("is-active", "active"))
+            )
+            return "not_applicable"
         for check in control["checks"]:
             try:
                 evidence.extend(Auditor.CHECKS[check["kind"]].run(check))
@@ -174,4 +187,26 @@ class Auditor:
         if evidence:
             return "finding"
         return "error" if errors else "pass"
+
+    # Private because only _status() decides applicability from a service.
+    @staticmethod
+    def _running(service: str) -> bool:
+        """Return whether systemctl reports a service both enabled and active.
+
+        is-active is asked only when is-enabled reports enabled, so a service
+        that is not enabled needs no running systemd.
+
+        Args:
+            service: The systemd unit name.
+
+        Returns:
+            True when the service is enabled and active.
+
+        Raises:
+            CheckError: If systemctl is missing or reports no state, as
+                is-active does when systemd is not running.
+        """
+        return not ServiceState.require("is-enabled", service, "enabled") and not (
+            ServiceState.require("is-active", service, "active")
+        )
 

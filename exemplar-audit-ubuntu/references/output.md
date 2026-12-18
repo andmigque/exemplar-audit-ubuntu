@@ -36,9 +36,9 @@ One result per audited control, in the order audited:
 - `status`:
   - `pass`: every check ran and found nothing.
   - `finding`: at least one check found something. This holds even when another check of the control could not run.
-  - `not_applicable`: the package the control requires is not installed.
+  - `not_applicable`: the package the control requires is not installed, or the service that exempts it is enabled and active.
   - `error`: no check found anything, and at least one could not run.
-- `evidence`: one entry per cause, each with `source` and `text`. Empty on `pass` and `error`. On `not_applicable`, the required package and its state. On `finding`:
+- `evidence`: one entry per cause, each with `source` and `text`. Empty on `pass` and `error`. On `not_applicable`, the required package and its state, or the systemctl commands that report the exempting service `enabled` and `active`. On `finding`:
   - `file_lacks`: `source` is `file:line`, and `text` is that line.
   - `file_contains`: `source` is each file, and `text` is `missing` or the pattern no line matches; or `source` is a glob or directory, and `text` is `no file matches`.
   - `file_sha256`: `source` is the file, and `text` is its hash and the expected one, or `missing`.

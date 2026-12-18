@@ -3087,6 +3087,148 @@
       ]
     },
     {
+      "id": "SV-270766",
+      "gid": "V-270766",
+      "rid": "SV-270766r1066787_rule",
+      "stig_id": "UBTU-24-700110",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the /var/log directory to be owned by root.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS configures the /var/log directory to be owned by \"root\" with the following command:\n\n$ stat -c \"%n %U\" /var/log\n/var/log root\n\nIf the \"/var/log\" directory is not owned by root, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have root own the /var/log directory by running the following command:\n\n$ sudo chown root /var/log",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/var/log"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270767",
+      "gid": "V-270767",
+      "rid": "SV-270767r1066790_rule",
+      "stig_id": "UBTU-24-700120",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the /var/log directory to have mode \"0755\" or less permissive.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, personally identifiable information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Note: If rsyslog is active and enabled on Ubuntu 24.04 LTS, this requirement is not applicable.\n\nVerify Ubuntu 24.04 LTS configures the /var/log directory with a mode of \"755\" or less permissive with the following command:\n\n$ stat -c \"%n %a\" /var/log\n/var/log 755\n\nIf a value of \"755\" or less permissive is not returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have permissions of \"0755\" for the /var/log directory by running the following command:\n\n$ sudo chmod 0755 /var/log",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "not_applicable_service": "rsyslog",
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/var/log"
+          ],
+          "max": "0755"
+        }
+      ]
+    },
+    {
+      "id": "SV-270768",
+      "gid": "V-270768",
+      "rid": "SV-270768r1066793_rule",
+      "stig_id": "UBTU-24-700130",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the /var/log/syslog file to be group-owned by adm.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify that Ubuntu 24.04 LTS configures the /var/log/syslog file to be group-owned by \"adm\" with the following command:\n\n$ stat -c \"%n %G\" /var/log/syslog\n/var/log/syslog adm\n\nIf the /var/log/syslog file is not group-owned by \"adm\", this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have adm group-own the /var/log/syslog file by running the following command:\n\n$ sudo chgrp adm /var/log/syslog",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/var/log/syslog"
+          ],
+          "groups": [
+            "adm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270769",
+      "gid": "V-270769",
+      "rid": "SV-270769r1066796_rule",
+      "stig_id": "UBTU-24-700140",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure /var/log/syslog file to be owned by syslog.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify that Ubuntu 24.04 LTS configures the /var/log/syslog file to be owned by \"syslog\" with the following command:\n\n$ stat -c \"%n %U\" /var/log/syslog\n/var/log/syslog syslog\n\nIf the \"/var/log/syslog\" file is not owned by syslog, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have syslog own the /var/log/syslog file by running the following command:\n\n$ sudo chown syslog /var/log/syslog",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/var/log/syslog"
+          ],
+          "owners": [
+            "syslog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270770",
+      "gid": "V-270770",
+      "rid": "SV-270770r1066799_rule",
+      "stig_id": "UBTU-24-700150",
+      "gtitle": "SRG-OS-000206-GPOS-00084",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure /var/log/syslog file with mode \"0640\" or less permissive.",
+      "description": "Only authorized personnel are to be made aware of errors and the details of the errors. Error messages are an indicator of an organization's operational state or can identify Ubuntu 24.04 LTS or platform. Additionally, Personally Identifiable Information (PII) and operational information must not be revealed through error messages to unauthorized personnel or their designated representatives.\n\nThe structure and content of error messages must be carefully considered by the organization and development team. The extent to which the information system is able to identify and handle error conditions is guided by organizational policy and operational requirements.",
+      "check_text": "Verify that Ubuntu 24.04 LTS configures the /var/log/syslog file with mode \"0640\" or less permissive with the following command:\n\n$ stat -c \"%n %a\" /var/log/syslog\n/var/log/syslog 640\n\nIf a value of \"640\" or less permissive is not returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to have permissions of \"0640\" for the /var/log/syslog file by running the following command:\n\n$ sudo chmod 0640 /var/log/syslog",
+      "cci": [
+        "CCI-001314"
+      ],
+      "nist": [
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/var/log/syslog"
+          ],
+          "max": "0640"
+        }
+      ]
+    },
+    {
       "id": "SV-270771",
       "gid": "V-270771",
       "rid": "SV-270771r1066802_rule",
@@ -3149,6 +3291,97 @@
             "2"
           ],
           "required": false
+        }
+      ]
+    },
+    {
+      "id": "SV-270775",
+      "gid": "V-270775",
+      "rid": "SV-270775r1068369_rule",
+      "stig_id": "UBTU-24-900040",
+      "gtitle": "SRG-OS-000063-GPOS-00032",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that audit configuration files are not write-accessible by unauthorized users.",
+      "description": "Without the capability to restrict which roles and individuals can select which events are audited, unauthorized personnel may be able to prevent the auditing of critical events.\n\nMisconfigured audits may degrade the system's performance by overwhelming the audit log. Misconfigured audits may also make it more difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.",
+      "check_text": "Verify /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files have a mode of \"0640\" or less permissive with the following command:\n\n$ sudo ls -al /etc/audit/ /etc/audit/rules.d/\n/etc/audit/:\n\n-rw-r-----   1 root root   804 Nov 25 11:01 auditd.conf\n -rw-r-----   1 root root  9128 Dec 27 09:56 audit.rules\n-rw-r-----   1 root root   127 Feb  7  2018 audit-stop.rules\n\ndrwxr-x---   2 root root  4096 Dec 27 09:56 rules.d\n\n/etc/audit/rules.d/:\n\n -rw-r----- 1 root root 244 Dec 27 09:56 audit.rules\n-rw-r----- 1 root root 10357 Dec 27 09:56 stig.rules\n\nIf /etc/audit/audit.rule, /etc/audit/rules.d/*, or /etc/audit/auditd.conf files have a mode more permissive than \"0640\", this is a finding.",
+      "fix_text": "Configure /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files to have a mode of \"0640\" by using the following command:\n\n$ sudo chmod -R 0640 /etc/audit/audit*.{rules,conf} /etc/audit/rules.d/*",
+      "cci": [
+        "CCI-000171"
+      ],
+      "nist": [
+        "AU-12 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/etc/audit/audit.rules",
+            "/etc/audit/rules.d/*",
+            "/etc/audit/auditd.conf"
+          ],
+          "max": "0640"
+        }
+      ]
+    },
+    {
+      "id": "SV-270776",
+      "gid": "V-270776",
+      "rid": "SV-270776r1066817_rule",
+      "stig_id": "UBTU-24-900050",
+      "gtitle": "SRG-OS-000063-GPOS-00032",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must permit only authorized accounts to own the audit configuration files.",
+      "description": "Without the capability to restrict which roles and individuals can select which events are audited, unauthorized personnel may be able to prevent the auditing of critical events.\n\nMisconfigured audits may degrade the system's performance by overwhelming the audit log. Misconfigured audits may also make it more difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.",
+      "check_text": "Verify /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files are owned by \"root\" account with the following command:\n\n$ sudo ls -al /etc/audit/ /etc/audit/rules.d/\n/etc/audit/:\n\n-rw-r-----   1 root root   804 Nov 25 11:01 auditd.conf\n -rw-r-----   1 root root  9128 Dec 27 09:56 audit.rules\n-rw-r-----   1 root root   127 Feb  7  2018 audit-stop.rules\n\ndrwxr-x---   2 root root  4096 Dec 27 09:56 rules.d\n\n/etc/audit/rules.d/:\n\n -rw-r----- 1 root root 244 Dec 27 09:56 audit.rules\n-rw-r----- 1 root root 10357 Dec 27 09:56 stig.rules\n\nIf the /etc/audit/audit.rules, /etc/audit/rules.d/*, or /etc/audit/auditd.conf file is owned by a user other than \"root\", this is a finding.",
+      "fix_text": "Configure /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files to be owned by \"root\" user by using the following command:\n\n$ sudo chown root /etc/audit/audit*.{rules,conf} /etc/audit/rules.d/*",
+      "cci": [
+        "CCI-000171"
+      ],
+      "nist": [
+        "AU-12 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/etc/audit/audit.rules",
+            "/etc/audit/rules.d/*",
+            "/etc/audit/auditd.conf"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270777",
+      "gid": "V-270777",
+      "rid": "SV-270777r1066820_rule",
+      "stig_id": "UBTU-24-900060",
+      "gtitle": "SRG-OS-000063-GPOS-00032",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must permit only authorized groups to own the audit configuration files.",
+      "description": "Without the capability to restrict which roles and individuals can select which events are audited, unauthorized personnel may be able to prevent the auditing of critical events.\n\nMisconfigured audits may degrade the system's performance by overwhelming the audit log. Misconfigured audits may also make it more difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.",
+      "check_text": "Verify /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files are owned by \"root\" group with the following command:\n\n$ sudo ls -al /etc/audit/ /etc/audit/rules.d/\n/etc/audit/:\n\n-rw-r-----   1 root root   804 Nov 25 11:01 auditd.conf\n -rw-r-----   1 root root  9128 Dec 27 09:56 audit.rules\n-rw-r-----   1 root root   127 Feb  7  2018 audit-stop.rules\n\ndrwxr-x---   2 root root  4096 Dec 27 09:56 rules.d\n\n/etc/audit/rules.d/:\n\n -rw-r----- 1 root root 244 Dec 27 09:56 audit.rules\n-rw-r----- 1 root root 10357 Dec 27 09:56 stig.rules\n\nIf the \"/etc/audit/audit.rules\", \"/etc/audit/rules.d/*\", or \"/etc/audit/auditd.conf\" file is owned by a group other than \"root\", this is a finding.",
+      "fix_text": "Configure /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf files to be owned by \"root\" group by using the following command:\n\n$ sudo chown :root /etc/audit/audit*.{rules,conf} /etc/audit/rules.d/*",
+      "cci": [
+        "CCI-000171"
+      ],
+      "nist": [
+        "AU-12 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/etc/audit/audit.rules",
+            "/etc/audit/rules.d/*",
+            "/etc/audit/auditd.conf"
+          ],
+          "groups": [
+            "root"
+          ]
         }
       ]
     },
@@ -4394,6 +4627,41 @@
           "rules": [
             "-w /usr/sbin/fdisk -p x -k fdisk"
           ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270821",
+      "gid": "V-270821",
+      "rid": "SV-270821r1134818_rule",
+      "stig_id": "UBTU-24-901230",
+      "gtitle": "SRG-OS-000257-GPOS-00098",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure audit tools with a mode of \"0755\" or less permissive.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions, roles identifying the user accessing the tools, and the corresponding user rights to make decisions regarding access to audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.",
+      "check_text": "Verify Ubuntu 24.04 LTS configures the audit tools to have a file permission of \"0755\" or less to prevent unauthorized access with the following command:\n\n$ stat -c \"%n %a\" /sbin/auditctl /sbin/aureport /sbin/ausearch /sbin/autrace /sbin/auditd /sbin/audispd* /sbin/augenrules\n/sbin/auditctl 755\n/sbin/aureport 755\n/sbin/ausearch 755\n/sbin/autrace 755\n/sbin/auditd 755\n/sbin/augenrules 755\n\nIf any of the audit tools have a mode more permissive than \"0755\", this is a finding.",
+      "fix_text": "Configure the audit tools on Ubuntu 24.04 LTS to be protected from unauthorized access by setting the correct permissive mode using the following command:\n\n$ sudo chmod 0755 [audit_tool]\n\nReplace \"[audit_tool]\" with the audit tool that does not have the correct permissions.",
+      "cci": [
+        "CCI-001493",
+        "CCI-001494"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/sbin/auditctl",
+            "/sbin/aureport",
+            "/sbin/ausearch",
+            "/sbin/autrace",
+            "/sbin/auditd",
+            "/sbin/audispd*",
+            "/sbin/augenrules"
+          ],
+          "max": "0755"
         }
       ]
     },
