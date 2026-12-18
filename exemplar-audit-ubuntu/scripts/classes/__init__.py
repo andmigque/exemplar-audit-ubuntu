@@ -14,5 +14,7 @@ One file per concern:
     desktop.py    gsettings
     kernel.py     kernel_parameter
     accounts.py   blank_password, unique_uid, account_locked
+    storage.py    partitions_encrypted
+    firewall.py   ufw_rate_limit
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """

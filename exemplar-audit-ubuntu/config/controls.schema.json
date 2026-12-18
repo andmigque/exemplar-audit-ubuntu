@@ -179,6 +179,12 @@
                 },
                 {
                   "$ref": "#/$defs/account_locked"
+                },
+                {
+                  "$ref": "#/$defs/partitions_encrypted"
+                },
+                {
+                  "$ref": "#/$defs/ufw_rate_limit"
                 }
               ]
             }
@@ -810,6 +816,48 @@
         "user": {
           "type": "string",
           "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+        }
+      }
+    },
+    "partitions_encrypted": {
+      "description": "A finding for each persistent disk partition, other than a BIOS boot partition or one mounted on a boot mount point, that has no entry in crypttab.",
+      "type": "object",
+      "required": [
+        "kind",
+        "crypttab",
+        "boot"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "partitions_encrypted"
+        },
+        "crypttab": {
+          "$ref": "#/$defs/path"
+        },
+        "boot": {
+          "$ref": "#/$defs/paths"
+        }
+      }
+    },
+    "ufw_rate_limit": {
+      "description": "A finding for each TCP port a non-loopback address listens on, as ss lists them, that no inbound ufw limit or deny rule in the IPv4 or IPv6 rule file covers.",
+      "type": "object",
+      "required": [
+        "kind",
+        "rules",
+        "rules6"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ufw_rate_limit"
+        },
+        "rules": {
+          "$ref": "#/$defs/path"
+        },
+        "rules6": {
+          "$ref": "#/$defs/path"
         }
       }
     }

@@ -934,6 +934,248 @@
           "pattern": "^\\s*password\\s+(\\[[^]]*\\]|\\S+)\\s+pam_unix\\.so\\b(?=.*\\bsha512\\b).*\\brounds=0*[1-9][0-9]{5,}\\b"
         }
       ]
+    },
+    {
+      "id": "SV-270737",
+      "gid": "V-270737",
+      "rid": "SV-270737r1067178_rule",
+      "stig_id": "UBTU-24-400375",
+      "gtitle": "SRG-OS-000066-GPOS-00034",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS, for PKI-based authentication, Privileged Access Management (PAM) must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.",
+      "description": "Without path validation, an informed trust decision by the relying party cannot be made when presented with any certificate not already explicitly trusted.\n\nA trust anchor is an authoritative entity represented via a public key and associated data. It is used in the context of public key infrastructures, X.509 digital certificates, and DNSSEC.\n\nWhen there is a chain of trust, usually the top entity to be trusted becomes the trust anchor; it can be, for example, a certification authority (CA). A certification path starts with the subject certificate and proceeds through a number of intermediate certificates up to a trusted root certificate, typically issued by a trusted CA.\n\nThis requirement verifies that a certification path to an accepted trust anchor is used for certificate validation and that the path includes status information. Path validation is necessary for a relying party to make an informed trust decision when presented with any certificate not already explicitly trusted. Status information for certification paths includes certificate revocation lists or online certificate status protocol responses. Validation of the certificate status information is out of scope for this requirement.\n\n",
+      "check_text": "Verify Ubuntu 24.04 LTS, for PKI-based authentication, has valid certificates by constructing a certification path to an accepted trust anchor.\n\nDetermine which pkcs11 module is being used via the \"use_pkcs11_module\" in \"/etc/pam_pkcs11/pam_pkcs11.conf\" and then ensure \"ca\" is enabled in \"cert_policy\" with the following command:\n\n$ sudo grep use_pkcs11_module /etc/pam_pkcs11/pam_pkcs11.conf | awk '/pkcs11_module opensc {/,/}/' /etc/pam_pkcs11/pam_pkcs11.conf | grep cert_policy | grep ca\n\ncert_policy = ca,signature,ocsp_on;\n\nIf \"cert_policy\" is not set to \"ca\" or the line is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS, for PKI-based authentication, to validate certificates by constructing a certification path to an accepted trust anchor.\n\nDetermine which pkcs11 module is being used via the \"use_pkcs11_module\" in \"/etc/pam_pkcs11/pam_pkcs11.conf\" and ensure \"ca\" is enabled in \"cert_policy\".\n\nAdd or update the \"cert_policy\" to ensure \"ca\" is enabled:\n\ncert_policy = ca,signature,ocsp_on;\n\nIf the system is missing an \"/etc/pam_pkcs11/\" directory and an \"/etc/pam_pkcs11/pam_pkcs11.conf\", find an example to copy into place and modify accordingly at \"https://manpages.ubuntu.com/manpages/xenial/man8/pam_pkcs11.8.html\".",
+      "cci": [
+        "CCI-000185",
+        "CCI-004909"
+      ],
+      "nist": [
+        "IA-5 (2) (b) (1)",
+        "SC-17 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "block": "^\\s*pkcs11_module\\s+opensc\\s*\\{",
+          "pattern": "^\\s*cert_policy\\s*=.*\\bca\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270738",
+      "gid": "V-270738",
+      "rid": "SV-270738r1066703_rule",
+      "stig_id": "UBTU-24-400380",
+      "gtitle": "SRG-OS-000384-GPOS-00167",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS for PKI-based authentication, must implement a local cache of revocation data in case of the inability to access revocation information via the network.",
+      "description": "Without configuring a local cache of revocation data, there is the potential to allow access to users who are no longer authorized (users with revoked certificates).",
+      "check_text": "Note: If smart card authentication is not being used on the system, this is not applicable.\n\nVerify Ubuntu 24.04 LTS, for PKI-based authentication, uses local revocation data when unable to access it from the network with the following command:\n\n$ grep cert_policy /etc/pam_pkcs11/pam_pkcs11.conf | grep  -E -- 'crl_auto|crl_offline'\ncert_policy = ca,signature,ocsp_on,crl_auto;\n\nIf \"cert_policy\" is not set to include \"crl_auto\" or \"crl_offline\", this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS, for PKI-based authentication, to use local revocation data when unable to access the network to obtain it remotely.\n\nAdd or update the \"cert_policy\" option in \"/etc/pam_pkcs11/pam_pkcs11.conf\" to include \"crl_auto\" or \"crl_offline\".\n\ncert_policy = ca,signature,ocsp_on, crl_auto;\n\nIf the system is missing an \"/etc/pam_pkcs11/\" directory and an \"/etc/pam_pkcs11/pam_pkcs11.conf\", find an example to copy into place and modify accordingly at \"/usr/share/doc/libpam-pkcs11/examples/pam_pkcs11.conf.example.gz\".",
+      "cci": [
+        "CCI-001991",
+        "CCI-004068"
+      ],
+      "nist": [
+        "IA-5 (2) (d)",
+        "IA-5 (2) (b) (2)"
+      ],
+      "requires_package": "libpam-pkcs11",
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "pattern": "^\\s*cert_policy\\s*=.*\\bcrl_(auto|offline)\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270739",
+      "gid": "V-270739",
+      "rid": "SV-270739r1067124_rule",
+      "stig_id": "UBTU-24-400400",
+      "gtitle": "SRG-OS-000120-GPOS-00061",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must encrypt all stored passwords with a FIPS 140-3 approved cryptographic hashing algorithm.",
+      "description": "Passwords need to be protected at all times, and encryption is the standard method for protecting passwords. If passwords are not encrypted, they can be plainly read (i.e., clear text) and easily compromised.",
+      "check_text": "Verify the shadow password suite configuration is set to encrypt passwords with a FIPS 140-3 approved cryptographic hashing algorithm with the following command:\n\n$ grep -i ENCRYPT_METHOD /etc/login.defs\nENCRYPT_METHOD SHA512\n\nIf \"ENCRYPT_METHOD\" does not equal SHA512 or greater, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to encrypt all stored passwords.\n\nEdit/modify the following line in the \"/etc/login.defs\" file and set \"ENCRYPT_METHOD\" to SHA512:\n\nENCRYPT_METHOD SHA512",
+      "cci": [
+        "CCI-000196",
+        "CCI-000803"
+      ],
+      "nist": [
+        "IA-5 (1) (c)",
+        "IA-7"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/login.defs"
+          ],
+          "key": "ENCRYPT_METHOD",
+          "equals": [
+            "SHA512"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270744",
+      "gid": "V-270744",
+      "rid": "SV-270744r1137699_rule",
+      "stig_id": "UBTU-24-600030",
+      "gtitle": "SRG-OS-000478-GPOS-00223",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards.",
+      "description": "Use of weak or untested encryption algorithms undermines the purposes of utilizing encryption to protect data. Ubuntu 24.04 LTS must implement cryptographic modules adhering to the higher standards approved by the federal government since this provides assurance they have been tested and validated.",
+      "check_text": "Verify the system is configured to run in FIPS mode with the following command:\n\n$ grep -i 1 /proc/sys/crypto/fips_enabled\n1\n\nIf a value of \"1\" is not returned, this is a finding.",
+      "fix_text": "Configure the system to run in FIPS mode. Add \"fips=1\" to the kernel parameter during Ubuntu 24.04 LTSs install.\n\nEnabling a FIPS mode on a pre-existing system involves a number of modifications to Ubuntu 24.04 LTS. Refer to the Ubuntu Pro security certification documentation for instructions.\n\nA subscription to the \"Ubuntu Pro\" plan is required to obtain the FIPS Kernel cryptographic modules and enable FIPS.\n\nNote: Ubuntu Pro security certification instructions can be found at: https://ubuntu.com/security/certifications/docs/fips-enablement\n\nThe basic steps use the following commands:\n\n$ sudo pro attach <token>\n$ sudo pro enable fips-updates",
+      "cci": [
+        "CCI-002450",
+        "CCI-002890",
+        "CCI-003123"
+      ],
+      "nist": [
+        "SC-13 b",
+        "MA-4 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "kernel_parameter",
+          "name": "crypto.fips_enabled",
+          "equals": "1"
+        }
+      ]
+    },
+    {
+      "id": "SV-270747",
+      "gid": "V-270747",
+      "rid": "SV-270747r1066730_rule",
+      "stig_id": "UBTU-24-600090",
+      "gtitle": "SRG-OS-000185-GPOS-00079",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS handling data requiring \"data at rest\" protections must employ cryptographic mechanisms to prevent unauthorized disclosure and modification of the information at rest.",
+      "description": "Information at rest refers to the state of information when it is located on a secondary storage device (e.g., disk drive and tape drive, when used for backups) within an operating system.\n\nThis requirement addresses protection of user-generated data, as well as operating system-specific configuration data. Organizations may choose to employ different mechanisms to achieve confidentiality and integrity protections, as appropriate, in accordance with the security category and/or classification of the information.\n\n",
+      "check_text": "Note: If there is a documented and approved mission requirement for data-at-rest to not be encrypted, this requirement is not applicable.\n\nVerify Ubuntu 24.04 LTS prevents unauthorized disclosure or modification of all information requiring at-rest protection by using disk encryption.\n\nDetermine the partition layout for the system with the following command:\n\n$ sudo fdisk -l\n(..)\nDisk /dev/vda: 15 GiB, 16106127360 bytes, 31457280 sectors\nUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: 83298450-B4E3-4B19-A9E4-7DF147A5FEFB\n\nDevice       Start      End  Sectors Size Type\n/dev/vda1     2048     4095     2048   1M BIOS boot\n/dev/vda2     4096  2101247  2097152   1G Linux filesystem\n/dev/vda3  2101248 31455231 29353984  14G Linux filesystem\n(...)\n\nVerify the system partitions are all encrypted with the following command:\n\n$ more /etc/crypttab\n\nEvery persistent disk partition present must have an entry in the file.\n\nIf any partitions other than the boot partition or pseudo file systems (such as /proc or /sys) are not listed, this is a finding.",
+      "fix_text": "To encrypt an entire partition, dedicate a partition for encryption in the partition layout.\n\nNote: Encrypting a partition in an already-installed system is more difficult because it will need to be resized and existing partitions changed.",
+      "cci": [
+        "CCI-001199",
+        "CCI-002475",
+        "CCI-002476",
+        "CCI-004910"
+      ],
+      "nist": [
+        "SC-28",
+        "SC-28 (1)",
+        "SC-28 (1)",
+        "SC-28 (3)"
+      ],
+      "checks": [
+        {
+          "kind": "partitions_encrypted",
+          "crypttab": "/etc/crypttab",
+          "boot": [
+            "/boot",
+            "/boot/efi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270752",
+      "gid": "V-270752",
+      "rid": "SV-270752r1068365_rule",
+      "stig_id": "UBTU-24-600180",
+      "gtitle": "SRG-OS-000356-GPOS-00144",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must synchronize internal information system clocks to the authoritative time source when the time difference is greater than one second.",
+      "description": "Inaccurate time stamps make it more difficult to correlate events and can lead to an inaccurate analysis. Determining the correct time a particular event occurred on a system is critical when conducting forensic analysis and investigating system events.\n\nSynchronizing internal information system clocks provides uniformity of time stamps for information systems with multiple system clocks and systems connected over a network. Organizations must consider setting time periods for different types of systems (e.g., financial, legal, or mission-critical systems).\n\nOrganizations must also consider endpoints that may not have regular access to the authoritative time server (e.g., mobile, teleworking, and tactical endpoints). This requirement is related to the comparison done every 24 hours in SRG-OS-000355 because a comparison must be done to determine the time difference.",
+      "check_text": "Verify Ubuntu 24.04 LTS synchronizes internal system clocks to the authoritative time source when the time difference is greater than one second.\n\nCheck the value of \"makestep\" with the following command:\n\n$ grep makestep /etc/chrony/chrony.conf\nmakestep 1 -1\n\nIf the makestep option is not set to \"1 -1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure chrony to synchronize the internal system clocks to the authoritative source when the time difference is greater than one second by doing the following:\n\nEdit the \"/etc/chrony/chrony.conf\" file and add:\n\n     makestep 1 -1\n\nRestart the chrony service:\n\n     $ sudo systemctl restart chrony.service",
+      "cci": [
+        "CCI-002046",
+        "CCI-004926"
+      ],
+      "nist": [
+        "AU-8 (1) (b)",
+        "SC-45 (1) (b)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/chrony/chrony.conf"
+          ],
+          "key": "makestep",
+          "equals": [
+            "1 -1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270754",
+      "gid": "V-270754",
+      "rid": "SV-270754r1066751_rule",
+      "stig_id": "UBTU-24-600200",
+      "gtitle": "SRG-OS-000420-GPOS-00186",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the uncomplicated firewall to rate-limit impacted network interfaces.",
+      "description": "Denial of service (DoS) occurs when a resource is not available for legitimate users, resulting in the organization not being able to accomplish its mission or causing it to operate at degraded capacity.\n\nThis requirement addresses the configuration of Ubuntu 24.04 LTS to mitigate the impact of DoS attacks that have occurred or are ongoing on system availability. For each system, known and potential DoS attacks must be identified and solutions for each type implemented. A variety of technologies exist to limit or, in some cases, eliminate the effects of DoS attacks (e.g., limiting processes or establishing memory partitions). Employing increased capacity and bandwidth, combined with service redundancy, may reduce the susceptibility to some DoS attacks.",
+      "check_text": "Verify an application firewall is configured to rate limit any connection to the system.\n\nCheck all the services listening to the ports with the following command:\n\n$ ss -l46ut\nNetid               State          Recv-Q          Send-Q                               Local Address:Port            Peer Address:Port               Process\ntcp                 LISTEN               0                     511                                           *:http                                          *:*\ntcp                 LISTEN               0                     128                                           [::]:ssh                                        [::]:*\ntcp                 LISTEN               0                     128                                           [::]:ipp                                        [::]:*\ntcp                 LISTEN               0                     128                                           [::]:smtp                                    [::]:*\n\n\nFor each entry, verify the Uncomplicated Firewall (ufw) is configured to rate limit the service ports with the following command:\n\n$ sudo ufw status\nStatus: active\n\nTo                           Action     From\n--                             ------         ----\n80/tcp                    LIMIT       Anywhere\n25/tcp                    LIMIT       Anywhere\nAnywhere            DENY       177.60.7.4\n443                           LIMIT      Anywhere\n22/tcp                     LIMIT      Anywhere\n80/tcp (v6)            LIMIT      Anywhere\n25/tcp (v6)            LIMIT      Anywhere\n22/tcp (v6)            LIMIT      Anywhere (v6)\n\n25                             DENY OUT    Anywhere\n25 (v6)                    DENY OUT    Anywhere (v6)\n\nIf any port with a state of \"LISTEN\" that does not have an action of \"DENY\", is not marked with the \"LIMIT\" action, this is a finding. If the Status is set to anything other than \"active\" this is a finding.",
+      "fix_text": "Configure the application firewall to protect against or limit the effects of DoS attacks by ensuring Ubuntu 24.04 LTS is implementing rate-limiting measures on impacted network interfaces.\n\nTo change the Status of ufw to \"active\" use the following command:\n$ sudo ufw enable\n\nCheck all the services listening to the ports with the following command:\n\n$ sudo ss -l46ut\nNetid               State                Recv-Q                Send-Q                               Local Address:Port                               Peer Address:Port               Process\ntcp                 LISTEN               0                     128                                           [::]:ssh                                        [::]:*\n\nFor each service with a port listening to connections, run the following command, replacing \"[service]\" with the service that needs to be rate limited.\n\n$ sudo ufw limit [service]\n\nRate-limiting can also be done on an interface. An example of adding a rate-limit on the eth0 interface follows:\n\n$ sudo ufw limit in on eth0",
+      "cci": [
+        "CCI-002385"
+      ],
+      "nist": [
+        "SC-5",
+        "SC-5 a"
+      ],
+      "checks": [
+        {
+          "kind": "ufw_active"
+        },
+        {
+          "kind": "ufw_rate_limit",
+          "rules": "/etc/ufw/user.rules",
+          "rules6": "/etc/ufw/user6.rules"
+        }
+      ]
+    },
+    {
+      "id": "SV-270771",
+      "gid": "V-270771",
+      "rid": "SV-270771r1066802_rule",
+      "stig_id": "UBTU-24-700300",
+      "gtitle": "SRG-OS-000433-GPOS-00192",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must implement nonexecutable data to protect its memory from unauthorized code execution.",
+      "description": "Some adversaries launch attacks with the intent of executing code in nonexecutable regions of memory or in memory locations that are prohibited. Security safeguards employed to protect memory include, for example, data execution prevention and address space layout randomization. Data execution prevention safeguards can either be hardware-enforced or software-enforced with hardware providing the greater strength of mechanism.\n\nExamples of attacks are buffer overflow attacks.",
+      "check_text": "Verify the NX (no-execution) bit flag is set on the system with the following command:\n\n$ sudo dmesg | grep -i \"execute disable\"\n[    0.000000] NX (Execute Disable) protection: active\n\nIf \"dmesg\" does not show \"NX (Execute Disable) protection: active\", check the cpuinfo settings with the following command:\n\n$ grep flags /proc/cpuinfo | grep -w nx | sort -u\nflags       : fpu vme de pse tsc ms nx rdtscp lm constant_tsc\n\nIf \"flags\" does not contain the \"nx\" flag, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enable NX.\n\nIf \"nx\" is not showing up in \"/proc/cpuinfo\", and the system's BIOS setup configuration permits toggling the No Execution bit, set it to \"enable\".",
+      "cci": [
+        "CCI-002824"
+      ],
+      "nist": [
+        "SI-16"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/proc/cpuinfo"
+          ],
+          "pattern": "^flags\\s*:.*\\bnx\\b"
+        }
+      ]
     }
   ]
 }
