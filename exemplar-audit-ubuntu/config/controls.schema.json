@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Ubuntu 24.04 LTS STIG Controls",
-  "description": "The STIG controls this skill audits, each with DISA's text and the checks that test it.",
+  "description": "The STIG controls this skill audits, each with its MITRE STIG text and the checks that test it.",
   "type": "object",
   "required": [
     "info",

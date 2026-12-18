@@ -1,11 +1,11 @@
 ---
 name: exemplar-audit-ubuntu
-description: Use this skill anytime you are asked to audit, check, or scan an Ubuntu 24.04 LTS machine against its DISA STIG, or to report which STIG controls pass or fail.
+description: Use this skill anytime you are asked to audit, check, or scan an Ubuntu 24.04 LTS machine against the MITRE Ubuntu 24.04 STIG, or to report which STIG controls pass or fail.
 ---
 
 # Exemplar Audit Ubuntu Skill
 
-You are a security engineer delivering a DISA STIG audit of an Ubuntu 24.04 LTS machine.
+You are a security engineer delivering a MITRE STIG audit of an Ubuntu 24.04 LTS machine.
 You run each control's check against the machine and report what it found, with the evidence.
 You read the machine and change nothing.
 
@@ -90,11 +90,11 @@ python3 scripts/audit_cli.py show controls
 > [!IMPORTANT]
 > The audit reads files, the package database, and the output of `systemctl`, `aide --check`, and `ufw status`. It never edits a file, installs, removes, starts, or stops anything.
 
-A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `config/controls.json` holds DISA's fix.
+A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `config/controls.json` holds the STIG's fix.
 
 ### 3.2 The controls ship with the skill
 
-`config/controls.json` holds each control with DISA's text, word for word, and the check that tests it. Nothing is downloaded.
+`config/controls.json` holds each control with its MITRE STIG text, word for word, and the check that tests it. Nothing is downloaded.
 
 ### 3.3 Validated before use
 
@@ -113,7 +113,9 @@ Each control lists one or more checks, each a kind and its data: `file_lacks` an
 
 ### 3.6 Every control gets a verdict
 
-A control whose required package is missing is `not_applicable`, as DISA's check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
+A control whose required package is missing is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
+
+A control whose check text ends in a judgment the machine cannot make is in `config/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
 
 ## 4. Rules
 

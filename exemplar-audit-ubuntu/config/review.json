@@ -1,0 +1,49 @@
+{
+  "info": {
+    "title": "Canonical Ubuntu 24.04 LTS STIG",
+    "release": "Version 1, Release 4",
+    "benchmark_date": "22 Jan 2026"
+  },
+  "controls": [
+    {
+      "id": "SV-270682",
+      "gid": "V-270682",
+      "rid": "SV-270682r1066535_rule",
+      "stig_id": "UBTU-24-200250",
+      "gtitle": "SRG-OS-000002-GPOS-00002",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must automatically remove or disable emergency accounts after 72 hours.",
+      "description": "Temporary accounts are privileged or nonprivileged accounts established during pressing circumstances, such as new software or hardware configuration or an incident response, where the need for prompt account activation requires bypassing normal account authorization procedures. If any inactive temporary accounts are left enabled on the system and are not either manually removed or automatically expired within 72 hours, the security posture of the system will be degraded and exposed to exploitation by unauthorized users or insider threat actors.\n\nTemporary accounts are different from emergency accounts. Emergency accounts, also known as \"last resort\" or \"break glass\" accounts, are local logon accounts enabled on the system for emergency use by authorized system administrators to manage a system when standard logon methods are failing or not available. Emergency accounts are not subject to manual removal or scheduled expiration requirements.\n\nThe automatic expiration of temporary accounts may be extended as needed by the circumstances but it must not be extended indefinitely. A documented permanent account must be established for privileged users who need long-term maintenance accounts.\n\n",
+      "check_text": "Verify temporary accounts have been provisioned with an expiration date of 72 hours with the following command:\n\n$ sudo chage -l <temporary_account_name> | grep -i \"account expires\"\n\nVerify each of these accounts has an expiration date set within 72 hours.\n\nIf any temporary accounts have no expiration date set or do not expire within 72 hours, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to expire temporary accounts after 72 hours with the following command:\n\n$ sudo chage -E $(date -d +3days +%Y-%m-%d) <temporary_account_name>",
+      "cci": [
+        "CCI-000016",
+        "CCI-001682"
+      ],
+      "nist": [
+        "AC-2 (2)",
+        "AC-2 (2)"
+      ],
+      "reason": "The check applies to temporary accounts. Nothing on the machine marks an account as temporary; the administrator knows which accounts are."
+    },
+    {
+      "id": "SV-278917",
+      "gid": "V-278917",
+      "rid": "SV-278917r1155246_rule",
+      "stig_id": "UBTU-24-700400",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must be a vendor-supported release.",
+      "description": "An operating system release is considered \"supported\" if the vendor continues to provide security patches for the product. With an unsupported release, it will not be possible to resolve security issues discovered in the system software.\n\nThe support status of the OS depends on its subscription status.\n\nEnd Of Life dates for Ubuntu 24.04 releases are as follows:\nStandard Support: April 2029\nExtended Security Maintenance (ESM): April 2036\n\nESM is available via an Ubuntu Pro subscription.",
+      "check_text": "Verify the version of Ubuntu 24.04 LTS is vendor supported with the following command:\n\n$ grep DISTRIB_DESCRIPTION /etc/lsb-release\nDISTRIB_DESCRIPTION=\"Ubuntu 24.04.3 LTS\"\n\nCheck the subscription status of the system with the following command:\n$ pro status\n\nIf the installed version of Ubuntu 24.04 LTS is not supported, this is a finding.",
+      "fix_text": "Upgrade to a supported version of Ubuntu 24.04 LTS.",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "reason": "The check asks whether the installed release is still vendor supported. That depends on Canonical's support schedule, which the machine does not hold."
+    }
+  ]
+}

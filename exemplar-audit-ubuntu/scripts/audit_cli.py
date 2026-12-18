@@ -1,4 +1,4 @@
-"""Audit Ubuntu 24.04 LTS against its DISA STIG controls.
+"""Audit Ubuntu 24.04 LTS against the MITRE STIG controls.
 
 The controls ship with the skill under config. Every run validates them
 against their schema, then runs each selected control's checks against this
@@ -78,7 +78,7 @@ class CommandLine:
                 writes the usage to standard error.
         """
         parser = argparse.ArgumentParser(
-            description="Audit Ubuntu 24.04 LTS against its DISA STIG controls.",
+            description="Audit Ubuntu 24.04 LTS against the MITRE STIG controls.",
             formatter_class=argparse.RawDescriptionHelpFormatter,
             epilog=(
                 "exit codes:\n"

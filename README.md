@@ -6,7 +6,7 @@
 
 This is an exemplar python repository: [exemplar-python](https://github.com/andmigque/exemplar-python).
 
-A skill to assist engineers in auditing an Ubuntu 24.04 LTS machine against its DISA STIG.
+A skill to assist engineers in auditing an Ubuntu 24.04 LTS machine against the MITRE Ubuntu 24.04 STIG.
 
 The code in this skill abstracts validating the STIG controls and checking the machine against them down to a single python command:
 

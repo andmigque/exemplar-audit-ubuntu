@@ -52,7 +52,7 @@ class UfwActiveCheck:
     def run(check: dict) -> tuple[EvidenceRecord, ...]:
         """Return a record when ufw is missing, fails, or is not active.
 
-        Any error is a finding, as DISA's check text says.
+        Any error is a finding, as the check text says.
 
         Args:
             check: A ufw_active check; it has no fields beyond kind.

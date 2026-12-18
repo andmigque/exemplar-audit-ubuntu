@@ -22,6 +22,8 @@
 
 #### 1.3.2 Report only the controls in `config/controls.json`; a control the data does not hold was not audited.
 
+#### 1.3.3 List the controls in `config/review.json` as checks a person does by hand, with each reason; never report a verdict for them.
+
 ## 2. Reporting
 
 ### 2.1 Findings

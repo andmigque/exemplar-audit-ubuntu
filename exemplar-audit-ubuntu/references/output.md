@@ -29,7 +29,7 @@ Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, 
 One result per audited control, in the order audited:
 
 - `id`: the rule ID, such as `SV-270714`.
-- `stig_id`: DISA's STIG ID, such as `UBTU-24-300028`.
+- `stig_id`: the STIG ID, such as `UBTU-24-300028`.
 - `severity`: `high` (CAT I), `medium` (CAT II), or `low` (CAT III).
 - `title`: the control's requirement, word for word.
 - `cci`, `nist`: the CCIs and NIST SP 800-53 controls the rule maps to.
