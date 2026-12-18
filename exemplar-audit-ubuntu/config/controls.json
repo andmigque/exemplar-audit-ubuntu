@@ -709,6 +709,367 @@
           "text": "nullok"
         }
       ]
+    },
+    {
+      "id": "SV-270822",
+      "gid": "V-270822",
+      "rid": "SV-270822r1134821_rule",
+      "stig_id": "UBTU-24-901240",
+      "gtitle": "SRG-OS-000257-GPOS-00098",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure audit tools to be owned by root.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions, roles identifying the user accessing the tools, and the corresponding user rights to make decisions regarding access to audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.",
+      "check_text": "Verify Ubuntu 24.04 LTS configures the audit tools to be owned by root to prevent any unauthorized access with the following command:\n\n$ stat -c \"%n %U\" /sbin/auditctl /sbin/aureport /sbin/ausearch /sbin/autrace /sbin/auditd /sbin/audispd* /sbin/augenrules\n/sbin/auditctl root\n/sbin/aureport root\n/sbin/ausearch root\n/sbin/autrace root\n/sbin/auditd root\n/sbin/augenrules root\n\nIf any of the audit tools are not owned by root, this is a finding.",
+      "fix_text": "Configure the audit tools on Ubuntu 24.04 LTS to be protected from unauthorized access by setting the file owner as root using the following command:\n\n$ sudo chown root [audit_tool]\n\nReplace \"[audit_tool]\" with each audit tool not owned by root.",
+      "cci": [
+        "CCI-001493",
+        "CCI-001494"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/sbin/auditctl",
+            "/sbin/aureport",
+            "/sbin/ausearch",
+            "/sbin/autrace",
+            "/sbin/auditd",
+            "/sbin/audispd*",
+            "/sbin/augenrules"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270823",
+      "gid": "V-270823",
+      "rid": "SV-270823r1134824_rule",
+      "stig_id": "UBTU-24-901250",
+      "gtitle": "SRG-OS-000257-GPOS-00098",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the audit tools to be group owned by root.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions, roles identifying the user accessing the tools, and the corresponding user rights to make decisions regarding access to audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.\n\n",
+      "check_text": "Verify Ubuntu 24.04 LTS configures the audit tools to be group owned by root to prevent any unauthorized access with the following command:\n\n$ stat -c \"%n %G\" /sbin/auditctl /sbin/aureport /sbin/ausearch /sbin/autrace /sbin/auditd /sbin/audispd* /sbin/augenrules\n/sbin/auditctl root\n/sbin/aureport root\n/sbin/ausearch root\n/sbin/autrace root\n/sbin/auditd root\n/sbin/augenrules root\n\nIf any of the audit tools are not group owned by root, this is a finding.",
+      "fix_text": "Configure the audit tools on Ubuntu 24.04 LTS to be protected from unauthorized access by setting the file group as root using the following command:\n\n$ sudo chown :root [audit_tool]\n\nReplace \"[audit_tool]\" with each audit tool not group owned by root.",
+      "cci": [
+        "CCI-001494",
+        "CCI-001493"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/sbin/auditctl",
+            "/sbin/aureport",
+            "/sbin/ausearch",
+            "/sbin/autrace",
+            "/sbin/auditd",
+            "/sbin/audispd*",
+            "/sbin/augenrules"
+          ],
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270824",
+      "gid": "V-270824",
+      "rid": "SV-270824r1066961_rule",
+      "stig_id": "UBTU-24-901260",
+      "gtitle": "SRG-OS-000258-GPOS-00099",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have directories that contain system commands set to a mode of \"0755\" or less permissive.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions and roles identifying the user accessing the tools and the corresponding rights the user has to make access decisions regarding the deletion of audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.",
+      "check_text": "Verify the system commands directories have mode \"0755\" or less permissive with the following command:\n\n$ find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -perm /022 -type d -exec stat -c \"%n %a\" '{}' \\;\n\nIf any directories are found to be group-writable or world-writable, this is a finding.",
+      "fix_text": "Configure the system commands directories to be protected from unauthorized access. Run the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin -perm /022 -type d -exec chmod -R 755 '{}' \\;",
+      "cci": [
+        "CCI-001495"
+      ],
+      "nist": [
+        "AU-9"
+      ],
+      "checks": [
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "max": "7755"
+        }
+      ]
+    },
+    {
+      "id": "SV-270825",
+      "gid": "V-270825",
+      "rid": "SV-270825r1066964_rule",
+      "stig_id": "UBTU-24-901270",
+      "gtitle": "SRG-OS-000258-GPOS-00099",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have directories that contain system commands owned by root.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions and roles identifying the user accessing the tools and the corresponding rights the user has to make access decisions regarding the deletion of audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.",
+      "check_text": "Verify the system commands directories are owned by root with the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -user root -type d -exec stat -c \"%n %U\" '{}' \\;\n\nIf any system commands directories are returned, this is a finding.",
+      "fix_text": "Configure the system commands directories to be protected from unauthorized access. Run the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -user root -type d -exec chown root '{}' \\;",
+      "cci": [
+        "CCI-001495"
+      ],
+      "nist": [
+        "AU-9"
+      ],
+      "checks": [
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270826",
+      "gid": "V-270826",
+      "rid": "SV-270826r1066967_rule",
+      "stig_id": "UBTU-24-901280",
+      "gtitle": "SRG-OS-000258-GPOS-00099",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must have directories that contain system commands group-owned by root.",
+      "description": "Protecting audit information also includes identifying and protecting the tools used to view and manipulate log data. Therefore, protecting audit tools is necessary to prevent unauthorized operation on audit information.\n\nOperating systems providing tools to interface with audit information will leverage user permissions and roles identifying the user accessing the tools and the corresponding rights the user has to make access decisions regarding the deletion of audit tools.\n\nAudit tools include, but are not limited to, vendor-provided and open source audit tools needed to successfully view and manipulate audit information system activity and records. Audit tools include custom queries and report generators.",
+      "check_text": "Verify the system commands directories are group-owned by root with the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -group root -type d -exec stat -c \"%n %G\" '{}' \\;\n\nIf any system commands directories are returned that are not Set Group ID up on execution (SGID) files and owned by a privileged account, this is a finding.",
+      "fix_text": "Configure the system commands directories to be protected from unauthorized access. Run the following command:\n\n$ sudo find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin ! -group root -type d -exec chgrp root '{}' \\;",
+      "cci": [
+        "CCI-001495"
+      ],
+      "nist": [
+        "AU-9"
+      ],
+      "checks": [
+        {
+          "kind": "file_group",
+          "paths": [
+            "/bin",
+            "/sbin",
+            "/usr/bin",
+            "/usr/sbin",
+            "/usr/local/bin",
+            "/usr/local/sbin"
+          ],
+          "recurse": true,
+          "type": "directory",
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270827",
+      "gid": "V-270827",
+      "rid": "SV-270827r1066970_rule",
+      "stig_id": "UBTU-24-901300",
+      "gtitle": "SRG-OS-000057-GPOS-00027",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that audit log files are not read or write-accessible by unauthorized users.",
+      "description": "Unauthorized disclosure of audit records can reveal system and configuration data to attackers, thus compromising its confidentiality.\n\nAudit information includes all information (e.g., audit records, audit settings, audit reports) needed to successfully audit operating system activity.",
+      "check_text": "Verify that the audit log files have a mode of \"0600\" or less permissive.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw log_file /etc/audit/auditd.conf\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, determine if the audit log files have a mode of \"0600\" or less with the following command:\n\n$ sudo stat -c \"%n %a\" /var/log/audit/*\n/var/log/audit/audit.log 600\n\nIf the audit log files have a mode more permissive than \"0600\", this is a finding.",
+      "fix_text": "Configure the audit log files to have a mode of \"0600\" or less permissive.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw log_file /etc/audit/auditd.conf\n\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, configure the audit log files to have a mode of \"0600\" or less permissive by using the following command:\n\n$ sudo chmod 0600 /var/log/audit/*",
+      "cci": [
+        "CCI-000162",
+        "CCI-000163",
+        "CCI-000164",
+        "CCI-001314"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a",
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/audit/auditd.conf"
+          ],
+          "key": "log_file",
+          "equals": [
+            "/var/log/audit/audit.log"
+          ],
+          "required": false
+        },
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/var/log/audit/*"
+          ],
+          "max": "0600"
+        }
+      ]
+    },
+    {
+      "id": "SV-270828",
+      "gid": "V-270828",
+      "rid": "SV-270828r1066973_rule",
+      "stig_id": "UBTU-24-901310",
+      "gtitle": "SRG-OS-000057-GPOS-00027",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured to permit only authorized users ownership of the audit log files.",
+      "description": "Unauthorized disclosure of audit records can reveal system and configuration data to attackers, thus compromising its confidentiality.\n\nAudit information includes all information (e.g., audit records, audit settings, audit reports) needed to successfully audit operating system activity.",
+      "check_text": "Verify the audit log files are owned by \"root\" account.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw log_file /etc/audit/auditd.conf\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, determine if the audit log files are owned by the \"root\" user with the following command:\n\n$ sudo stat -c \"%n %U\" /var/log/audit/*\n/var/log/audit/audit.log root\n\nIf the audit log files are owned by a user other than \"root\", this is a finding.",
+      "fix_text": "Configure the audit log directory and its underlying files to be owned by \"root\" user.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw log_file /etc/audit/auditd.conf\n\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, configure the audit log files to be owned by \"root\" user by using the following command:\n\n$ sudo chown root /var/log/audit/*",
+      "cci": [
+        "CCI-000162",
+        "CCI-000163",
+        "CCI-000164",
+        "CCI-001314"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a",
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/audit/auditd.conf"
+          ],
+          "key": "log_file",
+          "equals": [
+            "/var/log/audit/audit.log"
+          ],
+          "required": false
+        },
+        {
+          "kind": "file_owner",
+          "paths": [
+            "/var/log/audit/*"
+          ],
+          "owners": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270829",
+      "gid": "V-270829",
+      "rid": "SV-270829r1066976_rule",
+      "stig_id": "UBTU-24-901350",
+      "gtitle": "SRG-OS-000057-GPOS-00027",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must permit only authorized groups ownership of the audit log files.",
+      "description": "Unauthorized disclosure of audit records can reveal system and configuration data to attackers, thus compromising its confidentiality.\n\nAudit information includes all information (e.g., audit records, audit settings, audit reports) needed to successfully audit operating system activity.",
+      "check_text": "Verify the group owner is set to own newly created audit logs in the audit configuration file with the following command:\n\n$ sudo grep -iw log_group /etc/audit/auditd.conf\nlog_group = root\n\nIf the value of the \"log_group\" parameter is other than \"root\", this is a finding.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw log_file /etc/audit/auditd.conf\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, determine if the audit log files are owned by the \"root\" group with the following command:\n\n$ sudo stat -c \"%n %G\" /var/log/audit/*\n/var/log/audit/audit.log root\n\nIf the audit log files are owned by a group other than \"root\", this is a finding.",
+      "fix_text": "Configure the audit log directory and its underlying files to be owned by \"root\" group.\n\nSet the \"log_group\" parameter of the audit configuration file to the \"root\" value so when a new log file is created, its group owner is properly set:\n\n$ sudo sed -i '/^log_group/D' /etc/audit/auditd.conf\n$ sudo sed -i /^log_file/a'log_group = root' /etc/audit/auditd.conf\n\nSignal the audit daemon to reload the configuration file to update the group owners of existing files:\n\n$ sudo systemctl kill auditd -s SIGHUP",
+      "cci": [
+        "CCI-000162",
+        "CCI-000163",
+        "CCI-000164",
+        "CCI-001314"
+      ],
+      "nist": [
+        "AU-9",
+        "AU-9 a",
+        "SI-11 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/audit/auditd.conf"
+          ],
+          "key": "log_group",
+          "equals": [
+            "root"
+          ]
+        },
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/audit/auditd.conf"
+          ],
+          "key": "log_file",
+          "equals": [
+            "/var/log/audit/audit.log"
+          ],
+          "required": false
+        },
+        {
+          "kind": "file_group",
+          "paths": [
+            "/var/log/audit/*"
+          ],
+          "groups": [
+            "root"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270830",
+      "gid": "V-270830",
+      "rid": "SV-270830r1068397_rule",
+      "stig_id": "UBTU-24-901380",
+      "gtitle": "SRG-OS-000059-GPOS-00029",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that the audit log directory is not write-accessible by unauthorized users.",
+      "description": "If audit information were to become compromised, then forensic analysis and discovery of the true source of potentially malicious system activity is impossible to achieve.\n\nTo ensure the veracity of audit information, Ubuntu 24.04 LTS must protect audit information from unauthorized deletion. This requirement can be achieved through multiple methods, which will depend upon system architecture and design.\n\nAudit information includes all information (e.g., audit records, audit settings, audit reports) needed to successfully audit information system activity.",
+      "check_text": "Verify that the audit log directory has a mode of \"0750\" or less permissive.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw ^log_file /etc/audit/auditd.conf\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, determine if the directory has a mode of \"0750\" or less with the following command:\n\n$ sudo stat -c \"%n %a\" /var/log/audit\n/var/log/audit 750\n\nIf the audit log directory has a mode more permissive than \"0750\", this is a finding.",
+      "fix_text": "Configure the audit log directory to have a mode of \"0750\" or less permissive.\n\nDetermine where the audit logs are stored with the following command:\n\n$ sudo grep -iw ^log_file /etc/audit/auditd.conf\n\nlog_file = /var/log/audit/audit.log\n\nUsing the path of the directory containing the audit logs, configure the audit log directory to have a mode of \"0750\" or less permissive by using the following command:\n\n$ sudo chmod -R  750 /var/log/audit",
+      "cci": [
+        "CCI-000164"
+      ],
+      "nist": [
+        "AU-9 a"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/audit/auditd.conf"
+          ],
+          "key": "log_file",
+          "equals": [
+            "/var/log/audit/audit.log"
+          ],
+          "required": false
+        },
+        {
+          "kind": "file_mode",
+          "paths": [
+            "/var/log/audit"
+          ],
+          "max": "0750"
+        }
+      ]
     }
   ]
 }

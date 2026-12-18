@@ -217,6 +217,15 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270822 | UBTU-24-901240 | medium | | `file_owner` root on the audit tools in /sbin |
+| SV-270823 | UBTU-24-901250 | medium | | `file_group` root on the audit tools in /sbin |
+| SV-270824 | UBTU-24-901260 | medium | | `file_mode` `7755` on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270825 | UBTU-24-901270 | medium | | `file_owner` root on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270826 | UBTU-24-901280 | medium | | `file_group` root on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270827 | UBTU-24-901300 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0600` on /var/log/audit/* |
+| SV-270828 | UBTU-24-901310 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_owner` root on /var/log/audit/* |
+| SV-270829 | UBTU-24-901350 | medium | | `setting` `log_group` root in /etc/audit/auditd.conf; `setting` `log_file` /var/log/audit/audit.log when set; `file_group` root on /var/log/audit/* |
+| SV-270830 | UBTU-24-901380 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0750` on /var/log/audit |
 
 ### 4.1 Applicability
 
@@ -239,6 +248,16 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 The audit log location
+
+SV-270827 to SV-270830 read the audit logs where the check text's example puts them, `/var/log/audit`: the file metadata kinds take fixed paths. So each also has a `setting` check that `log_file` in `/etc/audit/auditd.conf`, when set, is `/var/log/audit/audit.log`. A site that keeps its logs elsewhere gets a finding that quotes its `log_file` line, rather than a pass on a directory it does not use; a person then runs the check on that directory by hand.
+
+Without auditd, `/var/log/audit/*` matches nothing, so SV-270827 and SV-270828 pass and the file part of SV-270829 passes. SV-270830 reports `/var/log/audit` missing, and SV-270829 reports `log_group` not set.
+
+### 4.6 Directories group-owned by another group
+
+SV-270826's check text exempts directories that are "Set Group ID up on execution (SGID) files and owned by a privileged account". The check reports every directory whose group is not root, as the check text's `find` lists them; a person decides whether a listed directory meets that exception.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -254,8 +273,15 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
+| SV-270823 | Each audit tool group-owned by root | Each audit tool owned by root, the user, not the group | Group-owned by root |
+| SV-270824 | `find … -perm /022 -type d` | `find -L`, following links | Links are not followed (section 3.10) |
+| SV-270827 | Every file in the audit log directory, mode 0600 or less | Only the `log_file` file | Every file in /var/log/audit (section 4.5) |
+| SV-270828 | Every file in the audit log directory owned by root | Only the `log_file` file | Every file in /var/log/audit (section 4.5) |
+| SV-270829 | `log_group = root`, and every file in the audit log directory group-owned by root | The `log_file` file's group in the `admin_groups` input, `root` by default; `log_group` not read | `log_group` root, and every file in /var/log/audit (section 4.5) |
+| SV-270830 | The directory of `log_file`, mode 0750 or less | The directory of `log_file` | /var/log/audit (section 4.5) |
 
-MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 
