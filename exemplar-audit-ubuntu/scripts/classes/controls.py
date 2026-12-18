@@ -1,0 +1,170 @@
+"""Read, validate, and select the STIG controls that ship with the skill."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from errors import DataError, RejectedError, SchemaError
+from jsonschema import Draft202012Validator, ValidationError
+from records import InfoRecord
+
+SCHEMA_ERRORS_SHOWN = 3
+MESSAGE_MAX_LENGTH = 200
+
+
+class ControlData:
+    """Read the STIG controls that ship with the skill."""
+
+    @staticmethod
+    def read_json(path: Path) -> dict:
+        """Parse a JSON file that holds an object.
+
+        Args:
+            path: The file to read.
+
+        Returns:
+            The parsed object.
+
+        Raises:
+            DataError: If the file is missing, unreadable, or not a JSON
+                object. The original error is chained as the cause.
+        """
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise DataError(f"Cannot read {path}: {error}") from error
+        if not isinstance(data, dict):
+            raise DataError(f"{path} does not hold a JSON object")
+        return data
+
+    @staticmethod
+    def info(data: dict) -> InfoRecord:
+        """Return the STIG the validated controls come from.
+
+        Args:
+            data: Control data that passed SchemaValidator.validate().
+
+        Returns:
+            The STIG title, release, and benchmark date.
+
+        Raises:
+            Nothing: validated data holds every field.
+        """
+        info = data["info"]
+        return InfoRecord(
+            title=info["title"], release=info["release"], benchmark_date=info["benchmark_date"]
+        )
+
+
+class SchemaValidator:
+    """Validate the controls against their JSON Schema (Draft 2020-12)."""
+
+    @staticmethod
+    def validate(data: dict, schema: dict, name: str) -> None:
+        """Accept the data, or raise the first violations.
+
+        Also rejects what the schema cannot express: two controls with the
+        same ID, and a file_contains pattern that is not a regular expression.
+
+        Args:
+            data: The parsed control data.
+            schema: The parsed schema that ships beside it.
+            name: The data file's name, for the error message.
+
+        Raises:
+            SchemaError: If the data violates the schema, repeats an ID, or
+                holds a pattern that does not compile.
+        """
+        errors = sorted(
+            Draft202012Validator(schema).iter_errors(data),
+            key=lambda error: [str(part) for part in error.path],
+        )
+        if errors:
+            shown = "; ".join(
+                f"{'.'.join(str(part) for part in error.path) or '(root)'}: "
+                f"{SchemaValidator._message(error)}"
+                for error in errors[:SCHEMA_ERRORS_SHOWN]
+            )
+            noun = "violation" if len(errors) == 1 else "violations"
+            raise SchemaError(f"{name} has {len(errors)} schema {noun}: {shown}")
+        ids = [control["id"] for control in data["controls"]]
+        repeated = sorted({control_id for control_id in ids if ids.count(control_id) > 1})
+        if repeated:
+            raise SchemaError(f"{name} repeats control IDs: {', '.join(repeated)}")
+        for control in data["controls"]:
+            for check in control["checks"]:
+                if check["kind"] == "file_contains":
+                    try:
+                        re.compile(check["pattern"])
+                    except re.error as error:
+                        raise SchemaError(
+                            f"{name}: {control['id']} pattern "
+                            f"{check['pattern']!r} does not compile: {error}"
+                        ) from error
+
+    # Private because only validate() turns violations into a report message.
+    @staticmethod
+    def _message(error: ValidationError) -> str:
+        """Return the violation message, without the offending value when that value is long.
+
+        jsonschema puts the whole offending value in its message, so a broken
+        control would print all of its text.
+
+        Args:
+            error: One schema violation.
+
+        Returns:
+            jsonschema's message when it is MESSAGE_MAX_LENGTH characters or
+            fewer, else the failed keyword and its expected value.
+
+        Raises:
+            Nothing.
+        """
+        if len(error.message) <= MESSAGE_MAX_LENGTH:
+            return error.message
+        return f"fails {error.validator} {error.validator_value!r}"
+
+
+class ControlSelector:
+    """Choose the controls a run audits."""
+
+    @staticmethod
+    def select(data: dict, ids: tuple[str, ...], severity: str) -> tuple[dict, ...]:
+        """Return the controls named by ID and at the severity, in data file order.
+
+        An ID may be the rule ID (SV-270714), the group ID (V-270714), or the
+        STIG ID (UBTU-24-300028), in any letter case. No IDs selects every
+        control; no severity selects every severity.
+
+        Args:
+            data: Control data that passed SchemaValidator.validate().
+            ids: The IDs the user gave; empty for every control.
+            severity: high, medium, or low; empty for every severity.
+
+        Returns:
+            The selected controls.
+
+        Raises:
+            RejectedError: If an ID matches no control, or nothing is selected.
+        """
+        controls = data["controls"]
+        known = {
+            key: control["id"]
+            for control in controls
+            for key in (control["id"], control["gid"], control["stig_id"])
+        }
+        unknown = [control_id for control_id in ids if control_id.upper() not in known]
+        if unknown:
+            raise RejectedError(f"No control has the ID {', '.join(unknown)}")
+        named = {known[control_id.upper()] for control_id in ids}
+        selected = tuple(
+            control for control in controls
+            if (not ids or control["id"] in named)
+            and (not severity or control["severity"] == severity)
+        )
+        if not selected:
+            raise RejectedError(f"No selected control has severity {severity}")
+        return selected
+

@@ -42,7 +42,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, or `settings.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -99,6 +99,20 @@ Runs `aide -c <config> --check`. A finding when aide exits above 7. Exits 0 to 7
 
 No fields. Runs `ufw status`. A finding when ufw is not installed, the command fails, or it does not print `Status: active`.
 
+### 3.8 remote_address
+
+| Field | Value |
+|---|---|
+| `file` | The absolute path of a `key = value` file |
+| `key` | The setting that must name another machine |
+
+A finding when the file is missing, no uncommented line sets the key, the value is empty, or the value is not another machine's address. The key matches in any letter case, and the last line that sets it wins. The value is checked in this order:
+
+- **Invalid:** neither an IP address nor an RFC 1123 host name. Digits and dots that do not form an IPv4 address, such as `999.1.1.1`, are invalid.
+- **Local:** a loopback or unspecified address, `localhost`, this machine's host name, or an address `hostname -I` lists.
+
+Host names are not resolved, so the check makes no network request.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -114,6 +128,16 @@ No fields. Runs `ufw status`. A finding when ufw is not installed, the command f
 | SV-270653 | UBTU-24-100200 | medium | | `package_present`, `service_enabled`, `service_active` rsyslog |
 | SV-270654 | UBTU-24-100300 | medium | | `package_present` ufw |
 | SV-270655 | UBTU-24-100310 | medium | | `ufw_active` |
+| SV-270656 | UBTU-24-100400 | medium | | `package_present` auditd |
+| SV-270657 | UBTU-24-100410 | medium | | `service_enabled`, `service_active` auditd.service |
+| SV-270658 | UBTU-24-100450 | low | | `package_present` audispd-plugins; `file_contains` `active = yes` in /etc/audit/plugins.d/au-remote.conf; `remote_address` `remote_server` in /etc/audit/audisp-remote.conf |
+| SV-270659 | UBTU-24-100500 | medium | | `package_present` apparmor |
+| SV-270660 | UBTU-24-100510 | medium | | `service_enabled`, `service_active` apparmor.service |
+| SV-270661 | UBTU-24-100600 | medium | | `package_present` libpam-pwquality |
+| SV-270662 | UBTU-24-100650 | medium | | `package_present` sssd, libpam-sss, libnss-sss |
+| SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
+| SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
+| SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
 
 ### 4.1 Applicability
@@ -140,9 +164,11 @@ The checks follow DISA's `check_text`. Where MITRE's InSpec code tests something
 | SV-270651 | SHA-256 of `aide.conf` matches the package | SHA-1 compared with `b5c99edb28d39b84f76a523a15dca80f0d609fee`; the SHA-1 of `aide.conf` in aide-common 0.18.6-2ubuntu0.1 is `fd3617557c77f68ce41da2a7e1907b50c6ca1b08` | DISA's SHA-256 |
 | SV-270653 | rsyslog installed, enabled, and active | rsyslog installed | Installed, enabled, and active |
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
+| SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
+| SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
 
-MITRE also marks SV-270649 to SV-270655 not applicable inside containers. DISA's check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. DISA's check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 
@@ -150,4 +176,4 @@ MITRE also marks SV-270649 to SV-270655 not applicable inside containers. DISA's
 2. Write its `checks` with existing kinds that test what DISA's `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package.
 3. Run `python scripts/audit_cli.py run <rule ID>` and compare the result with DISA's manual check run by hand.
 
-A control no kind can test needs a new kind: a new class in `scripts/classes.py`, an entry in `Auditor.CHECKS`, and a `$defs` entry in the schema, referenced from `checks`.
+A control no kind can test needs a new kind: a new class in the family file in `scripts/classes/`, an entry in `Auditor.CHECKS` in `auditor.py`, and a `$defs` entry in the schema, referenced from `checks`.

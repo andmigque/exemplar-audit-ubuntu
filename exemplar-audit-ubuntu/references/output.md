@@ -45,6 +45,7 @@ One result per audited control, in the order audited:
   - `package_absent`, `package_present`: `source` is `dpkg-query`, and `text` is the package and its dpkg state.
   - `service_enabled`, `service_active`: `source` is the systemctl command, and `text` is the state it reported.
   - `aide_check`, `ufw_active`: `source` is the command, and `text` is its exit status and first or last line of output.
+  - `remote_address`: `source` is the file, and `text` is `missing`, that the key is not set, or the value and why it fails.
 - `errors`: one message per check that could not read the machine; empty when every check ran.
 
 ### 2.4 Summary

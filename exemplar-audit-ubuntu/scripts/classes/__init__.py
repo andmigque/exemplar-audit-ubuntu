@@ -1,0 +1,13 @@
+"""Classes: the work that reads the controls and audits the machine.
+
+One file per concern:
+
+    controls.py   ControlData, SchemaValidator, ControlSelector
+    machine.py    Machine, the one way checks read files, packages, and commands
+    files.py      file_lacks, file_contains, file_sha256
+    packages.py   package_absent, package_present
+    services.py   service_enabled, service_active
+    tools.py      aide_check, ufw_active
+    settings.py   remote_address
+    auditor.py    the Check protocol and Auditor, with the CHECKS table
+"""

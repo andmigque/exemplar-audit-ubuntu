@@ -140,6 +140,9 @@
                 },
                 {
                   "$ref": "#/$defs/ufw_active"
+                },
+                {
+                  "$ref": "#/$defs/remote_address"
                 }
               ]
             }
@@ -334,6 +337,28 @@
       "properties": {
         "kind": {
           "const": "ufw_active"
+        }
+      }
+    },
+    "remote_address": {
+      "description": "A finding when the key's value in the file is missing, empty, not a valid address, or an address of this machine.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "remote_address"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
         }
       }
     }

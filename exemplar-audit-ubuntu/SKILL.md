@@ -48,7 +48,18 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 | [audit_cli.py](scripts/audit_cli.py) | CLI | Exit codes, paths, `CommandLine`, `main()` |
 | [records.py](scripts/records.py) | Records | The frozen dataclasses the audit reads and reports |
 | [errors.py](scripts/errors.py) | Exceptions | `DataError`, `SchemaError`, `RejectedError`, `CheckError` |
-| [classes.py](scripts/classes.py) | Classes | Reading and validating the controls, selecting them, every kind of check, and `Auditor` |
+| [classes/](scripts/classes/__init__.py) | Classes | The work, one file per concern, listed below |
+
+| File in `classes/` | Holds |
+|---|---|
+| [controls.py](scripts/classes/controls.py) | `ControlData`, `SchemaValidator`, `ControlSelector` |
+| [machine.py](scripts/classes/machine.py) | `Machine`, the one way checks read files, packages, and commands |
+| [files.py](scripts/classes/files.py) | `file_lacks`, `file_contains`, `file_sha256` |
+| [packages.py](scripts/classes/packages.py) | `package_absent`, `package_present` |
+| [services.py](scripts/classes/services.py) | `service_enabled`, `service_active` |
+| [tools.py](scripts/classes/tools.py) | `aide_check`, `ufw_active` |
+| [settings.py](scripts/classes/settings.py) | `remote_address` |
+| [auditor.py](scripts/classes/auditor.py) | The `Check` protocol and `Auditor`, with its `CHECKS` table |
 
 ### 2.1 Run
 
@@ -91,7 +102,7 @@ Every run validates the controls against `config/controls.schema.json`: ID shape
 
 ### 3.4 Checks are typed
 
-Each control lists one or more checks, each a kind and its data: `file_lacks` and `file_contains` read files, `package_absent` and `package_present` read the package database, `service_enabled` and `service_active` ask systemctl. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
+Each control lists one or more checks, each a kind and its data: `file_lacks` and `file_contains` read files, `package_absent` and `package_present` read the package database, `service_enabled` and `service_active` ask systemctl, and `remote_address` reads a setting. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
 ### 3.5 Evidence or pass
 

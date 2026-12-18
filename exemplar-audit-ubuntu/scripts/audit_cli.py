@@ -11,7 +11,7 @@ document itself.
     python scripts/audit_cli.py show controls
 
 This file is the CLI. The records, errors, and classes it runs live beside it
-in records.py, errors.py, and classes.py.
+in records.py, errors.py, and the classes folder.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ EXIT_FAILED = 5
 EXIT_MISSING_DEPENDENCY = 6
 EXIT_INVALID = 7
 
-# Checked here, before classes.py imports it, so a missing package exits 6 with a report.
+# Checked here, before classes/controls.py imports it, so a missing package exits 6 with a report.
 try:
     import jsonschema  # noqa: F401
 except ImportError as error:
@@ -51,8 +51,9 @@ DOCUMENTS = {"controls": CONTROLS_FILE}
 
 SEVERITIES = ("high", "medium", "low")
 
-# Imported after the jsonschema check: classes.py imports jsonschema.
-from classes import Auditor, ControlData, ControlSelector, SchemaValidator
+# Imported after the jsonschema check: classes/controls.py imports jsonschema.
+from classes.auditor import Auditor
+from classes.controls import ControlData, ControlSelector, SchemaValidator
 from errors import DataError, RejectedError, SchemaError
 from records import CommandRecord, ResultRecord
 

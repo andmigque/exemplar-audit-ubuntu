@@ -1,0 +1,102 @@
+"""Kinds of check that read files: file_lacks, file_contains, and file_sha256."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+
+from errors import CheckError
+from records import EvidenceRecord
+
+from classes.machine import Machine
+
+
+class FileLacksCheck:
+    """Find a text in files, in any letter case, as `grep -i` finds it."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return every line of every file that contains the text.
+
+        Comment lines count, as they do for grep.
+
+        Args:
+            check: A file_lacks check: files and text.
+
+        Returns:
+            One record per matching line, as file:line and the line itself;
+            empty when no line matches.
+
+        Raises:
+            CheckError: If a file is missing or unreadable.
+        """
+        text = check["text"].casefold()
+        return tuple(
+            EvidenceRecord(source=f"{name}:{number}", text=line.strip())
+            for name in check["files"]
+            for number, line in enumerate(Machine.read_lines(name), start=1)
+            if text in line.casefold()
+        )
+
+
+class FileContainsCheck:
+    """Require a line that matches a regular expression in at least one of the files."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record per file when no line of any file matches the pattern.
+
+        A missing file holds no lines.
+
+        Args:
+            check: A file_contains check: files and pattern.
+
+        Returns:
+            Empty when a line matches; else one record per file, saying it is
+            missing or that no line matches.
+
+        Raises:
+            CheckError: If a file exists but is unreadable.
+        """
+        pattern = re.compile(check["pattern"])
+        evidence = []
+        for name in check["files"]:
+            if not Path(name).exists():
+                evidence.append(EvidenceRecord(source=name, text="missing"))
+                continue
+            if any(pattern.search(line) for line in Machine.read_lines(name)):
+                return ()
+            evidence.append(EvidenceRecord(source=name, text=f"no line matches {pattern.pattern}"))
+        return tuple(evidence)
+
+
+class FileSha256Check:
+    """Compare a file's SHA-256 with the expected one."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record when the file is missing or its SHA-256 differs.
+
+        Args:
+            check: A file_sha256 check: file and sha256.
+
+        Returns:
+            Empty when the hashes match; else one record with the actual hash,
+            or saying the file is missing.
+
+        Raises:
+            CheckError: If the file exists but is unreadable. The original
+                error is chained as the cause.
+        """
+        name = check["file"]
+        try:
+            actual = hashlib.sha256(Path(name).read_bytes()).hexdigest()
+        except FileNotFoundError:
+            return (EvidenceRecord(source=name, text="missing"),)
+        except OSError as error:
+            raise CheckError(f"Cannot read {name}: {error}") from error
+        if actual == check["sha256"]:
+            return ()
+        return (EvidenceRecord(source=name, text=f"sha256 {actual}, expected {check['sha256']}"),)
+
