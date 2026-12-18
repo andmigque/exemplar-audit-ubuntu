@@ -217,6 +217,16 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270756 | UBTU-24-700010 | medium | | `file_mode` files under /var/log at most 7640, except `*[bw]tmp`, `*lastlog`, `history.log`, and `eipp.log.xz` |
+| SV-270757 | UBTU-24-700020 | medium | | `file_mode` directories under /run/log/journal and /var/log/journal at most 2640, files at most 0640 |
+| SV-270758 | UBTU-24-700030 | medium | | `file_mode` /usr/bin/journalctl at most 0740 |
+| SV-270759 | UBTU-24-700040 | medium | | `file_owner` /usr/bin/journalctl root |
+| SV-270760 | UBTU-24-700050 | medium | | `file_group` /usr/bin/journalctl root |
+| SV-270761 | UBTU-24-700060 | medium | | `file_group` directories under /run/log/journal and /var/log/journal systemd-journal |
+| SV-270762 | UBTU-24-700070 | medium | | `file_group` files under /run/log/journal and /var/log/journal systemd-journal |
+| SV-270763 | UBTU-24-700080 | medium | | `file_owner` directories under /run/log/journal and /var/log/journal root |
+| SV-270764 | UBTU-24-700090 | medium | | `file_owner` files under /run/log/journal and /var/log/journal root |
+| SV-270765 | UBTU-24-700100 | medium | | `file_group` /var/log syslog |
 
 ### 4.1 Applicability
 
@@ -239,6 +249,10 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 Log and journal modes
+
+SV-270756's `find -perm /137` reports a file with any bit outside 7640, so `max` is `7640`: the setuid, setgid, and sticky bits pass, as they do for `find`. Its note also excludes the history and `eipp.log.xz` files; this skill excludes `history.log` and `eipp.log.xz` by name, as MITRE's code does. SV-270757's directories may have up to 2640 and its files up to 0640, as its check text says, so the 2755 journal directories systemd creates are findings. SV-270758's check text says journalctl must be 740; this skill reads that as at most 0740, as MITRE's code does, so 0700 passes. A journal folder that does not exist is skipped, as `find` skips it.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -254,6 +268,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270758 to SV-270760 | `stat` of `/usr/bin/journalctl` | Not applicable in containers | The file as it is |
+| SV-270761 to SV-270764 | `find /run/log/journal /var/log/journal -type d` or `-type f` | Not applicable in containers; `find -L`, which follows links | lstat, links not followed, as the check text's `find` |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
