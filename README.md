@@ -11,7 +11,7 @@ A skill to assist engineers in auditing an Ubuntu 24.04 LTS machine against its 
 The code in this skill abstracts validating the STIG controls and checking the machine against them down to a single python command:
 
 ```bash
-python scripts/audit_cli.py run
+python3 scripts/audit_cli.py run
 ```
 
 The audit only reads; it changes nothing on the machine.

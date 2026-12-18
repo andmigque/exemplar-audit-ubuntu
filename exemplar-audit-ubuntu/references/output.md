@@ -63,7 +63,7 @@ Every value is from a real run on an Ubuntu 24.04 container without systemd as P
 ### 3.1 finding
 
 ```bash
-python scripts/audit_cli.py run SV-270647 SV-270650 SV-270653 SV-270714
+python3 scripts/audit_cli.py run SV-270647 SV-270650 SV-270653 SV-270714
 ```
 
 One control of each status this machine produces: SV-270647 passes, SV-270650 is not applicable without AIDE, SV-270653 is a finding with one check that could not run, and SV-270714 is a finding.
@@ -187,7 +187,7 @@ One control of each status this machine produces: SV-270647 passes, SV-270650 is
 ### 3.2 ok
 
 ```bash
-python scripts/audit_cli.py run SV-270647
+python3 scripts/audit_cli.py run SV-270647
 ```
 
 ```json
@@ -234,7 +234,7 @@ python scripts/audit_cli.py run SV-270647
 ### 3.3 usage
 
 ```bash
-python scripts/audit_cli.py run --severity extreme
+python3 scripts/audit_cli.py run --severity extreme
 ```
 
 Exit 2, standard error only:
@@ -247,7 +247,7 @@ audit_cli.py run: error: argument --severity: invalid choice: 'extreme' (choose 
 ### 3.4 rejected
 
 ```bash
-python scripts/audit_cli.py run SV-999999
+python3 scripts/audit_cli.py run SV-999999
 ```
 
 ```json
@@ -266,7 +266,7 @@ python scripts/audit_cli.py run SV-999999
 ### 3.5 failed
 
 ```bash
-python scripts/audit_cli.py run SV-270647 SV-270714
+python3 scripts/audit_cli.py run SV-270647 SV-270714
 ```
 
 From a run with `dpkg-query` missing from the path. SV-270647 ends in `error`; SV-270714 is still audited:
@@ -353,6 +353,6 @@ From a data file whose first control has `check` in place of `checks`:
 ```json
 {
   "status": "failed",
-  "error": "jsonschema is missing (No module named 'jsonschema'). From the skill folder, run: python -m venv .venv && source .venv/bin/activate && pip install jsonschema"
+  "error": "jsonschema is missing (No module named 'jsonschema'). From the skill folder, run: python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
 }
 ```

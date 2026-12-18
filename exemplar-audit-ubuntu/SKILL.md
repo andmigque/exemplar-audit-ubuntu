@@ -16,7 +16,7 @@ You read the machine and change nothing.
 Python 3.10 or later, in a virtual environment inside the skill folder, with the jsonschema package. Run once, from the skill folder:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 ```
 
 ```bash
@@ -64,7 +64,7 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 ### 2.1 Run
 
 ```bash
-python scripts/audit_cli.py run
+python3 scripts/audit_cli.py run
 ```
 
 `run` audits every control and prints one JSON object with a `results` section and a `summary`. Each result is `pass`, `finding`, `not_applicable`, or `error`. A finding lists its evidence: the file and line, the package, or the command output that caused it.
@@ -72,13 +72,13 @@ python scripts/audit_cli.py run
 Name controls to audit only those, by rule ID, group ID, or STIG ID, in any letter case. `--severity` keeps one severity:
 
 ```bash
-python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
+python3 scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
 ```
 
 ### 2.2 Show
 
 ```bash
-python scripts/audit_cli.py show controls
+python3 scripts/audit_cli.py show controls
 ```
 
 `show controls` prints the complete control data file, byte for byte, after it passes its schema.

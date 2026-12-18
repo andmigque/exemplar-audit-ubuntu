@@ -174,6 +174,6 @@ MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except
 
 1. Copy its text and tags from the MITRE control file into a new entry in `config/controls.json`, in rule ID order.
 2. Write its `checks` with existing kinds that test what DISA's `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package.
-3. Run `python scripts/audit_cli.py run <rule ID>` and compare the result with DISA's manual check run by hand.
+3. Run `python3 scripts/audit_cli.py run <rule ID>` and compare the result with DISA's manual check run by hand.
 
 A control no kind can test needs a new kind: a new class in the family file in `scripts/classes/`, an entry in `Auditor.CHECKS` in `auditor.py`, and a `$defs` entry in the schema, referenced from `checks`.

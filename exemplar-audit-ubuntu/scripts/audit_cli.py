@@ -6,9 +6,9 @@ machine. The checks only read; they change nothing. Every run prints one
 JSON object to standard output, except `show`, which prints the control
 document itself.
 
-    python scripts/audit_cli.py run
-    python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
-    python scripts/audit_cli.py show controls
+    python3 scripts/audit_cli.py run
+    python3 scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
+    python3 scripts/audit_cli.py show controls
 
 This file is the CLI. The records, errors, and classes it runs live beside it
 in records.py, errors.py, and the classes folder.
@@ -36,7 +36,7 @@ try:
 except ImportError as error:
     # Printed here, outside main: the import fails before main is defined, so
     # main cannot report it. The report keeps the JSON-on-stdout contract.
-    _INSTALL = "python -m venv .venv && source .venv/bin/activate && pip install jsonschema"
+    _INSTALL = "python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
     print(f"jsonschema is missing ({error}). Install it: {_INSTALL}", file=sys.stderr)
     print(json.dumps({
         "status": "failed",
