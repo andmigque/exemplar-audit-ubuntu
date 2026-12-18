@@ -683,6 +683,76 @@
       ]
     },
     {
+      "id": "SV-270678",
+      "gid": "V-270678",
+      "rid": "SV-270678r1101791_rule",
+      "stig_id": "UBTU-24-200020",
+      "gtitle": "SRG-OS-000029-GPOS-00010",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must initiate a graphical session lock after 10 minutes of inactivity.",
+      "description": "A session lock is a temporary action taken when a user stops work and moves away from the immediate physical vicinity of the information system but does not want to log out because of the temporary nature of the absence.\n\nThe session lock is implemented at the point where session activity can be determined.\n\nRegardless of where the session lock is determined and implemented, once invoked, a session lock of Ubuntu 24.04 LTS must remain in place until the user reauthenticates. No other activity aside from reauthentication must unlock the system.",
+      "check_text": "Note: If Ubuntu 24.04 LTS does not have a graphical user interface installed, this requirement is not applicable.\n\nVerify the Ubuntu operation system has a graphical user interface session lock configured to activate after 10 minutes of inactivity with the following commands:\n\nSet the following settings to verify the graphical user interface session is configured to lock the graphical user session after 10 minutes of inactivity:\n\n**$ gsettings get org.gnome.desktop.screensaver lock-enabled\ntrue\n\n$ gsettings get org.gnome.desktop.screensaver lock-delay\nuint32 0\n\n$ gsettings get org.gnome.desktop.session idle-delay\nuint32 600\n\nNote: If \"lock-enabled\" is not set to \"true\", this is a finding.\n\nIf \"lock-delay\" is set to a value greater than \"0\", or if \"idle-delay\" is set to a value greater than \"600\", or either settings are missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to lock the current graphical user interface session after 10 minutes of inactivity.\n\nCreate or edit a file named /etc/dconf/db/local.d/00-screensaver with the following contents:\n\n[org/gnome/desktop/session]\nidle-delay=uint32 900\n\n[org/gnome/desktop/screensaver]\nlock-enabled=true\nlock-delay=uint32 600\n\nUpdate the dconf settings:\n\n$ sudo dconf update",
+      "cci": [
+        "CCI-000057",
+        "CCI-000060"
+      ],
+      "nist": [
+        "AC-11 a",
+        "AC-11 (1)"
+      ],
+      "requires_package": "gnome-shell",
+      "checks": [
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.desktop.screensaver",
+          "key": "lock-enabled",
+          "equals": "true"
+        },
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.desktop.screensaver",
+          "key": "lock-delay",
+          "max": 0
+        },
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.desktop.session",
+          "key": "idle-delay",
+          "max": 600
+        }
+      ]
+    },
+    {
+      "id": "SV-270711",
+      "gid": "V-270711",
+      "rid": "SV-270711r1101772_rule",
+      "stig_id": "UBTU-24-300025",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence if a graphical user interface is installed.",
+      "description": "A locally logged-on user who presses Ctrl-Alt-Delete, when at the console, can reboot the system. If accidentally pressed, as could happen in the case of a mixed OS environment, this can create the risk of short-term loss of availability of systems due to unintentional reboot. In the graphical environment, risk of unintentional reboot from the Ctrl-Alt-Delete sequence is reduced because the user will be prompted before any action is taken.",
+      "check_text": "Verify Ubuntu 24.04 LTS is not configured to reboot the system when Ctrl-Alt-Delete is pressed when using a graphical user interface with the following command:\n\n$ gsettings get org.gnome.settings-daemon.plugins.media-keys logout\n['']\n\nIf the \"logout\" key is bound to an action, is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure the system to disable the Ctrl-Alt-Delete sequence when using a graphical user interface.\n\nCreate or edit a file named /etc/dconf/db/local.d/00-screensaver with the following contents:\n\n[org/gnome/settings-daemon/plugins/media-keys]\nlogout=['']\n\nUpdate the dconf settings:\n\n$ sudo dconf update",
+      "cci": [
+        "CCI-000366",
+        "CCI-002235"
+      ],
+      "nist": [
+        "CM-6 b",
+        "AC-6 (10)"
+      ],
+      "requires_package": "gnome-shell",
+      "checks": [
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.settings-daemon.plugins.media-keys",
+          "key": "logout",
+          "equals": "['']"
+        }
+      ]
+    },
+    {
       "id": "SV-270714",
       "gid": "V-270714",
       "rid": "SV-270714r1134808_rule",
@@ -707,6 +777,219 @@
             "/etc/pam.d/common-auth"
           ],
           "text": "nullok"
+        }
+      ]
+    },
+    {
+      "id": "SV-270749",
+      "gid": "V-270749",
+      "rid": "SV-270749r1137695_rule",
+      "stig_id": "UBTU-24-600140",
+      "gtitle": "SRG-OS-000138-GPOS-00069",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must restrict access to the kernel message buffer.",
+      "description": "Restricting access to the kernel message buffer limits access only to root. This prevents attackers from gaining additional system information as a nonprivileged user.",
+      "check_text": "Verify Ubuntu 24.04 LTS is configured to restrict access to the kernel message buffer with the following command:\n\n$ sysctl kernel.dmesg_restrict\nkernel.dmesg_restrict = 1\n\nIf \"kernel.dmesg_restrict\" is not set to \"1\" or is missing, this is a finding.\n\nVerify there are no configurations that enable the kernel dmesg function:\n\n$ sudo grep -r kernel.dmesg_restrict /run/sysctl.d/* /etc/sysctl.d/* /usr/local/lib/sysctl.d/* /usr/lib/sysctl.d/* /lib/sysctl.d/* /etc/sysctl.conf 2> /dev/null\n/etc/sysctl.d/10-kernel-hardening.conf:kernel.dmesg_restrict = 1\n\nIf any instance of \"kernel.dmesg_restrict\" is uncommented and set to \"0\", or if conflicting results are returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to restrict access to the kernel message buffer.\n\nSet the system to the required kernel parameter by adding or modifying the following line in /etc/sysctl.conf or a config file in the /etc/sysctl.d/ directory:\n\n     kernel.dmesg_restrict = 1\n\nRemove any configurations that conflict with the above from the following locations:\n     /run/sysctl.d/\n     /etc/sysctl.d/\n     /usr/local/lib/sysctl.d/\n     /usr/lib/sysctl.d/\n     /lib/sysctl.d/\n     /etc/sysctl.conf\n\nReload settings from all system configuration files with the following command:\n\n     $ sudo sysctl --system",
+      "cci": [
+        "CCI-001090",
+        "CCI-001082"
+      ],
+      "nist": [
+        "SC-4",
+        "SC-2"
+      ],
+      "checks": [
+        {
+          "kind": "kernel_parameter",
+          "name": "kernel.dmesg_restrict",
+          "equals": "1"
+        },
+        {
+          "kind": "setting",
+          "files": [
+            "/run/sysctl.d/*",
+            "/etc/sysctl.d/*",
+            "/usr/local/lib/sysctl.d/*",
+            "/usr/lib/sysctl.d/*",
+            "/lib/sysctl.d/*",
+            "/etc/sysctl.conf"
+          ],
+          "key": "kernel.dmesg_restrict",
+          "equals": [
+            "1"
+          ],
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "SV-270753",
+      "gid": "V-270753",
+      "rid": "SV-270753r1066748_rule",
+      "stig_id": "UBTU-24-600190",
+      "gtitle": "SRG-OS-000142-GPOS-00071",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured to use TCP syncookies.",
+      "description": "Denial of service (DoS) occurs when a resource is not available for legitimate users, resulting in the organization not being able to accomplish its mission or causing it to operate at degraded capacity.\n\nManaging excess capacity ensures sufficient capacity is available to counter flooding attacks. Employing increased capacity and service redundancy may reduce the susceptibility to some DoS attacks. Managing excess capacity may include, for example, establishing selected usage priorities, quotas, or partitioning.",
+      "check_text": "Verify Ubuntu 24.04 LTS is configured to use TCP syncookies with the following command:\n\n$ sysctl net.ipv4.tcp_syncookies\nnet.ipv4.tcp_syncookies = 1\n\nIf the value is not \"1\", this is a finding.\n\nCheck the saved value of TCP syncookies with the following command:\n\n$ sudo grep -ir net.ipv4.tcp_syncookies /etc/sysctl.d/*.conf /run/sysctl.d/*.conf /usr/local/lib/sysctl.d/*.conf /usr/lib/sysctl.d/*.conf /lib/sysctl.d/*.conf /etc/sysctl.conf 2> /dev/null\n/etc/sysctl.d/99-sysctl.conf:net.ipv4.tcp_syncookies=1\n/etc/sysctl.conf:net.ipv4.tcp_syncookies=1\n\nIf the \"net.ipv4.tcp_syncookies\" option is not set to \"1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to use TCP syncookies with the following command:\n\n$ sudo sysctl -w net.ipv4.tcp_syncookies=1\n\nIf \"1\" is not the system's default value, add or update the following line in \"/etc/sysctl.conf\":\n\nnet.ipv4.tcp_syncookies = 1",
+      "cci": [
+        "CCI-000366",
+        "CCI-001095",
+        "CCI-002385"
+      ],
+      "nist": [
+        "CM-6 b",
+        "SC-5 (2)",
+        "SC-5 a"
+      ],
+      "checks": [
+        {
+          "kind": "kernel_parameter",
+          "name": "net.ipv4.tcp_syncookies",
+          "equals": "1"
+        },
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/sysctl.d/*.conf",
+            "/run/sysctl.d/*.conf",
+            "/usr/local/lib/sysctl.d/*.conf",
+            "/usr/lib/sysctl.d/*.conf",
+            "/lib/sysctl.d/*.conf",
+            "/etc/sysctl.conf"
+          ],
+          "key": "net.ipv4.tcp_syncookies",
+          "equals": [
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270772",
+      "gid": "V-270772",
+      "rid": "SV-270772r1066805_rule",
+      "stig_id": "UBTU-24-700310",
+      "gtitle": "SRG-OS-000433-GPOS-00193",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must implement address space layout randomization to protect its memory from unauthorized code execution.",
+      "description": "Some adversaries launch attacks with the intent of executing code in nonexecutable regions of memory or in memory locations that are prohibited. Security safeguards employed to protect memory include, for example, data execution prevention and address space layout randomization. Data execution prevention safeguards can either be hardware-enforced or software-enforced with hardware providing the greater strength of mechanism.\n\nExamples of attacks are buffer overflow attacks.",
+      "check_text": "Verify Ubuntu 24.04 LTS implements address space layout randomization (ASLR) with the following command:\n\n$ sysctl kernel.randomize_va_space\nkernel.randomize_va_space = 2\n\nIf nothing is returned, verify the kernel parameter \"randomize_va_space\" is set to \"2\" with the following command:\n\n$ cat /proc/sys/kernel/randomize_va_space\n2\n\nIf \"kernel.randomize_va_space\" is not set to \"2\", this is a finding.\n\nVerify that a saved value of the \"kernel.randomize_va_space\" variable is not defined.\n\n$ sudo egrep -R \"^kernel.randomize_va_space=[^2]\" /etc/sysctl.conf /etc/sysctl.d\n\nIf this returns a result, this is a finding.",
+      "fix_text": "Remove the \"kernel.randomize_va_space\" entry found in the \"/etc/sysctl.conf\" file or any file located in the \"/etc/sysctl.d/\" directory.\n\nAfter the line has been removed, the kernel settings from all system configuration files must be reloaded before any of the changes will take effect. Run the following command to reload all of the kernel system configuration files:\n\n$ sudo sysctl --system",
+      "cci": [
+        "CCI-002824",
+        "CCI-000366"
+      ],
+      "nist": [
+        "SI-16",
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "kernel_parameter",
+          "name": "kernel.randomize_va_space",
+          "equals": "2"
+        },
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/sysctl.conf",
+            "/etc/sysctl.d"
+          ],
+          "key": "kernel.randomize_va_space",
+          "equals": [
+            "2"
+          ],
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "SV-274871",
+      "gid": "V-274871",
+      "rid": "SV-274871r1107302_rule",
+      "stig_id": "UBTU-24-200043",
+      "gtitle": "SRG-OS-000031-GPOS-00012",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must conceal, via the session lock, information previously visible on the display with a publicly viewable image.",
+      "description": "Setting the screensaver mode to blank-only conceals the contents of the display from passersby.",
+      "check_text": "Note: This requirement assumes the use of the Ubuntu 24.04 LTS default graphical user interface, the GNOME desktop environment. If the system does not have any graphical user interface installed, this requirement is Not Applicable.\n\nTo verify the screensaver is configured to be blank, run the following command:\n\n$ gsettings writable org.gnome.desktop.screensaver picture-uri\n\nfalse\n\nIf \"picture-uri\" is writable and the result is \"true\", this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to prevent a user from overriding the picture-uri setting for graphical user interfaces.\n\nIn the file \"/etc/dconf/db/local.d/00-security-settings\", add or update the following lines:\n\n[org/gnome/desktop/screensaver]\npicture-uri=''\n\nPrevent user modification by adding the following line to \"/etc/dconf/db/local.d/locks/00-security-settings-lock\":\n\n/org/gnome/desktop/screensaver/picture-uri\n\nUpdate the dconf system databases:\n\n$ sudo dconf update",
+      "cci": [
+        "CCI-000060"
+      ],
+      "nist": [
+        "AC-11 (1)"
+      ],
+      "requires_package": "gnome-shell",
+      "checks": [
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.desktop.screensaver",
+          "key": "picture-uri",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "SV-274872",
+      "gid": "V-274872",
+      "rid": "SV-274872r1107297_rule",
+      "stig_id": "UBTU-24-200041",
+      "gtitle": "SRG-OS-000114-GPOS-00059",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must prevent a user from overriding the disabling of the graphical user interface autorun function.",
+      "description": "Techniques used to address this include protocols using nonces (e.g., numbers generated for a specific one-time use) or challenges (e.g., TLS, WS_Security). Additional techniques include time-synchronous or challenge-response one-time authenticators.\n\n",
+      "check_text": "Note: This requirement assumes the use of the Ubuntu 24.04 LTS default graphical user interface, the GNOME desktop environment. If the system does not have any graphical user interface installed, this requirement is Not Applicable.\n\nVerify Ubuntu 24.04 LTS disables ability of the user to override the graphical user interface autorun setting.\n\nDetermine which profile the system database is using with the following command:\n\n$ gsettings writable org.gnome.desktop.media-handling autorun-never\n\nfalse\n\nIf \"autorun-never\" is writable, the result is \"true\". If this is not documented with the information system security officer (ISSO) as an operational requirement, this is a finding.",
+      "fix_text": "Configure the Ubuntu 24.04 LTS GNOME desktop to not allow a user to change the setting that disables autorun on removable media.\n\nAdd the following line to \"/etc/dconf/db/local.d/locks/00-security-settings-lock\" to prevent user modification:\n\n/org/gnome/desktop/media-handling/autorun-never\n\nUpdate the dconf system databases:\n\n$ sudo dconf update",
+      "cci": [
+        "CCI-000778",
+        "CCI-001958"
+      ],
+      "nist": [
+        "IA-3",
+        "IA-3"
+      ],
+      "requires_package": "gnome-shell",
+      "checks": [
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.desktop.media-handling",
+          "key": "autorun-never",
+          "writable": false
+        }
+      ]
+    },
+    {
+      "id": "SV-274873",
+      "gid": "V-274873",
+      "rid": "SV-274873r1107300_rule",
+      "stig_id": "UBTU-24-200042",
+      "gtitle": "SRG-OS-000028-GPOS-00009",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must prevent a user from overriding the disabling of the graphical user smart card removal action.",
+      "description": "A session lock is a temporary action taken when a user stops work and moves away from the immediate physical vicinity of the information system but does not want to log out because of the temporary nature of the absence.\n\nThe session lock is implemented at the point where session activity can be determined. Rather than be forced to wait for a period of time to expire before the user session can be locked, Ubuntu 24.04 LTS must provide users with the ability to manually invoke a session lock so users can secure their session if it is necessary to temporarily vacate the immediate physical vicinity.\n\n",
+      "check_text": "Note: This requirement assumes the use of the Ubuntu 24.04 LTS default graphical user interface, the GNOME desktop environment. If the system does not have any graphical user interface installed, this requirement is Not Applicable.\n\nVerify Ubuntu 24.04 LTS disables the ability of the user to override the smart card removal action setting.\n\n$ gsettings writable org.gnome.settings-daemon.peripherals.smartcard removal-action\n\nfalse\n\nIf \"removal-action\" is writable and the result is \"true\", this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to prevent a user from overriding the disabling of the graphical user smart card removal action.\n\nAdd the following line to \"/etc/dconf/db/local.d/locks/00-security-settings-lock\":\n\n/org/gnome/settings-daemon/peripherals/smartcard/removal-action\n\nUpdate the dconf system databases:\n\n$ sudo dconf update",
+      "cci": [
+        "CCI-000056",
+        "CCI-000057",
+        "CCI-000058"
+      ],
+      "nist": [
+        "AC-11 b",
+        "AC-11 a",
+        "AC-11 a"
+      ],
+      "requires_package": "gnome-shell",
+      "checks": [
+        {
+          "kind": "gsettings",
+          "schema": "org.gnome.settings-daemon.peripherals.smartcard",
+          "key": "removal-action",
+          "writable": false
         }
       ]
     }

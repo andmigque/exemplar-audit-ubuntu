@@ -216,7 +216,15 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
+| SV-270678 | UBTU-24-200020 | medium | gnome-shell | `gsettings` screensaver `lock-enabled` true, `lock-delay` at most 0, session `idle-delay` at most 600 |
+| SV-270711 | UBTU-24-300025 | high | gnome-shell | `gsettings` media-keys `logout` equals `['']` |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270749 | UBTU-24-600140 | low |  | `kernel_parameter` kernel.dmesg_restrict 1; `setting` every saved value 1 in the sysctl folders and /etc/sysctl.conf |
+| SV-270753 | UBTU-24-600190 | medium |  | `kernel_parameter` net.ipv4.tcp_syncookies 1; `setting` saved as 1 in the sysctl `*.conf` files and /etc/sysctl.conf |
+| SV-270772 | UBTU-24-700310 | medium |  | `kernel_parameter` kernel.randomize_va_space 2; `setting` no saved value but 2 in /etc/sysctl.conf and /etc/sysctl.d |
+| SV-274871 | UBTU-24-200043 | medium | gnome-shell | `gsettings` screensaver `picture-uri` not writable |
+| SV-274872 | UBTU-24-200041 | medium | gnome-shell | `gsettings` media-handling `autorun-never` not writable |
+| SV-274873 | UBTU-24-200042 | medium | gnome-shell | `gsettings` smartcard `removal-action` not writable |
 
 ### 4.1 Applicability
 
@@ -239,6 +247,12 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
+### 4.5 GNOME and kernel settings
+
+SV-270678, SV-270711, SV-274871, SV-274872, and SV-274873 require gnome-shell. Their check texts make them not applicable without a graphical user interface, and SV-270711's title applies it only when one is installed. SV-270678 follows its check text literally: an `idle-delay` of 0, which never locks, is not greater than 600 and passes. SV-274872's check text lets the ISSO document a writable `autorun-never` as an operational requirement. This skill reports the writable key as a finding, and the person who reads the audit decides whether it is documented.
+
+SV-270749 and SV-270772 do not require a saved value; a saved value that is not 1, or not 2, is a finding. SV-270753 requires `net.ipv4.tcp_syncookies` to be saved as 1, because its check text calls a missing or commented-out line a finding. Each reads the files its check text lists. On Ubuntu 24.04, `/lib` links to `/usr/lib`, so SV-270749 and SV-270753 read the same `sysctl.d` files twice and report a wrong value in them twice.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -253,7 +267,12 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
+| SV-270678 | `lock-enabled` true, `lock-delay` 0, `idle-delay` at most 600 | Only `idle-delay` at most the `system_inactivity_timeout` input; not applicable in containers | All three |
+| SV-270711 | `gsettings get` of `logout` is `['']` | Not applicable without Xorg; greps `/etc/dconf/db/local.d/` for `logout=''` | `gsettings`, requiring gnome-shell |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270749, SV-270753, SV-270772 | `sysctl` and the saved values in the files the check text lists | Not applicable in containers; reads `systemd-sysctl --cat-config` and requires a saved line with the value | The running value, and the saved values in the listed files (section 4.5) |
+| SV-274871 | `gsettings writable` of `picture-uri` is false | Not applicable in containers; requires `picture-uri=''` and its lock in the `local` database files | `gsettings writable` |
+| SV-274872, SV-274873 | `gsettings writable` of the key is false | Not applicable in containers; requires the lock in `/etc/dconf/db/local.d/locks/00-security-settings-lock` | `gsettings writable` |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
