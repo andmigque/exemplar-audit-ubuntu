@@ -68,7 +68,7 @@ class SchemaValidator:
         """Accept the data, or raise the first violations.
 
         Also rejects what the schema cannot express: two controls with the
-        same ID, a file_contains pattern that is not a regular expression,
+        same ID, a file_contains pattern or block that is not a regular expression,
         and an audit_rule rule that does not parse.
 
         Args:
@@ -100,13 +100,14 @@ class SchemaValidator:
         for control in data["controls"]:
             for check in control["checks"]:
                 if check["kind"] == "file_contains":
-                    try:
-                        re.compile(check["pattern"])
-                    except re.error as error:
-                        raise SchemaError(
-                            f"{name}: {control['id']} pattern "
-                            f"{check['pattern']!r} does not compile: {error}"
-                        ) from error
+                    for field in ("pattern", "block"):
+                        try:
+                            re.compile(check.get(field, ""))
+                        except re.error as error:
+                            raise SchemaError(
+                                f"{name}: {control['id']} {field} "
+                                f"{check[field]!r} does not compile: {error}"
+                            ) from error
                 if check["kind"] == "audit_rule":
                     for rule in check["rules"]:
                         try:

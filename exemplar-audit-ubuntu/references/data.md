@@ -51,7 +51,7 @@ Every field except `requires_package` and `checks` is copied from the MITRE cont
 
 ## 3. Kinds of check
 
-Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, or `kernel.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
+Each kind is one class in `scripts/classes/`, in the file for its family: `files.py`, `packages.py`, `services.py`, `tools.py`, `settings.py`, `audit.py`, `metadata.py`, `desktop.py`, `kernel.py`, or `accounts.py`. Commands run without a shell, with their arguments fixed in the class; the data supplies only names and paths.
 
 ### 3.1 file_lacks
 
@@ -68,8 +68,11 @@ A finding when any line of any file contains `text`, in any letter case, comment
 |---|---|
 | `files` | Absolute paths, globs, or directories to read (section 3.14) |
 | `pattern` | A Python regular expression, matched against each line |
+| `block` | Optional. A Python regular expression for the line that opens a block; only lines inside a block are matched |
 
 A finding when no line of any file matches `pattern`. A missing file has no lines, and a glob or directory that names no file is reported. An unreadable file is an error.
+
+With `block`, a block runs from a line that matches `block` to the next line with `}`, both included, as `awk '/block/,/}/'` prints them. A file can hold several blocks; lines outside every block are not matched.
 
 ### 3.3 file_sha256
 
@@ -88,13 +91,13 @@ A finding when the file is missing or its SHA-256 differs.
 
 `package_absent` is a finding when the package is installed; `package_present` is a finding when it is not. Packages in the `not-installed` and `config-files` dpkg states are not installed. The package database is read once per run with `dpkg-query`.
 
-### 3.5 service_enabled and service_active
+### 3.5 service_enabled, service_active, and service_masked
 
 | Field | Value |
 |---|---|
 | `service` | The systemd unit name |
 
-A finding when `systemctl is-enabled` reports anything but `enabled`, or `systemctl is-active` reports anything but `active`. When systemctl reports no state, as `is-active` does on a machine where systemd is not PID 1, the check is an error.
+A finding when `systemctl is-enabled` reports anything but `enabled`, or `systemctl is-active` reports anything but `active`. `service_masked` is a finding when `systemctl is-enabled` reports anything but `masked`, the state `systemctl status` shows as `Loaded: masked`. When systemctl reports no state, as `is-active` does on a machine where systemd is not PID 1, the check is an error.
 
 ### 3.6 aide_check
 
@@ -191,6 +194,18 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 
 `file_lacks`, `file_contains`, and `setting` read `files` as `grep -r` reads them. A path with `*`, `?`, or `[` is a glob and names every path it matches, sorted. A directory names every file below it; links to directories are not followed. Any other path names itself. So `/etc/ssh/sshd_config*` reads `sshd_config` and every file in `sshd_config.d`.
 
+### 3.15 blank_password, unique_uid, and account_locked
+
+| Field | Value |
+|---|---|
+| `file` | `blank_password`: the shadow file, such as `/etc/shadow`. `unique_uid`: the passwd file, such as `/etc/passwd` |
+| `shells` | `unique_uid` only. The file that lists login shells, such as `/etc/shells` |
+| `user` | `account_locked` only. The account name, such as `root` |
+
+- `blank_password` is a finding for each account whose second field is empty, as `awk -F: '!$2 {print $1}'` lists them. Reading `/etc/shadow` needs root; without it the check is an error.
+- `unique_uid` is a finding for each user ID that two or more interactive accounts share, as `awk -F ":" 'list[$3]++{print $1, $3}'` lists them. An account is interactive when its login shell is listed in `shells`; an empty shell field is `/bin/sh`. So `nologin`, `false`, and `sync` accounts are not interactive.
+- `account_locked` runs `passwd -S <user>`. A finding when the second word of its output is not `L`. `passwd -S` needs root; when it fails, as it does without root or for an account that does not exist, the check is an error.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -216,7 +231,15 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
+| SV-270705 | UBTU-24-300016 | medium | | `setting` `enforcing` 1 in /etc/security/pwquality.conf; `file_contains` a `password requisite pam_pwquality.so` line in /etc/pam.d/common-password whose `retry` is not 0 or above 3 |
+| SV-270706 | UBTU-24-300017 | low | | `file_contains` an `auth` line for `pam_faildelay.so` with `delay` 4000000 or more in /etc/pam.d/common-auth |
+| SV-270712 | UBTU-24-300026 | high | | `service_masked` ctrl-alt-del.target |
+| SV-270713 | UBTU-24-300027 | high | | `blank_password` /etc/shadow |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270720 | UBTU-24-400000 | medium | | `unique_uid` /etc/passwd, with login shells from /etc/shells |
+| SV-270723 | UBTU-24-400060 | medium | | `file_contains` an uncommented `cert_policy` with `ocsp_on` in the `pkcs11_module opensc` block of /etc/pam_pkcs11/pam_pkcs11.conf |
+| SV-270724 | UBTU-24-400110 | medium | | `account_locked` root |
+| SV-270725 | UBTU-24-400220 | medium | | `file_contains` a `password` line for `pam_unix.so` with `sha512` and `rounds` 100000 or more in /etc/pam.d/common-password |
 
 ### 4.1 Applicability
 
@@ -237,7 +260,16 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | Rule ID | STIG ID | Severity | Reason |
 |---|---|---|---|
 | SV-270682 | UBTU-24-200250 | medium | Nothing on the machine marks an account as temporary |
+| SV-270719 | UBTU-24-300041 | medium | The firewall's allowed ports, protocols, and services are compared with the site's PPSM CLSA and the PPSM CAL |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
+
+### 4.5 PAM lines
+
+SV-270705, SV-270706, SV-270723, and SV-270725 use `file_contains` patterns that match only uncommented lines, so a line the check text finds commented out never passes. A PAM control field written in brackets, such as `[success=1 default=ignore]`, counts as one field.
+
+- SV-270705 passes a `retry` that is 1, 2, or 3, or not set: the check text makes only 0, above 3, or no line a finding.
+- SV-270706 and SV-270725 compare `delay` and `rounds` as whole numbers, so `delay=40000000` passes and `delay=400000` does not.
+- SV-270725 needs `rounds` set. Without it, `pam_unix.so` hashes with 5000 rounds, less than the check text's 100000.
 
 ## 5. Differences from MITRE's checks
 
@@ -253,9 +285,18 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
+| SV-270705 | `enforcing = 1`, and a `password requisite pam_pwquality.so` line whose `retry` is not 0 or above 3 | libpam-pwquality installed, `enforcing` 1, and the line exactly `password requisite pam_pwquality.so retry=3` | `enforcing` 1, and a line with `retry` 1 to 3 or unset (section 4.5) |
+| SV-270706 | `pam_faildelay` `delay` 4000000 or more | An `auth required` line with `delay` equal to the `login_prompt_delay` input, 4 seconds (4000000) by default | Any `auth` line for `pam_faildelay.so` with `delay` 4000000 or more |
+| SV-270712 | `ctrl-alt-del.target` masked | The unit not enabled and not running | `systemctl is-enabled` reports `masked` |
+| SV-270713 | `awk -F: '!$2 {print $1}' /etc/shadow` prints nothing | The same, less the accounts in the `users_allowed_blank_passwords` input, empty by default | Every account; no exceptions |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
+| SV-270719 | Firewall rules match the site's PPSM CLSA and the PPSM CAL | ufw active; the rule listing skipped as a manual check | In `config/review.json` (section 4.4); SV-270655 checks that ufw is active |
+| SV-270720 | No duplicate UIDs among interactive accounts | No duplicate UIDs among accounts with UID 1000 or more | No duplicate UIDs among accounts whose shell is in `/etc/shells`, UID 0 included |
+| SV-270723 | A `cert_policy` line with `ocsp_on` in the `pkcs11_module opensc` block | `cert_policy` anywhere in the file includes `ocsp_on` | Only the `opensc` block, as the check text's `awk` reads it |
+| SV-270724 | `passwd -S root` reports `L` | `passwd -S root` reports `L`, and root's hash in `/etc/shadow` starts with `!` or `*` | `passwd -S root` |
+| SV-270725 | `sha512` on the `pam_unix.so` line and `rounds` 100000 or more | The line `password [success=1 default=ignore] pam_unix.so obscure sha512 shadow` with `rounds` at least the `password_hash_rounds` input, 5000 by default | Any `password` line for `pam_unix.so` with `sha512` and `rounds` 100000 or more |
 
-MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, and SV-270723 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 

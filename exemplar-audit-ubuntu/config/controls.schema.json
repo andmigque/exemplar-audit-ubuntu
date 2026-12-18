@@ -167,6 +167,18 @@
                 },
                 {
                   "$ref": "#/$defs/kernel_parameter"
+                },
+                {
+                  "$ref": "#/$defs/service_masked"
+                },
+                {
+                  "$ref": "#/$defs/blank_password"
+                },
+                {
+                  "$ref": "#/$defs/unique_uid"
+                },
+                {
+                  "$ref": "#/$defs/account_locked"
                 }
               ]
             }
@@ -219,7 +231,7 @@
       }
     },
     "file_contains": {
-      "description": "A finding when no line of any of the files matches the regular expression. Each entry in files is a path, a glob, or a directory read recursively.",
+      "description": "A finding when no line of any of the files matches the regular expression. Each entry in files is a path, a glob, or a directory read recursively. With block, only lines from a line matching block to the next line with a closing brace are searched.",
       "type": "object",
       "required": [
         "kind",
@@ -240,6 +252,9 @@
           }
         },
         "pattern": {
+          "$ref": "#/$defs/text"
+        },
+        "block": {
           "$ref": "#/$defs/text"
         }
       }
@@ -723,6 +738,79 @@
       "items": {
         "type": "string",
         "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+      }
+    },
+    "service_masked": {
+      "description": "A finding when systemctl is-enabled reports anything but masked.",
+      "type": "object",
+      "required": [
+        "kind",
+        "service"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "service_masked"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      }
+    },
+    "blank_password": {
+      "description": "A finding for each account whose password field in the file is blank.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "blank_password"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "unique_uid": {
+      "description": "A finding for each user ID in the passwd file that two or more accounts with a login shell from the shells file share.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "shells"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unique_uid"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "shells": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "account_locked": {
+      "description": "A finding when passwd -S does not report the account's password locked.",
+      "type": "object",
+      "required": [
+        "kind",
+        "user"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "account_locked"
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+        }
       }
     }
   }

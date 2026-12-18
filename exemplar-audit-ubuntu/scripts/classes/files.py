@@ -50,10 +50,11 @@ class FileContainsCheck:
         """Return a record per file when no line of any file matches the pattern.
 
         A missing file holds no lines. Each entry in files is a path, glob, or
-        directory, read as Machine.files() names them.
+        directory, read as Machine.files() names them. With block, only the
+        lines FileContainsCheck.block() keeps are searched.
 
         Args:
-            check: A file_contains check: files and pattern.
+            check: A file_contains check: files, pattern, and optionally block.
 
         Returns:
             Empty when a line matches; else one record per file, saying it is
@@ -73,12 +74,48 @@ class FileContainsCheck:
                 if not Path(name).exists():
                     evidence.append(EvidenceRecord(source=name, text="missing"))
                     continue
-                if any(pattern.search(line) for line in Machine.read_lines(name)):
+                lines = Machine.read_lines(name)
+                if "block" in check:
+                    lines = FileContainsCheck.block(lines, check["block"])
+                if any(pattern.search(line) for line in lines):
                     return ()
                 evidence.append(
                     EvidenceRecord(source=name, text=f"no line matches {pattern.pattern}")
                 )
         return tuple(evidence)
+
+    @staticmethod
+    def block(lines: tuple[str, ...], start: str) -> tuple[str, ...]:
+        """Return the lines of each block that opens on a line matching start.
+
+        A block runs from a line that matches start to the next line with a
+        closing brace, both included, as `awk '/start/,/}/'` prints them.
+
+        Args:
+            lines: A file's lines.
+            start: A regular expression for the line that opens a block.
+
+        Returns:
+            The lines inside every block, in file order.
+
+        Raises:
+            Nothing.
+
+        >>> FileContainsCheck.block(("a {", "x = 1", "}", "b {", "x = 2", "}"), "^b {")
+        ('b {', 'x = 2', '}')
+        >>> FileContainsCheck.block(("x = 1",), "^b")
+        ()
+        """
+        opening = re.compile(start)
+        kept: list[str] = []
+        inside = False
+        for line in lines:
+            if not inside and opening.search(line):
+                inside = True
+            if inside:
+                kept.append(line)
+                inside = "}" not in line
+        return tuple(kept)
 
 
 class FileSha256Check:

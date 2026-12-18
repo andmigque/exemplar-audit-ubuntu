@@ -683,6 +683,118 @@
       ]
     },
     {
+      "id": "SV-270705",
+      "gid": "V-270705",
+      "rid": "SV-270705r1066604_rule",
+      "stig_id": "UBTU-24-300016",
+      "gtitle": "SRG-OS-000480-GPOS-00225",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that when passwords are changed or new passwords are established, pwquality must be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. \"pwquality\" enforces complex password construction configuration and has the ability to limit brute-force attacks on the system.",
+      "check_text": "Verify that Ubuntu 24.04 LTS uses \"pwquality\" to enforce the password complexity rules.\n\nVerify the pwquality module is being enforced by Ubuntu 24.04 LTS with the following command:\n\n$ grep -i enforcing /etc/security/pwquality.conf\nenforcing = 1\n\nIf the value of \"enforcing\" is not \"1\", or the line is commented out, this is a finding.\n\nCheck for the use of \"pwquality\" with the following command:\n\n$ cat /etc/pam.d/common-password | grep requisite | grep pam_pwquality\npassword requisite pam_pwquality.so retry=3\n\nIf the value of \"retry\" is set to \"0\" or is greater than \"3\", or if a line is not returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to use \"pwquality\" to enforce password complexity rules.\n\nAdd the following line to \"/etc/security/pwquality.conf\" (or modify the line to have the required value):\n\nenforcing = 1\n\nAdd the following line to \"/etc/pam.d/common-password\" (or modify the line to have the required value):\n\npassword requisite pam_pwquality.so retry=3\n\nNote: Ensure the value of \"retry\" is between \"1\" and \"3\".",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "enforcing",
+          "equals": [
+            "1"
+          ]
+        },
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-password"
+          ],
+          "pattern": "^\\s*password\\s+requisite\\s+pam_pwquality\\.so\\b(?!.*\\bretry=0*(0|[4-9]|[1-9][0-9]+)\\b)"
+        }
+      ]
+    },
+    {
+      "id": "SV-270706",
+      "gid": "V-270706",
+      "rid": "SV-270706r1068361_rule",
+      "stig_id": "UBTU-24-300017",
+      "gtitle": "SRG-OS-000480-GPOS-00226",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must enforce a delay of at least four seconds between logon prompts following a failed logon attempt.",
+      "description": "Limiting the number of logon attempts over a certain time interval reduces the chances that an unauthorized user may gain access to an account.\n\nThe delay option is set in microseconds.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces a delay of at least four seconds between logon prompts following a failed logon attempt with the following command:\n\n$ grep pam_faildelay /etc/pam.d/common-auth\nauth    required    pam_faildelay.so    delay=4000000\n\nIf the value for \"delay\" is not set to \"4000000\" or greater, the line is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce a delay of at least four seconds between logon prompts following a failed logon attempt.\n\nEdit the file \"/etc/pam.d/common-auth\" and set the parameter \"pam_faildelay\" to a value of \"4000000\" or greater:\n\nauth    required    pam_faildelay.so    delay=4000000",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-auth"
+          ],
+          "pattern": "^\\s*auth\\s+(\\[[^]]*\\]|\\S+)\\s+pam_faildelay\\.so\\b.*\\bdelay=0*([4-9][0-9]{6}|[1-9][0-9]{7,})\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270712",
+      "gid": "V-270712",
+      "rid": "SV-270712r1068363_rule",
+      "stig_id": "UBTU-24-300026",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence.",
+      "description": "A locally logged-on user who presses Ctrl-Alt-Delete, when at the console, can reboot the system. If accidentally pressed, as could happen in the case of a mixed OS environment, this can create the risk of short-term loss of availability of systems due to unintentional reboot.",
+      "check_text": "Verify Ubuntu 24.04 LTS is not configured to reboot the system when Ctrl-Alt-Delete is pressed with the following command:\n\n$ systemctl status ctrl-alt-del.target\no   ctrl-alt-del.target\n     Loaded: masked (Reason: Unit ctrl-alt-del.target is masked.)\n     Active: inactive (dead)\n\nIf the \"ctrl-alt-del.target\" is not masked, this is a finding.",
+      "fix_text": "Configure the system to disable the Ctrl-Alt-Delete sequence for the command line with the following commands:\n\n$ sudo systemctl disable ctrl-alt-del.target\n[...]\n\n$ sudo systemctl mask ctrl-alt-del.target\nCreated symlink /etc/systemd/system/ctrl-alt-del.target ? /dev/null.\n\nReload the daemon to take effect:\n\n$ sudo systemctl daemon-reload",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "service_masked",
+          "service": "ctrl-alt-del.target"
+        }
+      ]
+    },
+    {
+      "id": "SV-270713",
+      "gid": "V-270713",
+      "rid": "SV-270713r1066628_rule",
+      "stig_id": "UBTU-24-300027",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not have accounts configured with blank or null passwords.",
+      "description": "If an account has an empty password, anyone could log on and run commands with the privileges of that account. Accounts with empty passwords must never be used in operational environments.",
+      "check_text": "Check the \"/etc/shadow\" file for blank passwords with the following command:\n\n$ sudo awk -F: '!$2 {print $1}' /etc/shadow\n\nIf the command returns any results, this is a finding.",
+      "fix_text": "Configure all accounts on the system to have a password or lock the account with the following commands:\n\nPerform a password reset:\n$ sudo passwd [username]\n\nLock an account:\n$ sudo passwd -l [username]",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "blank_password",
+          "file": "/etc/shadow"
+        }
+      ]
+    },
+    {
       "id": "SV-270714",
       "gid": "V-270714",
       "rid": "SV-270714r1134808_rule",
@@ -707,6 +819,119 @@
             "/etc/pam.d/common-auth"
           ],
           "text": "nullok"
+        }
+      ]
+    },
+    {
+      "id": "SV-270720",
+      "gid": "V-270720",
+      "rid": "SV-270720r1066649_rule",
+      "stig_id": "UBTU-24-400000",
+      "gtitle": "SRG-OS-000104-GPOS-00051",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must uniquely identify interactive users.",
+      "description": "To ensure accountability and prevent unauthenticated access, organizational users must be identified and authenticated to prevent potential misuse and compromise of the system.\n\nOrganizational users include organizational employees or individuals the organization deems to have equivalent status of employees (e.g., contractors). Organizational users (and processes acting on behalf of users) must be uniquely identified and authenticated to all accesses, except for the following:\n\n1) Accesses explicitly identified and documented by the organization. Organizations document specific user actions that can be performed on the information system without identification or authentication; and\n\n2) Accesses that occur through authorized use of group authenticators without individual authentication. Organizations may require unique identification of individuals in group accounts (e.g., shared privilege accounts) or for detailed accountability of individual activity.",
+      "check_text": "Verify Ubuntu 24.04 LTS contains no duplicate User IDs (UIDs) for interactive users with the following command:\n\n$ awk -F \":\" 'list[$3]++{print $1, $3}' /etc/passwd\n\nIf output is produced and the accounts listed are interactive user accounts, this is a finding.",
+      "fix_text": "Edit the file \"/etc/passwd\" and provide each interactive user account that has a duplicate UID with a unique UID.",
+      "cci": [
+        "CCI-000764",
+        "CCI-000135",
+        "CCI-000804"
+      ],
+      "nist": [
+        "IA-2",
+        "AU-3 (1)",
+        "IA-8"
+      ],
+      "checks": [
+        {
+          "kind": "unique_uid",
+          "file": "/etc/passwd",
+          "shells": "/etc/shells"
+        }
+      ]
+    },
+    {
+      "id": "SV-270723",
+      "gid": "V-270723",
+      "rid": "SV-270723r1066658_rule",
+      "stig_id": "UBTU-24-400060",
+      "gtitle": "SRG-OS-000377-GPOS-00162",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must electronically verify Personal Identity Verification (PIV) credentials.",
+      "description": "The use of PIV credentials facilitates standardization and reduces the risk of unauthorized access.\n\nDOD has mandated the use of the common access card (CAC) to support identity management and personal authentication for systems covered under Homeland Security Presidential Directive (HSPD) 12, as well as making the CAC a primary component of layered protection for national security systems.",
+      "check_text": "Verify Ubuntu 24.04 LTS electronically verifies PIV credentials via certificate status checking with the following command:\n\n$ sudo grep use_pkcs11_module /etc/pam_pkcs11/pam_pkcs11.conf | awk '/pkcs11_module opensc {/,/}/' /etc/pam_pkcs11/pam_pkcs11.conf | grep cert_policy | grep ocsp_on\n\ncert_policy = ca,signature,ocsp_on;\n\nIf every returned \"cert_policy\" line is not set to \"ocsp_on\", or the line is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to do certificate status checking for multifactor authentication.\n\nModify all of the \"cert_policy\" lines in \"/etc/pam_pkcs11/pam_pkcs11.conf\" to include \"ocsp_on\".",
+      "cci": [
+        "CCI-001954"
+      ],
+      "nist": [
+        "IA-2 (12)"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "block": "^\\s*pkcs11_module\\s+opensc\\s*\\{",
+          "pattern": "^\\s*cert_policy\\s*=.*\\bocsp_on\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270724",
+      "gid": "V-270724",
+      "rid": "SV-270724r1066661_rule",
+      "stig_id": "UBTU-24-400110",
+      "gtitle": "SRG-OS-000109-GPOS-00056",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must prevent direct login to the root account.",
+      "description": "To ensure individual accountability and prevent unauthorized access, organizational users must be individually identified and authenticated.\n\nA group authenticator is a generic account used by multiple individuals. Use of a group authenticator alone does not uniquely identify individual users. Examples of the group authenticator are the Unix OS \"root\" user account, the Windows \"Administrator\" account, the \"sa\" account, or a \"helpdesk\" account.\n\nFor example, the Unix and Windows operating systems offer a \"switch user\" capability allowing users to authenticate with their individual credentials and, when needed, switch to the administrator role. This method provides for unique individual authentication prior to using a group authenticator.\n\nUsers (and any processes acting on behalf of users) need to be uniquely identified and authenticated for all accesses other than those accesses explicitly identified and documented by the organization, which outlines specific user actions that can be performed on Ubuntu 24.04 LTS without identification or authentication.\n\nRequiring individuals to be authenticated with an individual authenticator prior to using a group authenticator allows for traceability of actions, as well as adding an additional level of protection of the actions that can be taken with group account knowledge.",
+      "check_text": "Verify Ubuntu 24.04 LTS prevents direct logins to the root account with the following command:\n\n$ sudo passwd -S root\nroot L 04/08/2024 0 99999 7 -1\n\nIf the output does not contain \"L\" in the second field to indicate the account is locked, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to prevent direct logins to the root account by performing the following operations:\n\n$ sudo passwd -l root",
+      "cci": [
+        "CCI-000770",
+        "CCI-004045"
+      ],
+      "nist": [
+        "IA-2 (5)"
+      ],
+      "checks": [
+        {
+          "kind": "account_locked",
+          "user": "root"
+        }
+      ]
+    },
+    {
+      "id": "SV-270725",
+      "gid": "V-270725",
+      "rid": "SV-270725r1101789_rule",
+      "stig_id": "UBTU-24-400220",
+      "gtitle": "SRG-OS-000073-GPOS-00041",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must store only encrypted representations of passwords.",
+      "description": "Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. If the information system or application allows the user to consecutively reuse their password when that password has exceeded its defined lifetime, the end result is a password that is not changed per policy requirements.",
+      "check_text": "Verify the Ubuntu operating system stores only encrypted representations of passwords with the following command:\n\n$ grep pam_unix.so /etc/pam.d/common-password\npassword [success=1 default=ignore] pam_unix.so obscure sha512 shadow rounds=100000\n\nIf \"sha512\" is missing from the \"pam_unix.so\" line, or if the \"rounds\" is set to less than 100000, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to store encrypted representations of passwords.\n\nAdd or modify the \"sha512\" parameter value to the following line in \"/etc/pam.d/common-password\" file:\n\npassword [success=1 default=ignore] pam_unix.so obscure sha512 shadow rounds=100000",
+      "cci": [
+        "CCI-000803",
+        "CCI-000196",
+        "CCI-004062"
+      ],
+      "nist": [
+        "IA-7",
+        "IA-5 (1) (c)",
+        "IA-5 (1) (d)"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-password"
+          ],
+          "pattern": "^\\s*password\\s+(\\[[^]]*\\]|\\S+)\\s+pam_unix\\.so\\b(?=.*\\bsha512\\b).*\\brounds=0*[1-9][0-9]{5,}\\b"
         }
       ]
     }
