@@ -1047,6 +1047,337 @@
           "text": "nullok"
         }
       ]
+    },
+    {
+      "id": "SV-270726",
+      "gid": "V-270726",
+      "rid": "SV-270726r1066667_rule",
+      "stig_id": "UBTU-24-400260",
+      "gtitle": "SRG-OS-000069-GPOS-00037",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one uppercase character be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.\n\nPassword complexity is one factor of several that determines how long it takes to crack a password. The more complex the password, the greater the number of possible combinations that need to be tested before the password is compromised.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces password complexity by requiring that at least one uppercase character be used with the following command:\n\n$ grep -i \"ucredit\" /etc/security/pwquality.conf\nucredit=-1\n\nIf the \"ucredit\" parameter is greater than \"-1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce password complexity by requiring that at least one uppercase character be used.\n\nAdd or update the \"/etc/security/pwquality.conf\" file to contain the \"ucredit\" parameter:\n\nucredit=-1",
+      "cci": [
+        "CCI-000192",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (a)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "ucredit",
+          "max": -1
+        }
+      ]
+    },
+    {
+      "id": "SV-270727",
+      "gid": "V-270727",
+      "rid": "SV-270727r1066670_rule",
+      "stig_id": "UBTU-24-400270",
+      "gtitle": "SRG-OS-000070-GPOS-00038",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one lowercase character be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.\n\nPassword complexity is one factor of several that determines how long it takes to crack a password. The more complex the password, the greater the number of possible combinations that need to be tested before the password is compromised.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces password complexity by requiring that at least one lowercase character be used with the following command:\n\n$ grep -i \"lcredit\" /etc/security/pwquality.conf\nlcredit=-1\n\nIf the \"lcredit\" parameter is greater than \"-1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce password complexity by requiring that at least one lowercase character be used.\n\nAdd or update the \"/etc/security/pwquality.conf\" file to contain the \"lcredit\" parameter:\n\nlcredit=-1",
+      "cci": [
+        "CCI-000193",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (a)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "lcredit",
+          "max": -1
+        }
+      ]
+    },
+    {
+      "id": "SV-270728",
+      "gid": "V-270728",
+      "rid": "SV-270728r1066673_rule",
+      "stig_id": "UBTU-24-400280",
+      "gtitle": "SRG-OS-000071-GPOS-00039",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one numeric character be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.\n\nPassword complexity is one factor of several that determines how long it takes to crack a password. The more complex the password, the greater the number of possible combinations that need to be tested before the password is compromised.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces password complexity by requiring that at least one numeric character be used.\n\nDetermine if the field \"dcredit\" is set in the \"/etc/security/pwquality.conf\" file with the following command:\n\n$ grep -i \"dcredit\" /etc/security/pwquality.conf\ndcredit=-1\n\nIf the \"dcredit\" parameter is greater than \"-1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce password complexity by requiring that at least one numeric character be used.\n\nAdd or update the \"/etc/security/pwquality.conf\" file to contain the \"dcredit\" parameter:\n\ndcredit=-1",
+      "cci": [
+        "CCI-000194",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (a)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "dcredit",
+          "max": -1
+        }
+      ]
+    },
+    {
+      "id": "SV-270729",
+      "gid": "V-270729",
+      "rid": "SV-270729r1066676_rule",
+      "stig_id": "UBTU-24-400290",
+      "gtitle": "SRG-OS-000072-GPOS-00040",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must require the change of at least eight characters when passwords are changed.",
+      "description": "If Ubuntu 24.04 LTS allows the user to consecutively reuse extensive portions of passwords, this increases the chances of password compromise by increasing the window of opportunity for attempts at guessing and brute-force attacks.\n\nThe number of changed characters refers to the number of changes required with respect to the total number of positions in the current password. In other words, characters may be the same within the two passwords; however, the positions of the like characters must be different.\n\nIf the password length is an odd number, then number of changed characters must be rounded up. For example, a password length of 15 characters must require the change of at least eight characters.",
+      "check_text": "Verify Ubuntu 24.04 LTS requires the change of at least eight characters when passwords are changed with the following command:\n\n$ grep -i \"difok\" /etc/security/pwquality.conf\ndifok=8\n\nIf the \"difok\" parameter is less than \"8\" or is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to require the change of at least eight characters when passwords are changed.\n\nAdd or update the \"/etc/security/pwquality.conf\" file to include the \"difok=8\" parameter:\n\ndifok=8",
+      "cci": [
+        "CCI-000195",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (b)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "difok",
+          "min": 8
+        }
+      ]
+    },
+    {
+      "id": "SV-270730",
+      "gid": "V-270730",
+      "rid": "SV-270730r1066679_rule",
+      "stig_id": "UBTU-24-400300",
+      "gtitle": "SRG-OS-000075-GPOS-00043",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce 24 hours/1 day as the minimum password lifetime. Passwords for new users must have a 24 hours/1 day minimum password lifetime restriction.",
+      "description": "Enforcing a minimum password lifetime helps to prevent repeated password changes to defeat the password reuse or history enforcement requirement. If users are allowed to immediately and continually change their password, then the password could be repeatedly changed in a short period of time to defeat the organization's policy regarding password reuse.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces a 24 hours/1 day minimum password lifetime for new user accounts with the following command:\n\n$ grep -i ^PASS_MIN_DAYS /etc/login.defs\nPASS_MIN_DAYS    1\n\nIf the \"PASS_MIN_DAYS\" parameter value is less than \"1\" or is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce a 24 hours/1 day minimum password lifetime.\n\nAdd or modify the following line in the \"/etc/login.defs\" file:\n\nPASS_MIN_DAYS    1",
+      "cci": [
+        "CCI-000198",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (d)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/login.defs"
+          ],
+          "key": "PASS_MIN_DAYS",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "SV-270731",
+      "gid": "V-270731",
+      "rid": "SV-270731r1066682_rule",
+      "stig_id": "UBTU-24-400310",
+      "gtitle": "SRG-OS-000076-GPOS-00044",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce a 60-day maximum password lifetime restriction. Passwords for new users must have a 60-day maximum password lifetime restriction.",
+      "description": "Any password, no matter how complex, can eventually be cracked. Therefore, passwords need to be changed periodically. If Ubuntu 24.04 LTS does not limit the lifetime of passwords and force users to change their passwords, there is the risk that Ubuntu 24.04 LTS passwords could be compromised.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces a 60-day maximum password lifetime for new user accounts with the following command:\n\n$ grep -i ^PASS_MAX_DAYS /etc/login.defs\nPASS_MAX_DAYS    60\n\nIf the \"PASS_MAX_DAYS\" parameter value is less than \"60\" or is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce a 60-day maximum password lifetime.\n\nAdd or modify the following line in the \"/etc/login.defs\" file:\n\nPASS_MAX_DAYS    60",
+      "cci": [
+        "CCI-000199",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (d)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/login.defs"
+          ],
+          "key": "PASS_MAX_DAYS",
+          "min": 1,
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "SV-270732",
+      "gid": "V-270732",
+      "rid": "SV-270732r1066685_rule",
+      "stig_id": "UBTU-24-400320",
+      "gtitle": "SRG-OS-000078-GPOS-00046",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce a minimum 15-character password length.",
+      "description": "The shorter the password, the lower the number of possible combinations that need to be tested before the password is compromised.\n\nPassword complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. Password length is one factor of several that helps to determine strength and how long it takes to crack a password. Use of more characters in a password helps to exponentially increase the time and/or resources required to compromise the password.",
+      "check_text": "Verify the pwquality configuration file enforces a minimum 15-character password length with the following command:\n\n$ grep -i minlen /etc/security/pwquality.conf\nminlen=15\n\nIf \"minlen\" parameter value is not \"15\" or higher, is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce a minimum 15-character password length.\n\nAdd or modify the \"minlen\" parameter value to the \"/etc/security/pwquality.conf\" file:\n\nminlen=15",
+      "cci": [
+        "CCI-000205",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (a)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "minlen",
+          "min": 15
+        }
+      ]
+    },
+    {
+      "id": "SV-270733",
+      "gid": "V-270733",
+      "rid": "SV-270733r1066688_rule",
+      "stig_id": "UBTU-24-400330",
+      "gtitle": "SRG-OS-000266-GPOS-00101",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must enforce password complexity by requiring that at least one special character be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity or strength is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks.\n\nPassword complexity is one factor in determining how long it takes to crack a password. The more complex the password, the greater the number of possible combinations that need to be tested before the password is compromised.\n\nSpecial characters are those characters that are not alphanumeric. Examples include: ~ ! @ # $ % ^ *.",
+      "check_text": "Determine if the field \"ocredit\" is set in the \"/etc/security/pwquality.conf\" file with the following command:\n\n$ grep -i \"ocredit\" /etc/security/pwquality.conf\nocredit=-1\n\nIf the \"ocredit\" parameter is greater than \"-1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce password complexity by requiring that at least one special character be used.\n\nAdd or update the following line in the \"/etc/security/pwquality.conf\" file to include the \"ocredit=-1\" parameter:\n\nocredit=-1",
+      "cci": [
+        "CCI-001619",
+        "CCI-004066",
+        "CCI-004065"
+      ],
+      "nist": [
+        "IA-5 (1) (a)",
+        "IA-5 (1) (h)",
+        "IA-5 (1) (g)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "ocredit",
+          "max": -1
+        }
+      ]
+    },
+    {
+      "id": "SV-270735",
+      "gid": "V-270735",
+      "rid": "SV-270735r1066694_rule",
+      "stig_id": "UBTU-24-400360",
+      "gtitle": "SRG-OS-000066-GPOS-00034",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS, for PKI-based authentication, SSSD must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.",
+      "description": "Without path validation, an informed trust decision by the relying party cannot be made when presented with any certificate not already explicitly trusted.\n\nA trust anchor is an authoritative entity represented via a public key and associated data. It is used in the context of public key infrastructures, X.509 digital certificates, and DNSSEC.\n\nWhen there is a chain of trust, usually the top entity to be trusted becomes the trust anchor; it can be, for example, a certification authority (CA). A certification path starts with the subject certificate and proceeds through a number of intermediate certificates up to a trusted root certificate, typically issued by a trusted CA.\n\nThis requirement verifies that a certification path to an accepted trust anchor is used for certificate validation and that the path includes status information. Path validation is necessary for a relying party to make an informed trust decision when presented with any certificate not already explicitly trusted. Status information for certification paths includes certificate revocation lists or online certificate status protocol responses. Validation of the certificate status information is out of scope for this requirement.",
+      "check_text": "Verify Ubuntu 24.04 LTS, for PKI-based authentication, has valid certificates by constructing a certification path to an accepted trust anchor.\n\nEnsure the pam service is listed under [sssd] with the following command:\n\n$ sudo grep -A 1 '^\\[sssd\\]' /etc/sssd/sssd.conf\n[sssd]\nservices = nss,pam,ssh\n\nIf \"pam\" is not listed in services, this is a finding.\n\nAdditionally, ensure the pam service is set to use pam for smart card authentication in the [pam] section of /etc/sssd/sssd.conf with the following command:\n\n$ sudo grep -A 1 '^\\[pam]' /etc/sssd/sssd.conf\n[pam]\npam_cert_auth = True\n\nIf \"pam_cert_auth = True\" is not returned, this is a finding.\n\nEnsure \"ca\" is enabled in \"certificate_verification\" with the following command:\n\n$ sudo grep certificate_verification /etc/sssd/sssd.conf\ncertificate_verification = ca_cert,ocsp\n\nIf \"certificate_verification\" is not set to \"ca\" or the line is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS, for PKI-based authentication, to validate certificates by constructing a certification path to an accepted trust anchor.\n\nAdd or update the /etc/sssd/sssd.conf so that the following entries are in the correct sections of the file:\n\n$ sudo vi /etc/sssd/sssd.conf\n\n[sssd]\nservices = nss,pam,ssh\nconfig_file_version = 2\n\n[pam]\npam_cert_auth = True\n\n[domain/example.com]\nldap_user_certificate = usercertificate;binary\ncertificate_verification = ca_cert,ocsp\nca_cert = /etc/ssl/certs/ca-certificates.crt",
+      "cci": [
+        "CCI-000185",
+        "CCI-001991",
+        "CCI-004909"
+      ],
+      "nist": [
+        "IA-5 (2) (a)",
+        "IA-5 (2) (b) (1)",
+        "IA-5 (2) (d)",
+        "SC-17 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/sssd/sssd.conf"
+          ],
+          "pattern": "^\\s*services\\s*=.*\\bpam\\b"
+        },
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/sssd/sssd.conf"
+          ],
+          "pattern": "(?i)^\\s*pam_cert_auth\\s*=\\s*true\\s*$"
+        },
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/sssd/sssd.conf"
+          ],
+          "pattern": "^\\s*certificate_verification\\s*=.*\\bca_cert\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270736",
+      "gid": "V-270736",
+      "rid": "SV-270736r1066697_rule",
+      "stig_id": "UBTU-24-400370",
+      "gtitle": "SRG-OS-000068-GPOS-00036",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must map the authenticated identity to the user or group account for PKI-based authentication.",
+      "description": "Without mapping the certificate used to authenticate to the user account, the ability to determine the identity of the individual user or group will not be available for forensic analysis.",
+      "check_text": "Verify that authenticated certificates are mapped to the appropriate user group in the \"/etc/sssd/sssd.conf\" file with the following command:\n\n$ grep -i ldap_user_certificate /etc/sssd/sssd.conf\nldap_user_certificate=userCertificate;binary",
+      "fix_text": "Configure sssd to map authenticated certificates to the appropriate user group by adding the following line to the \"/etc/sssd/sssd.conf\" file:\n\nldap_user_certificate=userCertificate;binary",
+      "cci": [
+        "CCI-000187"
+      ],
+      "nist": [
+        "IA-5 (2) (c)",
+        "IA-5 (2) (a) (2)"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/sssd/sssd.conf"
+          ],
+          "pattern": "(?i)^\\s*ldap_user_certificate\\s*=\\s*usercertificate;binary\\s*$"
+        }
+      ]
     }
   ]
 }
