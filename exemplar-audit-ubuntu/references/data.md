@@ -131,7 +131,7 @@ Host names are not resolved, so the check makes no network request.
 |---|---|
 | `rules` | Audit rules in `auditctl` syntax, such as `-w /etc/passwd -p wa -k identity` |
 
-Runs `auditctl -l` once per run. A finding for each rule that no loaded rule covers. A loaded rule covers a required one when both have the same `-a` action, `-w` path, and `-F` and `-C` conditions, the loaded `-p` letters include the required ones, and the loaded `-S` syscalls include the required ones; `-S all`, or no `-S`, includes every syscall. Keys (`-k` and `-F key=`) are ignored, as the check texts allow. Loaded rules that differ only in syscalls count as one, so a rule split over several lines still covers. The unset login ID matches whether it is written `-1`, `4294967295`, or `unset`. On a 32-bit machine, rules with `-F arch=b64` are skipped, as the check texts' notes allow.
+Runs `auditctl -l` once per run. A finding for each rule that no loaded rule covers. A loaded rule covers a required one when both have the same `-a` action, `-w` path, and `-F` and `-C` conditions, the loaded `-p` letters include the required ones, and the loaded `-S` syscalls include the required ones; `-S all`, or no `-S`, includes every syscall. Keys (`-k` and `-F key=`) are ignored, as the check texts allow. Loaded rules that differ only in syscalls count as one, so a rule split over several lines still covers. The unset login ID matches whether it is written `-1`, `4294967295`, or `unset`. A `-w` path matches with or without a trailing slash, as `/etc/cron.d` and `/etc/cron.d/` name the same directory. On a 32-bit machine, rules with `-F arch=b64` are skipped, as the check texts' notes allow.
 
 `auditctl -l` needs root and the kernel audit system; without them the check is an error. A rule that does not parse stops the run with exit 7.
 
@@ -384,6 +384,12 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270807 | UBTU-24-900510 | medium | | `audit_rule` `-w /etc/sudoers -p wa` |
 | SV-270808 | UBTU-24-900520 | medium | | `audit_rule` `-w /etc/sudoers.d -p wa` |
 | SV-270809 | UBTU-24-900540 | medium | | `audit_rule` unlink, unlinkat, rename, renameat, and rmdir, b32 and b64 |
+| SV-270810 | UBTU-24-900590 | medium | | `audit_rule` `-w /var/log/wtmp -p wa` |
+| SV-270811 | UBTU-24-900600 | medium | | `audit_rule` `-w /var/run/utmp -p wa` |
+| SV-270812 | UBTU-24-900610 | medium | | `audit_rule` `-w /var/log/btmp -p wa` |
+| SV-270813 | UBTU-24-900730 | medium | | `audit_rule` `-w /sbin/modprobe -p x` |
+| SV-270814 | UBTU-24-900740 | medium | | `audit_rule` `-w /bin/kmod -p x` |
+| SV-270815 | UBTU-24-900750 | medium | | `audit_rule` `-w /usr/sbin/fdisk -p x` |
 | SV-270822 | UBTU-24-901240 | medium | | `file_owner` root on the audit tools in /sbin |
 | SV-270823 | UBTU-24-901250 | medium | | `file_group` root on the audit tools in /sbin |
 | SV-270824 | UBTU-24-901260 | medium | | `file_mode` `7755` on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
@@ -394,6 +400,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270829 | UBTU-24-901350 | medium | | `setting` `log_group` root in /etc/audit/auditd.conf; `setting` `log_file` /var/log/audit/audit.log when set; `file_group` root on /var/log/audit/* |
 | SV-270830 | UBTU-24-901380 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0750` on /var/log/audit |
 | SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
+| SV-274870 | UBTU-24-200270 | medium | | `audit_rule` `-w /etc/cron.d -p wa` and `-w /var/spool/cron -p wa` |
 | SV-274871 | UBTU-24-200043 | medium | gnome-shell | `gsettings` screensaver `picture-uri` not writable |
 | SV-274872 | UBTU-24-200041 | medium | gnome-shell | `gsettings` media-handling `autorun-never` not writable |
 | SV-274873 | UBTU-24-200042 | medium | gnome-shell | `gsettings` smartcard `removal-action` not writable |
@@ -511,6 +518,10 @@ SV-270678, SV-270711, SV-274871, SV-274872, and SV-274873 require gnome-shell. T
 
 SV-270749 and SV-270772 do not require a saved value; a saved value that is not 1, or not 2, is a finding. SV-270753 requires `net.ipv4.tcp_syncookies` to be saved as 1, because its check text calls a missing or commented-out line a finding. Each reads the files its check text lists. On Ubuntu 24.04, `/lib` links to `/usr/lib`, so SV-270749 and SV-270753 read the same `sysctl.d` files twice and report a wrong value in them twice.
 
+### 4.25 Audit watch paths
+
+SV-270810 to SV-270815 and SV-274870 require the watch path in the check text's example, such as `/sbin/modprobe`. The check text's `grep` would also accept a rule that only contains the path, such as `-w /usr/sbin/modprobe`, or any rule that mentions `kmod` or `fdisk`; this skill requires the example's path and permissions. SV-274870's fix text writes `/etc/cron.d/` and `/var/spool/cron/` with a trailing slash, which `audit_rule` matches (section 3.9).
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -584,6 +595,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270810 to SV-270815, SV-274870 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
 | SV-270823 | Each audit tool group-owned by root | Each audit tool owned by root, the user, not the group | Group-owned by root |
 | SV-270824 | `find … -perm /022 -type d` | `find -L`, following links | Links are not followed (section 3.10) |

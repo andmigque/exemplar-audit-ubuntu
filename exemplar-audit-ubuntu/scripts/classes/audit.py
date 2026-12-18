@@ -65,7 +65,8 @@ class AuditRuleCheck:
 
         Returns:
             The rule's action, watch path, permissions, syscalls, and
-            conditions. Unset login IDs are written -1.
+            conditions. Unset login IDs are written -1, and a watch
+            path loses any trailing slash, so /etc/cron.d/ is /etc/cron.d.
 
         Raises:
             ValueError: If an option has no value, a -F condition has no
@@ -77,6 +78,8 @@ class AuditRuleCheck:
         (['always', 'exit'], ['chmod', 'fchmod'], ['arch=b64', 'auid!=-1'])
         >>> AuditRuleCheck.parse("-w /etc/passwd -p wa -k identity").watch
         '/etc/passwd'
+        >>> AuditRuleCheck.parse("-w /etc/cron.d/ -p wa").watch
+        '/etc/cron.d'
         """
         words = rule.split()
         if len(words) % 2:
@@ -100,11 +103,30 @@ class AuditRuleCheck:
         syscalls = {name for names in parts["-S"] for name in names.split(",")}
         return AuditRuleRecord(
             action=frozenset(word for words in parts["-a"] for word in words.split(",")),
-            watch=" ".join(parts["-w"]),
+            watch=AuditRuleCheck._unslashed(" ".join(parts["-w"])),
             permissions=frozenset("".join(parts["-p"])),
             syscalls=frozenset(syscalls or {"all"}),
             fields=frozenset(conditions),
         )
+
+    # Private because parse() is the only caller; it normalizes one watch path.
+    @staticmethod
+    def _unslashed(path: str) -> str:
+        """Return a watch path without trailing slashes, as the directory it names.
+
+        Args:
+            path: A -w path, or empty for a rule with none.
+
+        Returns:
+            The path without trailing slashes; / and empty stay as they are.
+
+        Raises:
+            Nothing.
+
+        >>> AuditRuleCheck._unslashed("/var/spool/cron//"), AuditRuleCheck._unslashed("/")
+        ('/var/spool/cron', '/')
+        """
+        return path[:1] + path[1:].rstrip("/")
 
     # Private because run() is the only reader; the rules are listed once per run.
     @staticmethod
