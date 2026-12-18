@@ -286,6 +286,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270675 | UBTU-24-102000 | high | | `file_contains` `password_pbkdf2 root grub.pbkdf2.` in /boot/grub/grub.cfg |
 | SV-270676 | UBTU-24-102010 | medium | | `file_lines` `audit=1` on every `GRUB_CMDLINE_LINUX` line of /etc/default/grub and every `linux` line of /boot/grub/grub.cfg |
 | SV-270677 | UBTU-24-200000 | low | | `file_lines` `maxlogins` 10 or less in /etc/security/limits.conf and /etc/security/limits.d/*.conf |
+| SV-270678 | UBTU-24-200020 | medium | gnome-shell | `gsettings` screensaver `lock-enabled` true, `lock-delay` at most 0, session `idle-delay` at most 600 |
 | SV-270679 | UBTU-24-200040 | medium | gnome-shell | `file_contains` the `automount-open` lock in /etc/dconf/db/*.d/locks |
 | SV-270680 | UBTU-24-200060 | medium | | `file_lines` `TMOUT` set and not 0 in /etc/bash.bashrc and /etc/profile.d/* |
 | SV-270681 | UBTU-24-200090 | medium | | `file_contains` `auth.*`, `authpriv.*`, and `daemon.*` in /etc/rsyslog.* |
@@ -304,6 +305,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270705 | UBTU-24-300016 | medium | | `setting` `enforcing` 1 in /etc/security/pwquality.conf; `file_contains` a `password requisite pam_pwquality.so` line in /etc/pam.d/common-password whose `retry` is not 0 or above 3 |
 | SV-270706 | UBTU-24-300017 | low | | `file_contains` an `auth` line for `pam_faildelay.so` with `delay` 4000000 or more in /etc/pam.d/common-auth |
 | SV-270707 | UBTU-24-300021 | medium | | `file_lacks` `!authenticate` in /etc/sudoers and /etc/sudoers.d |
+| SV-270711 | UBTU-24-300025 | high | gnome-shell | `gsettings` media-keys `logout` equals `['']` |
 | SV-270712 | UBTU-24-300026 | high | | `service_masked` ctrl-alt-del.target |
 | SV-270713 | UBTU-24-300027 | high | | `blank_password` /etc/shadow |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
@@ -333,8 +335,10 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270744 | UBTU-24-600030 | high | | `kernel_parameter` crypto.fips_enabled 1 |
 | SV-270745 | UBTU-24-600060 | medium | | `certificate_subject` `CN=DoD Root CA` in /etc/ssl/certs |
 | SV-270747 | UBTU-24-600090 | medium | | `partitions_encrypted` /etc/crypttab, skipping /boot and /boot/efi |
+| SV-270749 | UBTU-24-600140 | low |  | `kernel_parameter` kernel.dmesg_restrict 1; `setting` every saved value 1 in the sysctl folders and /etc/sysctl.conf |
 | SV-270751 | UBTU-24-600160 | low | | `file_contains` a `server` line, and `file_lines` `maxpoll` 16 or less on every `server` and `pool` line, in /etc/chrony* |
 | SV-270752 | UBTU-24-600180 | low | | `setting` makestep `1 -1` in /etc/chrony/chrony.conf |
+| SV-270753 | UBTU-24-600190 | medium |  | `kernel_parameter` net.ipv4.tcp_syncookies 1; `setting` saved as 1 in the sysctl `*.conf` files and /etc/sysctl.conf |
 | SV-270754 | UBTU-24-600200 | medium | | `ufw_active`; `ufw_rate_limit` /etc/ufw/user.rules and /etc/ufw/user6.rules |
 | SV-270756 | UBTU-24-700010 | medium | | `file_mode` files under /var/log at most 7640, except `*[bw]tmp`, `*lastlog`, `history.log`, and `eipp.log.xz` |
 | SV-270757 | UBTU-24-700020 | medium | | `file_mode` directories under /run/log/journal and /var/log/journal at most 2640, files at most 0640 |
@@ -347,6 +351,7 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270764 | UBTU-24-700090 | medium | | `file_owner` files under /run/log/journal and /var/log/journal root |
 | SV-270765 | UBTU-24-700100 | medium | | `file_group` /var/log syslog |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
+| SV-270772 | UBTU-24-700310 | medium |  | `kernel_parameter` kernel.randomize_va_space 2; `setting` no saved value but 2 in /etc/sysctl.conf and /etc/sysctl.d |
 | SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
 | SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
 | SV-270790 | UBTU-24-900190 | medium | | `audit_rule` /usr/bin/chsh execution |
@@ -379,6 +384,9 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270829 | UBTU-24-901350 | medium | | `setting` `log_group` root in /etc/audit/auditd.conf; `setting` `log_file` /var/log/audit/audit.log when set; `file_group` root on /var/log/audit/* |
 | SV-270830 | UBTU-24-901380 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0750` on /var/log/audit |
 | SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
+| SV-274871 | UBTU-24-200043 | medium | gnome-shell | `gsettings` screensaver `picture-uri` not writable |
+| SV-274872 | UBTU-24-200041 | medium | gnome-shell | `gsettings` media-handling `autorun-never` not writable |
+| SV-274873 | UBTU-24-200042 | medium | gnome-shell | `gsettings` smartcard `removal-action` not writable |
 
 ### 4.1 Applicability
 
@@ -487,6 +495,12 @@ SV-270826's check text exempts directories that are "Set Group ID up on executio
 
 SV-270756's `find -perm /137` reports a file with any bit outside 7640, so `max` is `7640`: the setuid, setgid, and sticky bits pass, as they do for `find`. Its note also excludes the history and `eipp.log.xz` files; this skill excludes `history.log` and `eipp.log.xz` by name, as MITRE's code does. SV-270757's directories may have up to 2640 and its files up to 0640, as its check text says, so the 2755 journal directories systemd creates are findings. SV-270758's check text says journalctl must be 740; this skill reads that as at most 0740, as MITRE's code does, so 0700 passes. A journal folder that does not exist is skipped, as `find` skips it.
 
+### 4.24 GNOME and kernel settings
+
+SV-270678, SV-270711, SV-274871, SV-274872, and SV-274873 require gnome-shell. Their check texts make them not applicable without a graphical user interface, and SV-270711's title applies it only when one is installed. SV-270678 follows its check text literally: an `idle-delay` of 0, which never locks, is not greater than 600 and passes. SV-274872's check text lets the ISSO document a writable `autorun-never` as an operational requirement. This skill reports the writable key as a finding, and the person who reads the audit decides whether it is documented.
+
+SV-270749 and SV-270772 do not require a saved value; a saved value that is not 1, or not 2, is a finding. SV-270753 requires `net.ipv4.tcp_syncookies` to be saved as 1, because its check text calls a missing or commented-out line a finding. Each reads the files its check text lists. On Ubuntu 24.04, `/lib` links to `/usr/lib`, so SV-270749 and SV-270753 read the same `sysctl.d` files twice and report a wrong value in them twice.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -507,6 +521,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270672 | `opensc-pkcs11` installed | `opensc` installed, and not applicable unless the `smart_card_enabled` input is set | `opensc-pkcs11` installed |
 | SV-270676 | `audit=1` on every GRUB command line and `linux` line | Not applicable in containers | Every line (section 4.16) |
 | SV-270677 | `maxlogins` 10 or less | Not applicable in containers; requires a `* hard maxlogins 10` line | Every line 10 or less, any domain and type |
+| SV-270678 | `lock-enabled` true, `lock-delay` 0, `idle-delay` at most 600 | Only `idle-delay` at most the `system_inactivity_timeout` input; not applicable in containers | All three |
 | SV-270679 | The lock in the profile's database | Not applicable in containers; requires gnome-shell or `/usr/bin/gnome-shell` | The lock in any database (section 4.15) |
 | SV-270680 | `TMOUT` set and not 0 | Not applicable in containers; also at most the `system_activity_timeout` input, 600 | Set and not 0 |
 | SV-270681 | `auth.*`, `authpriv.*`, and `daemon.*` logged | Not applicable in containers without openssh-server | All three |
@@ -519,6 +534,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270705 | `enforcing = 1`, and a `password requisite pam_pwquality.so` line whose `retry` is not 0 or above 3 | libpam-pwquality installed, `enforcing` 1, and the line exactly `password requisite pam_pwquality.so retry=3` | `enforcing` 1, and a line with `retry` 1 to 3 or unset (section 4.9) |
 | SV-270706 | `pam_faildelay` `delay` 4000000 or more | An `auth required` line with `delay` equal to the `login_prompt_delay` input, 4 seconds (4000000) by default | Any `auth` line for `pam_faildelay.so` with `delay` 4000000 or more |
 | SV-270707 | `egrep -iR '!authenticate'` in `/etc/sudoers` and `/etc/sudoers.d/` | `!authenticate` in the `Defaults` of the `sudoers_config_files` input; not applicable in containers without sudo | Any line, comments included, any letter case |
+| SV-270711 | `gsettings get` of `logout` is `['']` | Not applicable without Xorg; greps `/etc/dconf/db/local.d/` for `logout=''` | `gsettings`, requiring gnome-shell |
 | SV-270712 | `ctrl-alt-del.target` masked | The unit not enabled and not running | `systemctl is-enabled` reports `masked` |
 | SV-270713 | `awk -F: '!$2 {print $1}' /etc/shadow` prints nothing | The same, less the accounts in the `users_allowed_blank_passwords` input, empty by default | Every account; no exceptions |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
@@ -545,6 +561,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270746 | An active kdump-tools service is a finding unless documented | kdump-tools not enabled, not running, and masked | In `config/review.json` (section 4.4) |
 | SV-270747 | Every partition but boot ones listed in `/etc/crypttab` | Every device `blkid` lists is `crypto_LUKS`, except `/dev/mapper` devices and the `luks_exceptions` input; not applicable with the `data_at_rest_exempt` input | Partitions compared with `/etc/crypttab` (section 4.12) |
 | SV-270748 | The sudo group holds only users who need it | The sudo group's members include the `sudo_accounts` input, or it has none | In `config/review.json` (section 4.4) |
+| SV-270749, SV-270753, SV-270772 | `sysctl` and the saved values in the files the check text lists | Not applicable in containers; reads `systemd-sysctl --cat-config` and requires a saved line with the value | The running value, and the saved values in the listed files (section 4.24) |
 | SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.19) |
 | SV-270752 | `makestep 1 -1` in `chrony.conf` | The same, and `timedatectl` reports NTP active and the clock synchronized | `makestep` only |
 | SV-270754 | Every listening port has `LIMIT` or `DENY`, and ufw is active | Skipped as a manual review | ufw active, and a rule for each listening TCP port (section 4.13) |
@@ -563,6 +580,8 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270830 | The directory of `log_file`, mode 0750 or less | The directory of `log_file` | /var/log/audit (section 4.21) |
 | SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
 | SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.20) |
+| SV-274871 | `gsettings writable` of `picture-uri` is false | Not applicable in containers; requires `picture-uri=''` and its lock in the `local` database files | `gsettings writable` |
+| SV-274872, SV-274873 | `gsettings writable` of the key is false | Not applicable in containers; requires the lock in `/etc/dconf/db/local.d/locks/00-security-settings-lock` | `gsettings writable` |
 
 MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
