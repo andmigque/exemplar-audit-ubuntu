@@ -1,4 +1,4 @@
-"""Kinds of check that ask systemctl: service_enabled and service_active."""
+"""Kinds of check that ask systemctl: service_enabled, service_active, and service_masked."""
 
 from __future__ import annotations
 
@@ -45,6 +45,25 @@ class ServiceActiveCheck:
                 when systemd is not running.
         """
         return ServiceState.require("is-active", check["service"], "active")
+
+
+class ServiceMaskedCheck:
+    """Require systemctl is-enabled to report masked."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record when the unit is not masked.
+
+        Args:
+            check: A service_masked check: service.
+
+        Returns:
+            Empty when masked; else one record with what systemctl reported.
+
+        Raises:
+            CheckError: If systemctl is missing or reports nothing.
+        """
+        return ServiceState.require("is-enabled", check["service"], "masked")
 
 
 class ServiceState:

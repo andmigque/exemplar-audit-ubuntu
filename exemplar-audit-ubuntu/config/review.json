@@ -27,6 +27,65 @@
       "reason": "The check applies to temporary accounts. Nothing on the machine marks an account as temporary; the administrator knows which accounts are."
     },
     {
+      "id": "SV-270719",
+      "gid": "V-270719",
+      "rid": "SV-270719r1067172_rule",
+      "stig_id": "UBTU-24-300041",
+      "gtitle": "SRG-OS-000096-GPOS-00050",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured to prohibit or restrict the use of functions, ports, protocols, and/or services, as defined in the Ports, Protocols, and Services Management Category Assurance List (PPSM CAL) and vulnerability assessments.",
+      "description": "To prevent unauthorized connection of devices, unauthorized transfer of information, or unauthorized tunneling (i.e., embedding of data types within data types), organizations must disable or restrict unused or unnecessary physical and logical ports/protocols on information systems.\n\nOperating systems are capable of providing a wide variety of functions and services. Some of the functions and services provided by default may not be necessary to support essential organizational operations. Additionally, it is sometimes convenient to provide multiple services from a single component (e.g., VPN and IPS); however, doing so increases risk over limiting the services provided by any one component.\n\nTo support the requirements and principles of least functionality, Ubuntu 24.04 LTS must support the organizational requirements, providing only essential capabilities and limiting the use of ports, protocols, and/or services to only those required, authorized, and approved to conduct official business or to address authorized quality of life issues.",
+      "check_text": "Check the firewall configuration for any unnecessary or prohibited functions, ports, protocols, and/or services with the following command:\n\n$ sudo ufw show raw\nChain OUTPUT (policy ACCEPT)\ntarget  prot opt sources    destination\nChain INPUT (policy ACCEPT 1 packets, 40 bytes)\n    pkts      bytes target     prot opt in     out     source               destination\n\nChain FORWARD (policy ACCEPT 0 packets, 0 bytes)\n    pkts      bytes target     prot opt in     out     source               destination\n\nChain OUTPUT (policy ACCEPT 0 packets, 0 bytes)\n    pkts      bytes target     prot opt in     out     source               destination\n\nAsk the system administrator for the site or program PPSM Components Local Services Assessment (CLSA). Verify the services allowed by the firewall match the PPSM CLSA.\n\nIf there are any additional ports, protocols, or services that are not included in the PPSM CLSA, this is a finding.\n\nIf there are any ports, protocols, or services that are prohibited by the PPSM CAL, this is a finding.",
+      "fix_text": "Add all ports, protocols, or services allowed by the PPSM CLSA by using the following command:\n\n     $ sudo ufw allow <direction> <port/protocol/service>\n\nWhere the direction is \"in\" or \"out\" and the port is the one corresponding to the protocol or service allowed.\n\nTo deny access to ports, protocols, or services, use:\n\n     $ sudo ufw deny <direction> <port/protocol/service>",
+      "cci": [
+        "CCI-000382"
+      ],
+      "nist": [
+        "CM-7 b"
+      ],
+      "reason": "The check compares the ports, protocols, and services the firewall allows with the site's PPSM CLSA and the PPSM CAL. Those lists are held by the site, not the machine."
+    },
+    {
+      "id": "SV-270746",
+      "gid": "V-270746",
+      "rid": "SV-270746r1155242_rule",
+      "stig_id": "UBTU-24-600070",
+      "gtitle": "SRG-OS-000184-GPOS-00078",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must disable kernel core dumps.",
+      "description": "Kernel core dumps may contain the full contents of system memory at the time of the crash. Kernel core dumps may consume a considerable amount of disk space and may result in denial of service by exhausting the available space on the target file system partition.",
+      "check_text": "Verify kernel core dumps are disabled unless needed with the following command:\n\n$ systemctl status kdump-tools.service\no kdump-tools.service\n     Loaded: masked (Reason: Unit kdump-tools.service is masked.)\n     Active: inactive (dead)\n\nIf kdump-tools is not installed the output will be:\nUnit kdump-tools.service could not be found.\n\nIf \"kdump-tools.service\" is not masked and inactive, ask the system administrator (SA) if the use of the service is required and documented with the information system security officer (ISSO).\n\nIf the service is active and is not documented, this is a finding.",
+      "fix_text": "If kernel core dumps are not required, disable the \"kdump-tools\" service with the following command:\n\n$ sudo systemctl disable kdump-tools.service\n\nIf kernel core dumps are required, document the need with the ISSO.",
+      "cci": [
+        "CCI-000366",
+        "CCI-001190"
+      ],
+      "nist": [
+        "CM-6 b",
+        "SC-24"
+      ],
+      "reason": "The check text makes an active kdump-tools service a finding only when its use is not documented with the ISSO. That record is held by the site, not the machine."
+    },
+    {
+      "id": "SV-270748",
+      "gid": "V-270748",
+      "rid": "SV-270748r1066733_rule",
+      "stig_id": "UBTU-24-600130",
+      "gtitle": "SRG-OS-000134-GPOS-00068",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must ensure only users who need access to security functions are part of sudo group.",
+      "description": "An isolation boundary provides access control and protects the integrity of the hardware, software, and firmware that perform security functions.\n\nSecurity functions are the hardware, software, and/or firmware of the information system responsible for enforcing the system security policy and supporting the isolation of code and data on which the protection is based. Operating systems implement code separation (i.e., separation of security functions from nonsecurity functions) in a number of ways, including through the provision of security kernels via processor rings or processor modes. For nonkernel code, security function isolation is often achieved through file system protections that serve to protect the code on disk and address space protections that protect executing code.\n\nDevelopers and implementers can increase the assurance in security functions by employing well-defined security policy models; structured, disciplined, and rigorous hardware and software development techniques; and sound system/security engineering principles. Implementation may include isolation of memory space and libraries.\n\nUbuntu 24.04 LTS restricts access to security functions through the use of access control mechanisms and by implementing least privilege capabilities.",
+      "check_text": "Verify the sudo group has only members who require access to security functions with the following command:\n\n$ grep sudo /etc/group\nsudo:x:27:foo\n\nIf the sudo group contains users not needing access to security functions, this is a finding.",
+      "fix_text": "Configure the sudo group with only members requiring access to security functions.\n\nTo remove a user from the sudo group, run:\n\n     $ sudo gpasswd -d <username> sudo",
+      "cci": [
+        "CCI-001084"
+      ],
+      "nist": [
+        "SC-3"
+      ],
+      "reason": "The check asks whether each member of the sudo group needs access to security functions. That is the site's decision, and the machine does not record it."
+    },
+    {
       "id": "SV-278917",
       "gid": "V-278917",
       "rid": "SV-278917r1155246_rule",

@@ -12,9 +12,11 @@ from typing import ClassVar, Protocol
 from errors import CheckError
 from records import EvidenceRecord, ResultRecord, SummaryRecord
 
+from classes.accounts import AccountLockedCheck, BlankPasswordCheck, UniqueUidCheck
 from classes.audit import AuditRuleCheck
 from classes.desktop import GsettingsCheck
 from classes.files import FileContainsCheck, FileLacksCheck, FileSha256Check
+from classes.firewall import UfwRateLimitCheck
 from classes.kernel import KernelParameterCheck
 from classes.machine import Machine
 from classes.metadata import (
@@ -24,8 +26,9 @@ from classes.metadata import (
     StickyBitCheck,
 )
 from classes.packages import PackageAbsentCheck, PackagePresentCheck
-from classes.services import ServiceActiveCheck, ServiceEnabledCheck
+from classes.services import ServiceActiveCheck, ServiceEnabledCheck, ServiceMaskedCheck
 from classes.settings import RemoteAddressCheck, SettingCheck
+from classes.storage import PartitionsEncryptedCheck
 from classes.tools import AideCheck, UfwActiveCheck
 
 
@@ -69,6 +72,12 @@ class Auditor:
         "setting": SettingCheck,
         "gsettings": GsettingsCheck,
         "kernel_parameter": KernelParameterCheck,
+        "service_masked": ServiceMaskedCheck,
+        "blank_password": BlankPasswordCheck,
+        "unique_uid": UniqueUidCheck,
+        "account_locked": AccountLockedCheck,
+        "partitions_encrypted": PartitionsEncryptedCheck,
+        "ufw_rate_limit": UfwRateLimitCheck,
     }
 
     @staticmethod

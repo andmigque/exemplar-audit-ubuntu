@@ -31,7 +31,7 @@ Activate `.venv` before every session. Inside it, run every command as plain `py
 
 ### 1.2 Ubuntu
 
-Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, and some files need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
+Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, `passwd -S`, and some files, such as `/etc/shadow` and ufw's rule files, need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
 
 `systemctl is-active` needs systemd running as PID 1, and `auditctl -l` needs the kernel audit system. In a container without them, those checks are errors. `gsettings` checks need the GNOME desktop; run as root, they read root's settings and the system defaults and locks. SV-270650 runs `aide --check`, which reads the whole file system and can take minutes when AIDE is installed.
 
@@ -56,13 +56,16 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 | [machine.py](scripts/classes/machine.py) | `Machine`, the one way checks read files, packages, and commands |
 | [files.py](scripts/classes/files.py) | `file_lacks`, `file_contains`, `file_sha256` |
 | [packages.py](scripts/classes/packages.py) | `package_absent`, `package_present` |
-| [services.py](scripts/classes/services.py) | `service_enabled`, `service_active` |
+| [services.py](scripts/classes/services.py) | `service_enabled`, `service_active`, `service_masked` |
 | [tools.py](scripts/classes/tools.py) | `aide_check`, `ufw_active` |
 | [settings.py](scripts/classes/settings.py) | `remote_address`, `setting` |
 | [audit.py](scripts/classes/audit.py) | `audit_rule` |
 | [metadata.py](scripts/classes/metadata.py) | `file_mode`, `file_owner`, `file_group`, `sticky_bit` |
 | [desktop.py](scripts/classes/desktop.py) | `gsettings` |
 | [kernel.py](scripts/classes/kernel.py) | `kernel_parameter` |
+| [accounts.py](scripts/classes/accounts.py) | `blank_password`, `unique_uid`, `account_locked` |
+| [storage.py](scripts/classes/storage.py) | `partitions_encrypted` |
+| [firewall.py](scripts/classes/firewall.py) | `ufw_rate_limit` |
 | [auditor.py](scripts/classes/auditor.py) | The `Check` protocol and `Auditor`, with its `CHECKS` table |
 
 ### 2.1 Run
@@ -92,7 +95,7 @@ python3 scripts/audit_cli.py show controls
 ### 3.1 Read-only
 
 > [!IMPORTANT]
-> The audit reads files, file metadata, the package database, `/proc/sys`, and the output of `systemctl`, `aide --check`, `ufw status`, `auditctl -l`, and `gsettings`. It never edits a file, installs, removes, starts, or stops anything.
+> The audit reads files, file metadata, the package database, `/proc/sys`, and the output of `systemctl`, `aide --check`, `ufw status`, `auditctl -l`, `gsettings`, `passwd -S`, `lsblk`, and `ss`. It never edits a file, installs, removes, starts, or stops anything.
 
 A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `config/controls.json` holds the STIG's fix.
 
@@ -106,7 +109,7 @@ Every run validates the controls against `config/controls.schema.json`: ID shape
 
 ### 3.4 Checks are typed
 
-Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled` and `service_active` ask systemctl; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
+Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, and `file_sha256` read files; `setting` and `remote_address` read settings in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
 ### 3.5 Evidence or pass
 

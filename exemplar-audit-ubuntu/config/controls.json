@@ -1021,6 +1021,118 @@
       ]
     },
     {
+      "id": "SV-270705",
+      "gid": "V-270705",
+      "rid": "SV-270705r1066604_rule",
+      "stig_id": "UBTU-24-300016",
+      "gtitle": "SRG-OS-000480-GPOS-00225",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must be configured so that when passwords are changed or new passwords are established, pwquality must be used.",
+      "description": "Use of a complex password helps to increase the time and resources required to compromise the password. Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. \"pwquality\" enforces complex password construction configuration and has the ability to limit brute-force attacks on the system.",
+      "check_text": "Verify that Ubuntu 24.04 LTS uses \"pwquality\" to enforce the password complexity rules.\n\nVerify the pwquality module is being enforced by Ubuntu 24.04 LTS with the following command:\n\n$ grep -i enforcing /etc/security/pwquality.conf\nenforcing = 1\n\nIf the value of \"enforcing\" is not \"1\", or the line is commented out, this is a finding.\n\nCheck for the use of \"pwquality\" with the following command:\n\n$ cat /etc/pam.d/common-password | grep requisite | grep pam_pwquality\npassword requisite pam_pwquality.so retry=3\n\nIf the value of \"retry\" is set to \"0\" or is greater than \"3\", or if a line is not returned, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to use \"pwquality\" to enforce password complexity rules.\n\nAdd the following line to \"/etc/security/pwquality.conf\" (or modify the line to have the required value):\n\nenforcing = 1\n\nAdd the following line to \"/etc/pam.d/common-password\" (or modify the line to have the required value):\n\npassword requisite pam_pwquality.so retry=3\n\nNote: Ensure the value of \"retry\" is between \"1\" and \"3\".",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/security/pwquality.conf"
+          ],
+          "key": "enforcing",
+          "equals": [
+            "1"
+          ]
+        },
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-password"
+          ],
+          "pattern": "^\\s*password\\s+requisite\\s+pam_pwquality\\.so\\b(?!.*\\bretry=0*(0|[4-9]|[1-9][0-9]+)\\b)"
+        }
+      ]
+    },
+    {
+      "id": "SV-270706",
+      "gid": "V-270706",
+      "rid": "SV-270706r1068361_rule",
+      "stig_id": "UBTU-24-300017",
+      "gtitle": "SRG-OS-000480-GPOS-00226",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must enforce a delay of at least four seconds between logon prompts following a failed logon attempt.",
+      "description": "Limiting the number of logon attempts over a certain time interval reduces the chances that an unauthorized user may gain access to an account.\n\nThe delay option is set in microseconds.",
+      "check_text": "Verify Ubuntu 24.04 LTS enforces a delay of at least four seconds between logon prompts following a failed logon attempt with the following command:\n\n$ grep pam_faildelay /etc/pam.d/common-auth\nauth    required    pam_faildelay.so    delay=4000000\n\nIf the value for \"delay\" is not set to \"4000000\" or greater, the line is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enforce a delay of at least four seconds between logon prompts following a failed logon attempt.\n\nEdit the file \"/etc/pam.d/common-auth\" and set the parameter \"pam_faildelay\" to a value of \"4000000\" or greater:\n\nauth    required    pam_faildelay.so    delay=4000000",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-auth"
+          ],
+          "pattern": "^\\s*auth\\s+(\\[[^]]*\\]|\\S+)\\s+pam_faildelay\\.so\\b.*\\bdelay=0*([4-9][0-9]{6}|[1-9][0-9]{7,})\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270712",
+      "gid": "V-270712",
+      "rid": "SV-270712r1068363_rule",
+      "stig_id": "UBTU-24-300026",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must disable the x86 Ctrl-Alt-Delete key sequence.",
+      "description": "A locally logged-on user who presses Ctrl-Alt-Delete, when at the console, can reboot the system. If accidentally pressed, as could happen in the case of a mixed OS environment, this can create the risk of short-term loss of availability of systems due to unintentional reboot.",
+      "check_text": "Verify Ubuntu 24.04 LTS is not configured to reboot the system when Ctrl-Alt-Delete is pressed with the following command:\n\n$ systemctl status ctrl-alt-del.target\no   ctrl-alt-del.target\n     Loaded: masked (Reason: Unit ctrl-alt-del.target is masked.)\n     Active: inactive (dead)\n\nIf the \"ctrl-alt-del.target\" is not masked, this is a finding.",
+      "fix_text": "Configure the system to disable the Ctrl-Alt-Delete sequence for the command line with the following commands:\n\n$ sudo systemctl disable ctrl-alt-del.target\n[...]\n\n$ sudo systemctl mask ctrl-alt-del.target\nCreated symlink /etc/systemd/system/ctrl-alt-del.target ? /dev/null.\n\nReload the daemon to take effect:\n\n$ sudo systemctl daemon-reload",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "service_masked",
+          "service": "ctrl-alt-del.target"
+        }
+      ]
+    },
+    {
+      "id": "SV-270713",
+      "gid": "V-270713",
+      "rid": "SV-270713r1066628_rule",
+      "stig_id": "UBTU-24-300027",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must not have accounts configured with blank or null passwords.",
+      "description": "If an account has an empty password, anyone could log on and run commands with the privileges of that account. Accounts with empty passwords must never be used in operational environments.",
+      "check_text": "Check the \"/etc/shadow\" file for blank passwords with the following command:\n\n$ sudo awk -F: '!$2 {print $1}' /etc/shadow\n\nIf the command returns any results, this is a finding.",
+      "fix_text": "Configure all accounts on the system to have a password or lock the account with the following commands:\n\nPerform a password reset:\n$ sudo passwd [username]\n\nLock an account:\n$ sudo passwd -l [username]",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "blank_password",
+          "file": "/etc/shadow"
+        }
+      ]
+    },
+    {
       "id": "SV-270714",
       "gid": "V-270714",
       "rid": "SV-270714r1134808_rule",
@@ -1045,6 +1157,119 @@
             "/etc/pam.d/common-auth"
           ],
           "text": "nullok"
+        }
+      ]
+    },
+    {
+      "id": "SV-270720",
+      "gid": "V-270720",
+      "rid": "SV-270720r1066649_rule",
+      "stig_id": "UBTU-24-400000",
+      "gtitle": "SRG-OS-000104-GPOS-00051",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must uniquely identify interactive users.",
+      "description": "To ensure accountability and prevent unauthenticated access, organizational users must be identified and authenticated to prevent potential misuse and compromise of the system.\n\nOrganizational users include organizational employees or individuals the organization deems to have equivalent status of employees (e.g., contractors). Organizational users (and processes acting on behalf of users) must be uniquely identified and authenticated to all accesses, except for the following:\n\n1) Accesses explicitly identified and documented by the organization. Organizations document specific user actions that can be performed on the information system without identification or authentication; and\n\n2) Accesses that occur through authorized use of group authenticators without individual authentication. Organizations may require unique identification of individuals in group accounts (e.g., shared privilege accounts) or for detailed accountability of individual activity.",
+      "check_text": "Verify Ubuntu 24.04 LTS contains no duplicate User IDs (UIDs) for interactive users with the following command:\n\n$ awk -F \":\" 'list[$3]++{print $1, $3}' /etc/passwd\n\nIf output is produced and the accounts listed are interactive user accounts, this is a finding.",
+      "fix_text": "Edit the file \"/etc/passwd\" and provide each interactive user account that has a duplicate UID with a unique UID.",
+      "cci": [
+        "CCI-000764",
+        "CCI-000135",
+        "CCI-000804"
+      ],
+      "nist": [
+        "IA-2",
+        "AU-3 (1)",
+        "IA-8"
+      ],
+      "checks": [
+        {
+          "kind": "unique_uid",
+          "file": "/etc/passwd",
+          "shells": "/etc/shells"
+        }
+      ]
+    },
+    {
+      "id": "SV-270723",
+      "gid": "V-270723",
+      "rid": "SV-270723r1066658_rule",
+      "stig_id": "UBTU-24-400060",
+      "gtitle": "SRG-OS-000377-GPOS-00162",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must electronically verify Personal Identity Verification (PIV) credentials.",
+      "description": "The use of PIV credentials facilitates standardization and reduces the risk of unauthorized access.\n\nDOD has mandated the use of the common access card (CAC) to support identity management and personal authentication for systems covered under Homeland Security Presidential Directive (HSPD) 12, as well as making the CAC a primary component of layered protection for national security systems.",
+      "check_text": "Verify Ubuntu 24.04 LTS electronically verifies PIV credentials via certificate status checking with the following command:\n\n$ sudo grep use_pkcs11_module /etc/pam_pkcs11/pam_pkcs11.conf | awk '/pkcs11_module opensc {/,/}/' /etc/pam_pkcs11/pam_pkcs11.conf | grep cert_policy | grep ocsp_on\n\ncert_policy = ca,signature,ocsp_on;\n\nIf every returned \"cert_policy\" line is not set to \"ocsp_on\", or the line is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to do certificate status checking for multifactor authentication.\n\nModify all of the \"cert_policy\" lines in \"/etc/pam_pkcs11/pam_pkcs11.conf\" to include \"ocsp_on\".",
+      "cci": [
+        "CCI-001954"
+      ],
+      "nist": [
+        "IA-2 (12)"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "block": "^\\s*pkcs11_module\\s+opensc\\s*\\{",
+          "pattern": "^\\s*cert_policy\\s*=.*\\bocsp_on\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270724",
+      "gid": "V-270724",
+      "rid": "SV-270724r1066661_rule",
+      "stig_id": "UBTU-24-400110",
+      "gtitle": "SRG-OS-000109-GPOS-00056",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must prevent direct login to the root account.",
+      "description": "To ensure individual accountability and prevent unauthorized access, organizational users must be individually identified and authenticated.\n\nA group authenticator is a generic account used by multiple individuals. Use of a group authenticator alone does not uniquely identify individual users. Examples of the group authenticator are the Unix OS \"root\" user account, the Windows \"Administrator\" account, the \"sa\" account, or a \"helpdesk\" account.\n\nFor example, the Unix and Windows operating systems offer a \"switch user\" capability allowing users to authenticate with their individual credentials and, when needed, switch to the administrator role. This method provides for unique individual authentication prior to using a group authenticator.\n\nUsers (and any processes acting on behalf of users) need to be uniquely identified and authenticated for all accesses other than those accesses explicitly identified and documented by the organization, which outlines specific user actions that can be performed on Ubuntu 24.04 LTS without identification or authentication.\n\nRequiring individuals to be authenticated with an individual authenticator prior to using a group authenticator allows for traceability of actions, as well as adding an additional level of protection of the actions that can be taken with group account knowledge.",
+      "check_text": "Verify Ubuntu 24.04 LTS prevents direct logins to the root account with the following command:\n\n$ sudo passwd -S root\nroot L 04/08/2024 0 99999 7 -1\n\nIf the output does not contain \"L\" in the second field to indicate the account is locked, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to prevent direct logins to the root account by performing the following operations:\n\n$ sudo passwd -l root",
+      "cci": [
+        "CCI-000770",
+        "CCI-004045"
+      ],
+      "nist": [
+        "IA-2 (5)"
+      ],
+      "checks": [
+        {
+          "kind": "account_locked",
+          "user": "root"
+        }
+      ]
+    },
+    {
+      "id": "SV-270725",
+      "gid": "V-270725",
+      "rid": "SV-270725r1101789_rule",
+      "stig_id": "UBTU-24-400220",
+      "gtitle": "SRG-OS-000073-GPOS-00041",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must store only encrypted representations of passwords.",
+      "description": "Password complexity, or strength, is a measure of the effectiveness of a password in resisting attempts at guessing and brute-force attacks. If the information system or application allows the user to consecutively reuse their password when that password has exceeded its defined lifetime, the end result is a password that is not changed per policy requirements.",
+      "check_text": "Verify the Ubuntu operating system stores only encrypted representations of passwords with the following command:\n\n$ grep pam_unix.so /etc/pam.d/common-password\npassword [success=1 default=ignore] pam_unix.so obscure sha512 shadow rounds=100000\n\nIf \"sha512\" is missing from the \"pam_unix.so\" line, or if the \"rounds\" is set to less than 100000, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to store encrypted representations of passwords.\n\nAdd or modify the \"sha512\" parameter value to the following line in \"/etc/pam.d/common-password\" file:\n\npassword [success=1 default=ignore] pam_unix.so obscure sha512 shadow rounds=100000",
+      "cci": [
+        "CCI-000803",
+        "CCI-000196",
+        "CCI-004062"
+      ],
+      "nist": [
+        "IA-7",
+        "IA-5 (1) (c)",
+        "IA-5 (1) (d)"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam.d/common-password"
+          ],
+          "pattern": "^\\s*password\\s+(\\[[^]]*\\]|\\S+)\\s+pam_unix\\.so\\b(?=.*\\bsha512\\b).*\\brounds=0*[1-9][0-9]{5,}\\b"
         }
       ]
     },
@@ -1376,6 +1601,248 @@
             "/etc/sssd/sssd.conf"
           ],
           "pattern": "(?i)^\\s*ldap_user_certificate\\s*=\\s*usercertificate;binary\\s*$"
+        }
+      ]
+    },
+    {
+      "id": "SV-270737",
+      "gid": "V-270737",
+      "rid": "SV-270737r1067178_rule",
+      "stig_id": "UBTU-24-400375",
+      "gtitle": "SRG-OS-000066-GPOS-00034",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS, for PKI-based authentication, Privileged Access Management (PAM) must validate certificates by constructing a certification path (which includes status information) to an accepted trust anchor.",
+      "description": "Without path validation, an informed trust decision by the relying party cannot be made when presented with any certificate not already explicitly trusted.\n\nA trust anchor is an authoritative entity represented via a public key and associated data. It is used in the context of public key infrastructures, X.509 digital certificates, and DNSSEC.\n\nWhen there is a chain of trust, usually the top entity to be trusted becomes the trust anchor; it can be, for example, a certification authority (CA). A certification path starts with the subject certificate and proceeds through a number of intermediate certificates up to a trusted root certificate, typically issued by a trusted CA.\n\nThis requirement verifies that a certification path to an accepted trust anchor is used for certificate validation and that the path includes status information. Path validation is necessary for a relying party to make an informed trust decision when presented with any certificate not already explicitly trusted. Status information for certification paths includes certificate revocation lists or online certificate status protocol responses. Validation of the certificate status information is out of scope for this requirement.\n\n",
+      "check_text": "Verify Ubuntu 24.04 LTS, for PKI-based authentication, has valid certificates by constructing a certification path to an accepted trust anchor.\n\nDetermine which pkcs11 module is being used via the \"use_pkcs11_module\" in \"/etc/pam_pkcs11/pam_pkcs11.conf\" and then ensure \"ca\" is enabled in \"cert_policy\" with the following command:\n\n$ sudo grep use_pkcs11_module /etc/pam_pkcs11/pam_pkcs11.conf | awk '/pkcs11_module opensc {/,/}/' /etc/pam_pkcs11/pam_pkcs11.conf | grep cert_policy | grep ca\n\ncert_policy = ca,signature,ocsp_on;\n\nIf \"cert_policy\" is not set to \"ca\" or the line is commented out, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS, for PKI-based authentication, to validate certificates by constructing a certification path to an accepted trust anchor.\n\nDetermine which pkcs11 module is being used via the \"use_pkcs11_module\" in \"/etc/pam_pkcs11/pam_pkcs11.conf\" and ensure \"ca\" is enabled in \"cert_policy\".\n\nAdd or update the \"cert_policy\" to ensure \"ca\" is enabled:\n\ncert_policy = ca,signature,ocsp_on;\n\nIf the system is missing an \"/etc/pam_pkcs11/\" directory and an \"/etc/pam_pkcs11/pam_pkcs11.conf\", find an example to copy into place and modify accordingly at \"https://manpages.ubuntu.com/manpages/xenial/man8/pam_pkcs11.8.html\".",
+      "cci": [
+        "CCI-000185",
+        "CCI-004909"
+      ],
+      "nist": [
+        "IA-5 (2) (b) (1)",
+        "SC-17 b"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "block": "^\\s*pkcs11_module\\s+opensc\\s*\\{",
+          "pattern": "^\\s*cert_policy\\s*=.*\\bca\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270738",
+      "gid": "V-270738",
+      "rid": "SV-270738r1066703_rule",
+      "stig_id": "UBTU-24-400380",
+      "gtitle": "SRG-OS-000384-GPOS-00167",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS for PKI-based authentication, must implement a local cache of revocation data in case of the inability to access revocation information via the network.",
+      "description": "Without configuring a local cache of revocation data, there is the potential to allow access to users who are no longer authorized (users with revoked certificates).",
+      "check_text": "Note: If smart card authentication is not being used on the system, this is not applicable.\n\nVerify Ubuntu 24.04 LTS, for PKI-based authentication, uses local revocation data when unable to access it from the network with the following command:\n\n$ grep cert_policy /etc/pam_pkcs11/pam_pkcs11.conf | grep  -E -- 'crl_auto|crl_offline'\ncert_policy = ca,signature,ocsp_on,crl_auto;\n\nIf \"cert_policy\" is not set to include \"crl_auto\" or \"crl_offline\", this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS, for PKI-based authentication, to use local revocation data when unable to access the network to obtain it remotely.\n\nAdd or update the \"cert_policy\" option in \"/etc/pam_pkcs11/pam_pkcs11.conf\" to include \"crl_auto\" or \"crl_offline\".\n\ncert_policy = ca,signature,ocsp_on, crl_auto;\n\nIf the system is missing an \"/etc/pam_pkcs11/\" directory and an \"/etc/pam_pkcs11/pam_pkcs11.conf\", find an example to copy into place and modify accordingly at \"/usr/share/doc/libpam-pkcs11/examples/pam_pkcs11.conf.example.gz\".",
+      "cci": [
+        "CCI-001991",
+        "CCI-004068"
+      ],
+      "nist": [
+        "IA-5 (2) (d)",
+        "IA-5 (2) (b) (2)"
+      ],
+      "requires_package": "libpam-pkcs11",
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/etc/pam_pkcs11/pam_pkcs11.conf"
+          ],
+          "pattern": "^\\s*cert_policy\\s*=.*\\bcrl_(auto|offline)\\b"
+        }
+      ]
+    },
+    {
+      "id": "SV-270739",
+      "gid": "V-270739",
+      "rid": "SV-270739r1067124_rule",
+      "stig_id": "UBTU-24-400400",
+      "gtitle": "SRG-OS-000120-GPOS-00061",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must encrypt all stored passwords with a FIPS 140-3 approved cryptographic hashing algorithm.",
+      "description": "Passwords need to be protected at all times, and encryption is the standard method for protecting passwords. If passwords are not encrypted, they can be plainly read (i.e., clear text) and easily compromised.",
+      "check_text": "Verify the shadow password suite configuration is set to encrypt passwords with a FIPS 140-3 approved cryptographic hashing algorithm with the following command:\n\n$ grep -i ENCRYPT_METHOD /etc/login.defs\nENCRYPT_METHOD SHA512\n\nIf \"ENCRYPT_METHOD\" does not equal SHA512 or greater, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to encrypt all stored passwords.\n\nEdit/modify the following line in the \"/etc/login.defs\" file and set \"ENCRYPT_METHOD\" to SHA512:\n\nENCRYPT_METHOD SHA512",
+      "cci": [
+        "CCI-000196",
+        "CCI-000803"
+      ],
+      "nist": [
+        "IA-5 (1) (c)",
+        "IA-7"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/login.defs"
+          ],
+          "key": "ENCRYPT_METHOD",
+          "equals": [
+            "SHA512"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270744",
+      "gid": "V-270744",
+      "rid": "SV-270744r1137699_rule",
+      "stig_id": "UBTU-24-600030",
+      "gtitle": "SRG-OS-000478-GPOS-00223",
+      "severity": "high",
+      "title": "Ubuntu 24.04 LTS must implement NIST FIPS-validated cryptography to protect classified information and for the following: To provision digital signatures, to generate cryptographic hashes, and to protect unclassified information requiring confidentiality and cryptographic protection in accordance with applicable federal laws, Executive Orders, directives, policies, regulations, and standards.",
+      "description": "Use of weak or untested encryption algorithms undermines the purposes of utilizing encryption to protect data. Ubuntu 24.04 LTS must implement cryptographic modules adhering to the higher standards approved by the federal government since this provides assurance they have been tested and validated.",
+      "check_text": "Verify the system is configured to run in FIPS mode with the following command:\n\n$ grep -i 1 /proc/sys/crypto/fips_enabled\n1\n\nIf a value of \"1\" is not returned, this is a finding.",
+      "fix_text": "Configure the system to run in FIPS mode. Add \"fips=1\" to the kernel parameter during Ubuntu 24.04 LTSs install.\n\nEnabling a FIPS mode on a pre-existing system involves a number of modifications to Ubuntu 24.04 LTS. Refer to the Ubuntu Pro security certification documentation for instructions.\n\nA subscription to the \"Ubuntu Pro\" plan is required to obtain the FIPS Kernel cryptographic modules and enable FIPS.\n\nNote: Ubuntu Pro security certification instructions can be found at: https://ubuntu.com/security/certifications/docs/fips-enablement\n\nThe basic steps use the following commands:\n\n$ sudo pro attach <token>\n$ sudo pro enable fips-updates",
+      "cci": [
+        "CCI-002450",
+        "CCI-002890",
+        "CCI-003123"
+      ],
+      "nist": [
+        "SC-13 b",
+        "MA-4 (6)"
+      ],
+      "checks": [
+        {
+          "kind": "kernel_parameter",
+          "name": "crypto.fips_enabled",
+          "equals": "1"
+        }
+      ]
+    },
+    {
+      "id": "SV-270747",
+      "gid": "V-270747",
+      "rid": "SV-270747r1066730_rule",
+      "stig_id": "UBTU-24-600090",
+      "gtitle": "SRG-OS-000185-GPOS-00079",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS handling data requiring \"data at rest\" protections must employ cryptographic mechanisms to prevent unauthorized disclosure and modification of the information at rest.",
+      "description": "Information at rest refers to the state of information when it is located on a secondary storage device (e.g., disk drive and tape drive, when used for backups) within an operating system.\n\nThis requirement addresses protection of user-generated data, as well as operating system-specific configuration data. Organizations may choose to employ different mechanisms to achieve confidentiality and integrity protections, as appropriate, in accordance with the security category and/or classification of the information.\n\n",
+      "check_text": "Note: If there is a documented and approved mission requirement for data-at-rest to not be encrypted, this requirement is not applicable.\n\nVerify Ubuntu 24.04 LTS prevents unauthorized disclosure or modification of all information requiring at-rest protection by using disk encryption.\n\nDetermine the partition layout for the system with the following command:\n\n$ sudo fdisk -l\n(..)\nDisk /dev/vda: 15 GiB, 16106127360 bytes, 31457280 sectors\nUnits: sectors of 1 * 512 = 512 bytes\nSector size (logical/physical): 512 bytes / 512 bytes\nI/O size (minimum/optimal): 512 bytes / 512 bytes\nDisklabel type: gpt\nDisk identifier: 83298450-B4E3-4B19-A9E4-7DF147A5FEFB\n\nDevice       Start      End  Sectors Size Type\n/dev/vda1     2048     4095     2048   1M BIOS boot\n/dev/vda2     4096  2101247  2097152   1G Linux filesystem\n/dev/vda3  2101248 31455231 29353984  14G Linux filesystem\n(...)\n\nVerify the system partitions are all encrypted with the following command:\n\n$ more /etc/crypttab\n\nEvery persistent disk partition present must have an entry in the file.\n\nIf any partitions other than the boot partition or pseudo file systems (such as /proc or /sys) are not listed, this is a finding.",
+      "fix_text": "To encrypt an entire partition, dedicate a partition for encryption in the partition layout.\n\nNote: Encrypting a partition in an already-installed system is more difficult because it will need to be resized and existing partitions changed.",
+      "cci": [
+        "CCI-001199",
+        "CCI-002475",
+        "CCI-002476",
+        "CCI-004910"
+      ],
+      "nist": [
+        "SC-28",
+        "SC-28 (1)",
+        "SC-28 (1)",
+        "SC-28 (3)"
+      ],
+      "checks": [
+        {
+          "kind": "partitions_encrypted",
+          "crypttab": "/etc/crypttab",
+          "boot": [
+            "/boot",
+            "/boot/efi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270752",
+      "gid": "V-270752",
+      "rid": "SV-270752r1068365_rule",
+      "stig_id": "UBTU-24-600180",
+      "gtitle": "SRG-OS-000356-GPOS-00144",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must synchronize internal information system clocks to the authoritative time source when the time difference is greater than one second.",
+      "description": "Inaccurate time stamps make it more difficult to correlate events and can lead to an inaccurate analysis. Determining the correct time a particular event occurred on a system is critical when conducting forensic analysis and investigating system events.\n\nSynchronizing internal information system clocks provides uniformity of time stamps for information systems with multiple system clocks and systems connected over a network. Organizations must consider setting time periods for different types of systems (e.g., financial, legal, or mission-critical systems).\n\nOrganizations must also consider endpoints that may not have regular access to the authoritative time server (e.g., mobile, teleworking, and tactical endpoints). This requirement is related to the comparison done every 24 hours in SRG-OS-000355 because a comparison must be done to determine the time difference.",
+      "check_text": "Verify Ubuntu 24.04 LTS synchronizes internal system clocks to the authoritative time source when the time difference is greater than one second.\n\nCheck the value of \"makestep\" with the following command:\n\n$ grep makestep /etc/chrony/chrony.conf\nmakestep 1 -1\n\nIf the makestep option is not set to \"1 -1\", is commented out, or is missing, this is a finding.",
+      "fix_text": "Configure chrony to synchronize the internal system clocks to the authoritative source when the time difference is greater than one second by doing the following:\n\nEdit the \"/etc/chrony/chrony.conf\" file and add:\n\n     makestep 1 -1\n\nRestart the chrony service:\n\n     $ sudo systemctl restart chrony.service",
+      "cci": [
+        "CCI-002046",
+        "CCI-004926"
+      ],
+      "nist": [
+        "AU-8 (1) (b)",
+        "SC-45 (1) (b)"
+      ],
+      "checks": [
+        {
+          "kind": "setting",
+          "files": [
+            "/etc/chrony/chrony.conf"
+          ],
+          "key": "makestep",
+          "equals": [
+            "1 -1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270754",
+      "gid": "V-270754",
+      "rid": "SV-270754r1066751_rule",
+      "stig_id": "UBTU-24-600200",
+      "gtitle": "SRG-OS-000420-GPOS-00186",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must configure the uncomplicated firewall to rate-limit impacted network interfaces.",
+      "description": "Denial of service (DoS) occurs when a resource is not available for legitimate users, resulting in the organization not being able to accomplish its mission or causing it to operate at degraded capacity.\n\nThis requirement addresses the configuration of Ubuntu 24.04 LTS to mitigate the impact of DoS attacks that have occurred or are ongoing on system availability. For each system, known and potential DoS attacks must be identified and solutions for each type implemented. A variety of technologies exist to limit or, in some cases, eliminate the effects of DoS attacks (e.g., limiting processes or establishing memory partitions). Employing increased capacity and bandwidth, combined with service redundancy, may reduce the susceptibility to some DoS attacks.",
+      "check_text": "Verify an application firewall is configured to rate limit any connection to the system.\n\nCheck all the services listening to the ports with the following command:\n\n$ ss -l46ut\nNetid               State          Recv-Q          Send-Q                               Local Address:Port            Peer Address:Port               Process\ntcp                 LISTEN               0                     511                                           *:http                                          *:*\ntcp                 LISTEN               0                     128                                           [::]:ssh                                        [::]:*\ntcp                 LISTEN               0                     128                                           [::]:ipp                                        [::]:*\ntcp                 LISTEN               0                     128                                           [::]:smtp                                    [::]:*\n\n\nFor each entry, verify the Uncomplicated Firewall (ufw) is configured to rate limit the service ports with the following command:\n\n$ sudo ufw status\nStatus: active\n\nTo                           Action     From\n--                             ------         ----\n80/tcp                    LIMIT       Anywhere\n25/tcp                    LIMIT       Anywhere\nAnywhere            DENY       177.60.7.4\n443                           LIMIT      Anywhere\n22/tcp                     LIMIT      Anywhere\n80/tcp (v6)            LIMIT      Anywhere\n25/tcp (v6)            LIMIT      Anywhere\n22/tcp (v6)            LIMIT      Anywhere (v6)\n\n25                             DENY OUT    Anywhere\n25 (v6)                    DENY OUT    Anywhere (v6)\n\nIf any port with a state of \"LISTEN\" that does not have an action of \"DENY\", is not marked with the \"LIMIT\" action, this is a finding. If the Status is set to anything other than \"active\" this is a finding.",
+      "fix_text": "Configure the application firewall to protect against or limit the effects of DoS attacks by ensuring Ubuntu 24.04 LTS is implementing rate-limiting measures on impacted network interfaces.\n\nTo change the Status of ufw to \"active\" use the following command:\n$ sudo ufw enable\n\nCheck all the services listening to the ports with the following command:\n\n$ sudo ss -l46ut\nNetid               State                Recv-Q                Send-Q                               Local Address:Port                               Peer Address:Port               Process\ntcp                 LISTEN               0                     128                                           [::]:ssh                                        [::]:*\n\nFor each service with a port listening to connections, run the following command, replacing \"[service]\" with the service that needs to be rate limited.\n\n$ sudo ufw limit [service]\n\nRate-limiting can also be done on an interface. An example of adding a rate-limit on the eth0 interface follows:\n\n$ sudo ufw limit in on eth0",
+      "cci": [
+        "CCI-002385"
+      ],
+      "nist": [
+        "SC-5",
+        "SC-5 a"
+      ],
+      "checks": [
+        {
+          "kind": "ufw_active"
+        },
+        {
+          "kind": "ufw_rate_limit",
+          "rules": "/etc/ufw/user.rules",
+          "rules6": "/etc/ufw/user6.rules"
+        }
+      ]
+    },
+    {
+      "id": "SV-270771",
+      "gid": "V-270771",
+      "rid": "SV-270771r1066802_rule",
+      "stig_id": "UBTU-24-700300",
+      "gtitle": "SRG-OS-000433-GPOS-00192",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must implement nonexecutable data to protect its memory from unauthorized code execution.",
+      "description": "Some adversaries launch attacks with the intent of executing code in nonexecutable regions of memory or in memory locations that are prohibited. Security safeguards employed to protect memory include, for example, data execution prevention and address space layout randomization. Data execution prevention safeguards can either be hardware-enforced or software-enforced with hardware providing the greater strength of mechanism.\n\nExamples of attacks are buffer overflow attacks.",
+      "check_text": "Verify the NX (no-execution) bit flag is set on the system with the following command:\n\n$ sudo dmesg | grep -i \"execute disable\"\n[    0.000000] NX (Execute Disable) protection: active\n\nIf \"dmesg\" does not show \"NX (Execute Disable) protection: active\", check the cpuinfo settings with the following command:\n\n$ grep flags /proc/cpuinfo | grep -w nx | sort -u\nflags       : fpu vme de pse tsc ms nx rdtscp lm constant_tsc\n\nIf \"flags\" does not contain the \"nx\" flag, this is a finding.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to enable NX.\n\nIf \"nx\" is not showing up in \"/proc/cpuinfo\", and the system's BIOS setup configuration permits toggling the No Execution bit, set it to \"enable\".",
+      "cci": [
+        "CCI-002824"
+      ],
+      "nist": [
+        "SI-16"
+      ],
+      "checks": [
+        {
+          "kind": "file_contains",
+          "files": [
+            "/proc/cpuinfo"
+          ],
+          "pattern": "^flags\\s*:.*\\bnx\\b"
         }
       ]
     },
