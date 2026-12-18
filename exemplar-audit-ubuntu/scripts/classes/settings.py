@@ -1,8 +1,9 @@
-"""Kinds of check that read settings from configuration files: remote_address and setting."""
+"""Kinds of check that read settings: remote_address, setting, and time_zone."""
 
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
 import socket
 from pathlib import Path
@@ -242,3 +243,62 @@ class SettingCheck:
         except ValueError:
             return False
         return check.get("min", number) <= number <= check.get("max", number)
+
+
+class TimeZoneCheck:
+    """Require the time zone /etc/localtime names to be one of a list, as timedatectl reads it."""
+
+    @staticmethod
+    def run(check: dict) -> tuple[EvidenceRecord, ...]:
+        """Return a record when the time zone is not allowed or cannot be named.
+
+        timedatectl names the time zone from the target of the /etc/localtime
+        link: the part after zoneinfo/. A missing file, or a file that is not
+        a link, names no time zone.
+
+        Args:
+            check: A time_zone check: file and zones.
+
+        Returns:
+            Empty when the zone is one of zones; else one record with the
+            link's target and its zone, or why there is no zone.
+
+        Raises:
+            CheckError: If the link cannot be read.
+        """
+        name = check["file"]
+        path = Path(name)
+        if not path.is_symlink():
+            text = "not a link to a time zone file" if path.exists() else "missing"
+            return (EvidenceRecord(source=name, text=text),)
+        try:
+            target = os.readlink(name)
+        except OSError as error:
+            raise CheckError(f"Cannot read the link {name}: {error}") from error
+        zone = TimeZoneCheck.zone(target)
+        if zone in check["zones"]:
+            return ()
+        return (EvidenceRecord(source=name, text=f"links to {target}, time zone {zone or 'none'}"),)
+
+    @staticmethod
+    def zone(target: str) -> str:
+        """Return the time zone a link target names.
+
+        Args:
+            target: Where /etc/localtime points.
+
+        Returns:
+            The part after the last zoneinfo/; empty when there is none.
+
+        Raises:
+            Nothing.
+
+        >>> TimeZoneCheck.zone("/usr/share/zoneinfo/Etc/UTC")
+        'Etc/UTC'
+        >>> TimeZoneCheck.zone("../usr/share/zoneinfo/America/New_York")
+        'America/New_York'
+        >>> TimeZoneCheck.zone("/tmp/UTC")
+        ''
+        """
+        _, found, zone = target.rpartition("zoneinfo/")
+        return zone if found else ""

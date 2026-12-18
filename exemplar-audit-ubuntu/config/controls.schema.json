@@ -194,6 +194,9 @@
                 },
                 {
                   "$ref": "#/$defs/file_text"
+                },
+                {
+                  "$ref": "#/$defs/time_zone"
                 }
               ]
             }
@@ -421,7 +424,7 @@
     },
     "option": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     },
     "names": {
       "type": "array",
@@ -941,6 +944,33 @@
         "text": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "time_zone": {
+      "description": "A finding when the time zone the link names is not one of zones, or the file is missing or not a link.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "zones"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "time_zone"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$"
+          }
         }
       }
     }

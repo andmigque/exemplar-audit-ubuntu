@@ -50,6 +50,7 @@ One result per audited control, in the order audited:
   - `audit_rule`: `source` is `auditctl -l`, and `text` names the required rule no loaded rule matches.
   - `file_mode`, `file_owner`, `file_group`, `sticky_bit`: `source` is each entry, and `text` is its mode, owner, or group and what was expected, or `missing`.
   - `setting`: `source` is `file:line` and `text` is that line; or `source` is the files, and `text` says the key is not set or lists the conflicting values.
+  - `time_zone`: `source` is the link, and `text` is its target and time zone, `missing`, or that it is not a link.
   - `gsettings`: `source` is the gsettings command, and `text` is its output, or its exit status and first line of error.
   - `kernel_parameter`: `source` is the parameter's file under `/proc/sys`, and `text` is its value and the expected one, or that it is missing.
   - `blank_password`: `source` is `file:line`, and `text` names the account with a blank password.

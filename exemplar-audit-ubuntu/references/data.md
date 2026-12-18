@@ -262,6 +262,15 @@ A finding when no subject matches. Files without a certificate, such as the Java
 
 Splits the file and the text into words at runs of whitespace and compares the words, so line breaks, indentation, and blank lines do not count; every other character, quotation marks and punctuation included, must match. A finding when the file is missing or a word differs; the evidence names the first word that differs. An unreadable file is an error.
 
+### 3.21 time_zone
+
+| Field | Value |
+|---|---|
+| `file` | The absolute path of the link, `/etc/localtime` |
+| `zones` | The allowed time zones, as tz database names such as `Etc/UTC` |
+
+Reads where the link points, as `timedatectl` does, and takes the part after the last `zoneinfo/` as the time zone, so the check works without systemd running. A finding when the zone is not in `zones`, when the file is missing, or when it is a file and not a link, since then it names no time zone. A link that cannot be read is an error.
+
 ## 4. Controls
 
 | Rule ID | STIG ID | Severity | Requires | Checks |
@@ -379,6 +388,7 @@ Splits the file and the text into words at runs of whitespace and compares the w
 | SV-270770 | UBTU-24-700150 | medium | | `file_mode` /var/log/syslog 0640 |
 | SV-270771 | UBTU-24-700300 | medium | | `file_contains` the `nx` flag in /proc/cpuinfo |
 | SV-270772 | UBTU-24-700310 | medium |  | `kernel_parameter` kernel.randomize_va_space 2; `setting` no saved value but 2 in /etc/sysctl.conf and /etc/sysctl.d |
+| SV-270773 | UBTU-24-700320 | medium |  | `setting` `Unattended-Upgrade::Remove-Unused-Dependencies` and `Unattended-Upgrade::Remove-Unused-Kernel-Packages` `"true";` in /etc/apt/apt.conf.d/50unattended-upgrades |
 | SV-270775 | UBTU-24-900040 | medium | | `file_mode` 0640 on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
 | SV-270776 | UBTU-24-900050 | medium | | `file_owner` root on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
 | SV-270777 | UBTU-24-900060 | medium | | `file_group` root on /etc/audit/audit.rules, /etc/audit/rules.d/*, and /etc/audit/auditd.conf |
@@ -420,6 +430,7 @@ Splits the file and the text into words at runs of whitespace and compares the w
 | SV-270813 | UBTU-24-900730 | medium | | `audit_rule` `-w /sbin/modprobe -p x` |
 | SV-270814 | UBTU-24-900740 | medium | | `audit_rule` `-w /bin/kmod -p x` |
 | SV-270815 | UBTU-24-900750 | medium | | `audit_rule` `-w /usr/sbin/fdisk -p x` |
+| SV-270820 | UBTU-24-901220 | low |  | `time_zone` UTC or GMT from /etc/localtime |
 | SV-270821 | UBTU-24-901230 | medium | | `file_mode` 0755 on /sbin/auditctl, aureport, ausearch, autrace, auditd, audispd*, and augenrules |
 | SV-270822 | UBTU-24-901240 | medium | | `file_owner` root on the audit tools in /sbin |
 | SV-270823 | UBTU-24-901250 | medium | | `file_group` root on the audit tools in /sbin |
@@ -430,11 +441,14 @@ Splits the file and the text into words at runs of whitespace and compares the w
 | SV-270828 | UBTU-24-901310 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_owner` root on /var/log/audit/* |
 | SV-270829 | UBTU-24-901350 | medium | | `setting` `log_group` root in /etc/audit/auditd.conf; `setting` `log_file` /var/log/audit/audit.log when set; `file_group` root on /var/log/audit/* |
 | SV-270830 | UBTU-24-901380 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0750` on /var/log/audit |
+| SV-270831 | UBTU-24-909890 | medium |  | `file_contains` a `p+i+n+u+g+s+b+acl+xattrs+sha512` line for each of the six audit tools in /etc/aide/aide.conf |
+| SV-270832 | UBTU-24-909000 | medium |  | `file_contains` `-e 2` in /etc/audit/audit.rules |
 | SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
 | SV-274870 | UBTU-24-200270 | medium | | `audit_rule` `-w /etc/cron.d -p wa` and `-w /var/spool/cron -p wa` |
 | SV-274871 | UBTU-24-200043 | medium | gnome-shell | `gsettings` screensaver `picture-uri` not writable |
 | SV-274872 | UBTU-24-200041 | medium | gnome-shell | `gsettings` media-handling `autorun-never` not writable |
 | SV-274873 | UBTU-24-200042 | medium | gnome-shell | `gsettings` smartcard `removal-action` not writable |
+| SV-279938 | UBTU-24-100050 | high |  | `package_absent` nfs-common, nfs-kernel-server |
 
 ### 4.1 Applicability
 
@@ -458,7 +472,10 @@ These controls are in `config/review.json` and stay out of `config/controls.json
 | SV-270719 | UBTU-24-300041 | medium | The firewall's allowed ports, protocols, and services are compared with the site's PPSM CLSA and the PPSM CAL |
 | SV-270746 | UBTU-24-600070 | medium | An active kdump-tools service is a finding only when its use is not documented with the ISSO |
 | SV-270748 | UBTU-24-600130 | high | Which sudo group members need access to security functions is the site's decision |
+| SV-270816 | UBTU-24-900920 | low | Whether the audit partition holds a week of records depends on how busy the system is, which its check text leaves to a person |
 | SV-270817 | UBTU-24-900950 | low | Whether the weekly cron script offloads audit logs to external media, and whether the system is standalone, need a person |
+| SV-270818 | UBTU-24-900960 | low | space_left must be at least 25 percent of the audit storage, and action_mail_acct must be the address of the site's SA and ISSO |
+| SV-270819 | UBTU-24-900980 | low | action_mail_acct must name an account of the site's security personnel |
 | SV-274868 | UBTU-24-300020 | medium | A `NOPASSWD` entry is a finding only when it is not documented with the ISSO as an administrative group using MFA |
 | SV-278917 | UBTU-24-700400 | high | Vendor support depends on Canonical's support schedule |
 
@@ -572,6 +589,16 @@ SV-270717's check text reads only `/etc/ssh/sshd_config`, and calls either keywo
 
 SV-270691 requires `Banner /etc/issue.net`, the file its check text shows, and compares `/etc/issue.net` with the banner in its check text, without the quotation marks around it, word by word (section 3.20). A banner kept in another file is a finding a person can clear by reading that file. SV-270694 compares `/etc/profile.d/ssh_confirm.sh` with the script in its check text the same way, so the check text's indentation and blank lines do not count.
 
+### 4.30 APT, AIDE, and the audit rules
+
+SV-270773's values are `"true";`, quotation marks and semicolon included, as APT writes them; a space before the semicolon is allowed, as MITRE's code allows it. Lines that start with `//` are APT comments, and do not set the key.
+
+SV-270831's check text asks for selection lines for "seven audit tools" and lists six, the same six as MITRE's `audit_tools` input; this skill checks those six. SV-270832 requires a `-e 2` line, as the check text's `grep` finds it; `augenrules` writes that line last. SV-279938's title names nfs-kernel-server and its check text nfs-common as well; this skill follows the check text.
+
+### 4.31 The time zone
+
+SV-270820's check text reads the time zone from `timedatectl status`. timedatectl takes it from the `/etc/localtime` link, and needs systemd running to answer; this skill reads the link (section 3.21). The zones that are UTC or GMT under any of their tz database names pass: `Etc/UTC`, `UTC`, `Etc/UCT`, `UCT`, `Etc/Universal`, `Universal`, `Etc/Zulu`, `Zulu`, `Etc/GMT`, `GMT`, `Etc/GMT0`, `GMT0`, `Etc/GMT+0`, `GMT+0`, `Etc/GMT-0`, `GMT-0`, `Etc/Greenwich`, and `Greenwich`. A zone that only follows GMT part of the year, such as `Europe/London`, is a finding.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -658,6 +685,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270810 to SV-270815, SV-274870 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270817 | A weekly cron script offloads audit logs to external media | The `audit_offload_script` input exists, is executable, and is not empty; not applicable in containers and with the `airgapped_system` input | In `config/review.json` (section 4.4) |
+| SV-270820 | `timedatectl status` shows UTC or GMT | `timedatectl status` output matches `UTC` or `GMT` anywhere | The `/etc/localtime` link names a UTC or GMT zone (section 4.31) |
 | SV-270821 | The audit tools, `/sbin/audispd*` included, 0755 or less | The `audit_tools` input, without `audispd*`; not applicable in containers | The check text's paths |
 | SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
 | SV-270823 | Each audit tool group-owned by root | Each audit tool owned by root, the user, not the group | Group-owned by root |
@@ -666,12 +694,13 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270828 | Every file in the audit log directory owned by root | Only the `log_file` file | Every file in /var/log/audit (section 4.21) |
 | SV-270829 | `log_group = root`, and every file in the audit log directory group-owned by root | The `log_file` file's group in the `admin_groups` input, `root` by default; `log_group` not read | `log_group` root, and every file in /var/log/audit (section 4.21) |
 | SV-270830 | The directory of `log_file`, mode 0750 or less | The directory of `log_file` | /var/log/audit (section 4.21) |
+| SV-270831 | A selection line for each audit tool in `aide.conf` | The same six tools, when the `file_integrity_tool` input is `aide` | The six tools |
 | SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
 | SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.20) |
 | SV-274871 | `gsettings writable` of `picture-uri` is false | Not applicable in containers; requires `picture-uri=''` and its lock in the `local` database files | `gsettings writable` |
 | SV-274872, SV-274873 | `gsettings writable` of the key is false | Not applicable in containers; requires the lock in `/etc/dconf/db/local.d/locks/00-security-settings-lock` | `gsettings writable` |
 
-MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270722, SV-270723, SV-270737, SV-270738, SV-270741, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270722, SV-270723, SV-270737, SV-270738, SV-270741, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270820, SV-270822, SV-270823, SV-270827 to SV-270830, SV-270831, SV-270832, and SV-279938 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 

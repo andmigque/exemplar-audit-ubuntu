@@ -86,6 +86,27 @@
       "reason": "The check asks whether each member of the sudo group needs access to security functions. That is the site's decision, and the machine does not record it."
     },
     {
+      "id": "SV-270816",
+      "gid": "V-270816",
+      "rid": "SV-270816r1066937_rule",
+      "stig_id": "UBTU-24-900920",
+      "gtitle": "SRG-OS-000341-GPOS-00132",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must allocate audit record storage capacity to store at least one week's worth of audit records, when audit records are not immediately sent to a central audit record storage facility.",
+      "description": "To ensure operating systems have a sufficient storage capacity in which to write the audit logs, operating systems must be able to allocate audit record storage capacity.\n\nThe task of allocating audit record storage capacity is usually performed during initial installation of Ubuntu 24.04 LTS.",
+      "check_text": "Verify Ubuntu 24.04 LTS allocates audit record storage capacity to store at least one week's worth of audit records when audit records are not immediately sent to a central audit record storage facility.\n\nDetermine which partition the audit records are being written to with the following command:\n\n$ sudo grep ^log_file /etc/audit/auditd.conf\nlog_file = /var/log/audit/audit.log\n\nCheck the size of the partition that audit records are written to (with the example being \"/var/log/audit/\") with the following command:\n\n$ sudo df -h /var/log/audit/\n/dev/sda2 24G 10.4G 13.6G 43% /var/log/audit\n\nIf the audit records are not written to a partition made specifically for audit records (\"/var/log/audit\" is a separate partition), determine the amount of space being used by other files in the partition with the following command:\n\n$ sudo du -sh [audit_partition]\n1.8G /var/log/audit\n\nNote: The partition size needed to capture a week's worth of audit records is based on the activity level of the system and the total storage capacity available.\n\nIf the audit record partition is not allocated for sufficient storage capacity, this is a finding.",
+      "fix_text": "Allocate enough storage capacity for at least one week's worth of audit records when audit records are not immediately sent to a central audit record storage facility.\n\nIf audit records are stored on a partition made specifically for audit records, use the \"parted\" program to resize the partition with sufficient space to contain one week's worth of audit records.\n\nIf audit records are not stored on a partition made specifically for audit records, a new partition with sufficient amount of space will need be to be created.\n\nSet the auditd server to point to the mount point where the audit records must be located:\n\n$ sudo sed -i -E 's@^(log_file\\s*=\\s*).*@\\1 <log mountpoint>/audit.log@' /etc/audit/auditd.conf\n\nwhere <log mountpoint> is the aforementioned mount point.",
+      "cci": [
+        "CCI-001849",
+        "CCI-001851"
+      ],
+      "nist": [
+        "AU-4",
+        "AU-4 (1)"
+      ],
+      "reason": "Whether the audit partition holds a week of records depends on how busy the system is, which its check text leaves to a person"
+    },
+    {
       "id": "SV-270817",
       "gid": "V-270817",
       "rid": "SV-270817r1066940_rule",
@@ -103,6 +124,46 @@
         "AU-4 (1)"
       ],
       "reason": "The check asks a person to read the weekly cron script and judge whether it offloads audit logs to external media, and it does not apply to an interconnected system. Neither can be read from the machine."
+    },
+    {
+      "id": "SV-270818",
+      "gid": "V-270818",
+      "rid": "SV-270818r1066943_rule",
+      "stig_id": "UBTU-24-900960",
+      "gtitle": "SRG-OS-000343-GPOS-00134",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must immediately notify the system administrator (SA) and information system security officer (ISSO) (at a minimum) when allocated audit record storage volume reaches 75 percent of the repository maximum audit record storage capacity.",
+      "description": "If security personnel are not notified immediately when storage volume reaches 75 percent utilization, they are unable to plan for audit record storage capacity expansion.",
+      "check_text": "Verify Ubuntu 24.04 LTS notifies the SA and ISSO (at a minimum) when allocated audit record storage volume reaches 75 percent of the repository maximum audit record storage capacity with the following command:\n\nNote: If the space_left_action is set to \"email\", an email package must be available.\n\n$ sudo grep ^space_left_action /etc/audit/auditd.conf\nspace_left_action email\n\n$ sudo grep ^space_left /etc/audit/auditd.conf\nspace_left 250000\n\nIf the \"space_left\" parameter is set to \"syslog\", is missing, set to blanks, or set to a value less than 25 percent of the space free in the allocated audit record storage, this is a finding.\n\nIf the \"space_left_action\" parameter is missing or set to blanks, this is a finding.\n\nIf the \"space_left_action\" is set to \"email\", check the value of the \"action_mail_acct\" parameter with the following command:\n\n$ sudo grep ^action_mail_acct /etc/audit/auditd.conf\naction_mail_acct root@localhost\n\nThe \"action_mail_acct\" parameter, if missing, defaults to \"root\". If the \"action_mail_acct parameter\" is not set to the email address of the SA(s) and/or ISSO, this is a finding.\n\nIf the \"space_left_action\" is set to \"exec\", the system executes a designated script. If this script informs the SA of the event, this is not a finding.",
+      "fix_text": "Edit \"/etc/audit/auditd.conf\" and set the \"space_left_action\" parameter to \"exec\" or \"email\".\n\nIf the \"space_left_action\" parameter is set to \"email\", set the \"action_mail_acct\" parameter to an email address for the SA and ISSO.\n\nIf the \"space_left_action\" parameter is set to \"exec\", ensure the command being executed notifies the SA and ISSO.\n\nEdit \"/etc/audit/auditd.conf\" and set the \"space_left\" parameter to be at least 25 percent of the repository maximum audit record storage capacity.",
+      "cci": [
+        "CCI-001855"
+      ],
+      "nist": [
+        "AU-5 (1)"
+      ],
+      "reason": "space_left must be at least 25 percent of the audit storage, and action_mail_acct must be the address of the site's SA and ISSO"
+    },
+    {
+      "id": "SV-270819",
+      "gid": "V-270819",
+      "rid": "SV-270819r1068390_rule",
+      "stig_id": "UBTU-24-900980",
+      "gtitle": "SRG-OS-000046-GPOS-00022",
+      "severity": "low",
+      "title": "Ubuntu 24.04 LTS must alert the system administrator (SA) and information system security officer (ISSO) (at a minimum) in the event of an audit processing failure.",
+      "description": "It is critical for the appropriate personnel to be aware if a system\nis at risk of failing to process audit logs as required. Without this\nnotification, the security personnel may be unaware of an impending failure of\nthe audit capability, and system operation may be adversely affected.\n\n    Audit processing failures include software/hardware errors, failures in the\naudit capturing mechanisms, and audit storage capacity being reached or\nexceeded.\n\n    This requirement applies to each audit data storage repository (i.e.,\ndistinct information system component where audit records are stored), the\ncentralized audit storage capacity of organizations (i.e., all audit data\nstorage repositories combined), or both.",
+      "check_text": "Verify that the SA and ISSO (at a minimum) are notified in the event of an audit processing failure with the following command:\n\n$ sudo grep '^action_mail_acct' /etc/audit/auditd.conf\naction_mail_acct = <administrator_account>\n\nIf the value of the \"action_mail_acct\" keyword is not set to an account for security personnel, the returned line is commented out, or the keyword is missing, this is a finding.",
+      "fix_text": "Configure \"auditd\" service to notify the SA and ISSO in the event of an audit processing failure.\n\nEdit the following line in \"/etc/audit/auditd.conf\" to ensure administrators are notified via email for those situations:\n\naction_mail_acct = <administrator_account>\n\nNote: Change \"administrator_account\" to an account for security personnel.\n\nRestart the \"auditd\" service so the changes take effect:\n\n$ sudo systemctl restart auditd.service",
+      "cci": [
+        "CCI-000139",
+        "CCI-001855"
+      ],
+      "nist": [
+        "AU-5 a",
+        "AU-5 (1)"
+      ],
+      "reason": "action_mail_acct must name an account of the site's security personnel"
     },
     {
       "id": "SV-274868",

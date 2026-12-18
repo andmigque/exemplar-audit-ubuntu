@@ -39,7 +39,7 @@ from classes.services import (
     ServiceMaskedCheck,
     ServiceState,
 )
-from classes.settings import RemoteAddressCheck, SettingCheck
+from classes.settings import RemoteAddressCheck, SettingCheck, TimeZoneCheck
 from classes.storage import PartitionsEncryptedCheck
 from classes.tools import AideCheck, UfwActiveCheck
 
@@ -93,6 +93,7 @@ class Auditor:
         "file_lines": FileLinesCheck,
         "certificate_subject": CertificateSubjectCheck,
         "file_text": FileTextCheck,
+        "time_zone": TimeZoneCheck,
     }
 
     @staticmethod
