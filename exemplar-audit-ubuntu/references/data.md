@@ -349,6 +349,15 @@ A finding when no subject matches. Files without a certificate, such as the Java
 | SV-270807 | UBTU-24-900510 | medium | | `audit_rule` `-w /etc/sudoers -p wa` |
 | SV-270808 | UBTU-24-900520 | medium | | `audit_rule` `-w /etc/sudoers.d -p wa` |
 | SV-270809 | UBTU-24-900540 | medium | | `audit_rule` unlink, unlinkat, rename, renameat, and rmdir, b32 and b64 |
+| SV-270822 | UBTU-24-901240 | medium | | `file_owner` root on the audit tools in /sbin |
+| SV-270823 | UBTU-24-901250 | medium | | `file_group` root on the audit tools in /sbin |
+| SV-270824 | UBTU-24-901260 | medium | | `file_mode` `7755` on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270825 | UBTU-24-901270 | medium | | `file_owner` root on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270826 | UBTU-24-901280 | medium | | `file_group` root on directories under /bin, /sbin, /usr/bin, /usr/sbin, /usr/local/bin, and /usr/local/sbin |
+| SV-270827 | UBTU-24-901300 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0600` on /var/log/audit/* |
+| SV-270828 | UBTU-24-901310 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_owner` root on /var/log/audit/* |
+| SV-270829 | UBTU-24-901350 | medium | | `setting` `log_group` root in /etc/audit/auditd.conf; `setting` `log_file` /var/log/audit/audit.log when set; `file_group` root on /var/log/audit/* |
+| SV-270830 | UBTU-24-901380 | medium | | `setting` `log_file` /var/log/audit/audit.log when set; `file_mode` `0750` on /var/log/audit |
 | SV-274869 | UBTU-24-300019 | medium | | `file_lines` no `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` line in /etc/sudoers and /etc/sudoers.d |
 
 ### 4.1 Applicability
@@ -444,6 +453,16 @@ SV-270751 reads `/etc/chrony*`, as its check text's `grep -ir` does, so `chrony.
 
 SV-274869 is a finding for each uncommented line that grants `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL`, in any letter case and spacing. Its `file_lines` pattern, `(?!)`, matches nothing, so every selected line is reported, and `required` is false, so no such line passes.
 
+### 4.21 The audit log location
+
+SV-270827 to SV-270830 read the audit logs where the check text's example puts them, `/var/log/audit`: the file metadata kinds take fixed paths. So each also has a `setting` check that `log_file` in `/etc/audit/auditd.conf`, when set, is `/var/log/audit/audit.log`. A site that keeps its logs elsewhere gets a finding that quotes its `log_file` line, rather than a pass on a directory it does not use; a person then runs the check on that directory by hand.
+
+Without auditd, `/var/log/audit/*` matches nothing, so SV-270827 and SV-270828 pass and the file part of SV-270829 passes. SV-270830 reports `/var/log/audit` missing, and SV-270829 reports `log_group` not set.
+
+### 4.22 Directories group-owned by another group
+
+SV-270826's check text exempts directories that are "Set Group ID up on execution (SGID) files and owned by a privileged account". The check reports every directory whose group is not root, as the check text's `find` lists them; a person decides whether a listed directory meets that exception.
+
 ## 5. Differences from MITRE's checks
 
 The checks follow each control's `check_text`. Where MITRE's InSpec code for the same control tests something else, this skill follows the check text:
@@ -508,10 +527,17 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270790 to SV-270799 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
+| SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
+| SV-270823 | Each audit tool group-owned by root | Each audit tool owned by root, the user, not the group | Group-owned by root |
+| SV-270824 | `find … -perm /022 -type d` | `find -L`, following links | Links are not followed (section 3.10) |
+| SV-270827 | Every file in the audit log directory, mode 0600 or less | Only the `log_file` file | Every file in /var/log/audit (section 4.21) |
+| SV-270828 | Every file in the audit log directory owned by root | Only the `log_file` file | Every file in /var/log/audit (section 4.21) |
+| SV-270829 | `log_group = root`, and every file in the audit log directory group-owned by root | The `log_file` file's group in the `admin_groups` input, `root` by default; `log_group` not read | `log_group` root, and every file in /var/log/audit (section 4.21) |
+| SV-270830 | The directory of `log_file`, mode 0750 or less | The directory of `log_file` | /var/log/audit (section 4.21) |
 | SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
 | SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.20) |
 
-MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, and SV-270771 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
+MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. It marks SV-270705, SV-270706, SV-270723, SV-270737, SV-270738, SV-270744, SV-270747, SV-270752, SV-270754, SV-270771, SV-270822, SV-270823, and SV-270827 to SV-270830 not applicable inside containers too. The check text has no container exception, and this skill audits the machine it runs on as it is.
 
 ## 6. Adding a control
 
