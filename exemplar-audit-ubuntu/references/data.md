@@ -216,7 +216,17 @@ Reads the parameter's file under `/proc/sys`, the file `sysctl` reads. A finding
 | SV-270663 | UBTU-24-100660 | medium | | `service_enabled`, `service_active` sssd |
 | SV-270664 | UBTU-24-100700 | low | | `package_present` chrony |
 | SV-270665 | UBTU-24-100800 | high | | `package_present` openssh-server |
+| SV-270684 | UBTU-24-200280 | medium | | `audit_rule` `-w /etc/passwd -p wa` |
+| SV-270685 | UBTU-24-200290 | medium | | `audit_rule` `-w /etc/group -p wa` |
+| SV-270686 | UBTU-24-200300 | medium | | `audit_rule` `-w /etc/shadow -p wa` |
+| SV-270687 | UBTU-24-200310 | medium | | `audit_rule` `-w /etc/gshadow -p wa` |
+| SV-270688 | UBTU-24-200320 | medium | | `audit_rule` `-w /etc/security/opasswd -p wa` |
+| SV-270689 | UBTU-24-200580 | medium | | `audit_rule` execve with `uid!=euid` and `euid=0`, and with `gid!=egid` and `egid=0`, b32 and b64 |
 | SV-270714 | UBTU-24-300028 | high | | `file_lacks` `nullok` in /etc/pam.d/common-password and /etc/pam.d/common-auth |
+| SV-270715 | UBTU-24-300029 | medium | | `audit_rule` `-w /var/log/journal -p wa` |
+| SV-270740 | UBTU-24-500010 | medium | | `audit_rule` `-w /var/log/sudo.log -p wa` |
+| SV-270778 | UBTU-24-900070 | medium | | `audit_rule` `path=/bin/su` execution, the path as the check text writes it |
+| SV-270779 | UBTU-24-900080 | medium | | `audit_rule` /usr/bin/chfn execution |
 
 ### 4.1 Applicability
 
@@ -253,6 +263,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270655 | `ufw status` reports active | ufw service installed, enabled, and running | `ufw status` |
 | SV-270658 | audispd-plugins installed, `active = yes`, and a remote `remote_server` | audispd-plugins installed | All three |
 | SV-270659 | `apparmor` package installed | `service('apparmor')` installed | `apparmor` package installed |
+| SV-270684 to SV-270689, SV-270715, SV-270740, SV-270778, SV-270779 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
 
 MITRE also marks SV-270649 to SV-270665 not applicable inside containers, except SV-270661, and SV-270665 only when openssh-server is not installed. The check text has no container exception, and this skill audits the machine it runs on as it is.

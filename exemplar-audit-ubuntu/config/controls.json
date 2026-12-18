@@ -683,6 +683,248 @@
       ]
     },
     {
+      "id": "SV-270684",
+      "gid": "V-270684",
+      "rid": "SV-270684r1066541_rule",
+      "stig_id": "UBTU-24-200280",
+      "gtitle": "SRG-OS-000004-GPOS-00004",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/passwd.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to create an account. Auditing account creation actions provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/passwd\" with the following command:\n\n$ sudo auditctl -l | grep passwd\n-w /etc/passwd -p wa -k usergroup_modification\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/passwd\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /etc/passwd -p wa -k usergroup_modification\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000018",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-001403",
+        "CCI-001404",
+        "CCI-001405",
+        "CCI-001683",
+        "CCI-001684",
+        "CCI-001685",
+        "CCI-001686",
+        "CCI-002130",
+        "CCI-002132",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AC-2 (4)",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /etc/passwd -p wa -k usergroup_modification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270685",
+      "gid": "V-270685",
+      "rid": "SV-270685r1066544_rule",
+      "stig_id": "UBTU-24-200290",
+      "gtitle": "SRG-OS-000004-GPOS-00004",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/group.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to create an account. Auditing account creation actions provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/group\" with the following command:\n\n$ sudo auditctl -l | grep group\n-w /etc/group -p wa -k usergroup_modification\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/group\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /etc/group -p wa -k usergroup_modification\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000018",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-001403",
+        "CCI-001404",
+        "CCI-001405",
+        "CCI-002130",
+        "CCI-002132",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AC-2 (4)",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /etc/group -p wa -k usergroup_modification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270686",
+      "gid": "V-270686",
+      "rid": "SV-270686r1066547_rule",
+      "stig_id": "UBTU-24-200300",
+      "gtitle": "SRG-OS-000004-GPOS-00004",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/shadow.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to create an account. Auditing account creation actions provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/shadow\" with the following command:\n\n$ sudo auditctl -l | grep shadow\n-w /etc/shadow -p wa -k usergroup_modification\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/shadow\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /etc/shadow -p wa -k usergroup_modification\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000018",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-001403",
+        "CCI-001404",
+        "CCI-001405",
+        "CCI-002130",
+        "CCI-002132",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AC-2 (4)",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /etc/shadow -p wa -k usergroup_modification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270687",
+      "gid": "V-270687",
+      "rid": "SV-270687r1066550_rule",
+      "stig_id": "UBTU-24-200310",
+      "gtitle": "SRG-OS-000004-GPOS-00004",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/gshadow.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to create an account. Auditing account creation actions provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/gshadow\" with the following command:\n\n$ sudo auditctl -l | grep gshadow\n-w /etc/gshadow -p wa -k usergroup_modification\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/gshadow\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /etc/gshadow -p wa -k usergroup_modification\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000018",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-001403",
+        "CCI-001404",
+        "CCI-001405",
+        "CCI-002130",
+        "CCI-002132",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AC-2 (4)",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /etc/gshadow -p wa -k usergroup_modification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270688",
+      "gid": "V-270688",
+      "rid": "SV-270688r1066553_rule",
+      "stig_id": "UBTU-24-200320",
+      "gtitle": "SRG-OS-000004-GPOS-00004",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all account creations, modifications, disabling, and termination events that affect /etc/opasswd.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to create an account. Auditing account creation actions provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/security/opasswd\" with the following command:\n\n$ sudo auditctl -l | grep opasswd\n-w /etc/security/opasswd -p wa -k usergroup_modification\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for all account creations, modifications, disabling, and termination events that affect \"/etc/security/opasswd\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /etc/security/opasswd -p wa -k usergroup_modification\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000018",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-001403",
+        "CCI-001404",
+        "CCI-001405",
+        "CCI-002130",
+        "CCI-002132",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AC-2 (4)",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /etc/security/opasswd -p wa -k usergroup_modification"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270689",
+      "gid": "V-270689",
+      "rid": "SV-270689r1066556_rule",
+      "stig_id": "UBTU-24-200580",
+      "gtitle": "SRG-OS-000326-GPOS-00126",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must prevent all software from executing at higher privilege levels than users executing the software and the audit system must be configured to audit the execution of privileged functions.",
+      "description": "In certain situations, software applications/programs need to execute with elevated privileges to perform required functions. However, if the privileges required for execution are at a higher level than the privileges assigned to organizational users invoking such applications/programs, those users are indirectly provided with greater privileges than assigned by the organizations.\n\nSome programs and processes are required to operate at a higher privilege level and therefore, must be excluded from the organization-defined software list after review.",
+      "check_text": "Verify Ubuntu 24.04 LTS audits the execution of privilege functions by auditing the \"execve\" system call with the following command:\n\n$ sudo auditctl -l | grep execve\n-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -F key=execpriv\n-a always,exit -F arch=b64 -S execve -C gid!=egid -F egid=0 -F key=execpriv\n-a always,exit -F arch=b32 -S execve -C uid!=euid -F euid=0 -F key=execpriv\n-a always,exit -F arch=b32 -S execve -C gid!=egid -F egid=0 -F key=execpriv\n\nIf the command does not return lines that match the example or the lines are commented out, this is a finding.\n\nNotes:\n- For 32-bit architectures, only the 32-bit specific output lines from the commands are required.\n- The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to audit the execution of all privileged functions.\n\nAdd or update the following rules in the \"/etc/audit/rules.d/stig.rules\" file:\n\n-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -F key=execpriv\n-a always,exit -F arch=b64 -S execve -C gid!=egid -F egid=0 -F key=execpriv\n-a always,exit -F arch=b32 -S execve -C uid!=euid -F euid=0 -F key=execpriv\n-a always,exit -F arch=b32 -S execve -C gid!=egid -F egid=0 -F key=execpriv\n\nNotes: For 32-bit architectures, only the 32-bit specific entries are required.\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-002233",
+        "CCI-002234",
+        "CCI-004188"
+      ],
+      "nist": [
+        "AC-6 (8)",
+        "AC-6 (9)",
+        "MA-3 (5)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-a always,exit -F arch=b64 -S execve -C uid!=euid -F euid=0 -F key=execpriv",
+            "-a always,exit -F arch=b64 -S execve -C gid!=egid -F egid=0 -F key=execpriv",
+            "-a always,exit -F arch=b32 -S execve -C uid!=euid -F euid=0 -F key=execpriv",
+            "-a always,exit -F arch=b32 -S execve -C gid!=egid -F egid=0 -F key=execpriv"
+          ]
+        }
+      ]
+    },
+    {
       "id": "SV-270714",
       "gid": "V-270714",
       "rid": "SV-270714r1134808_rule",
@@ -707,6 +949,122 @@
             "/etc/pam.d/common-auth"
           ],
           "text": "nullok"
+        }
+      ]
+    },
+    {
+      "id": "SV-270715",
+      "gid": "V-270715",
+      "rid": "SV-270715r1066634_rule",
+      "stig_id": "UBTU-24-300029",
+      "gtitle": "SRG-OS-000480-GPOS-00227",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for all events that affect the systemd journal files.",
+      "description": "Once an attacker establishes access to a system, the attacker often attempts to create a persistent method of reestablishing access. One way to accomplish this is for the attacker to modify system level binaries and their operation. Auditing the systemd journal files provides logging that can be used for forensic purposes.\n\nTo address access requirements, many operating systems may be integrated with enterprise-level authentication/access/auditing mechanisms that meet or exceed access control policy requirements.",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records for all events that affect \"/var/log/journal\" with the following command:\n\n$ sudo auditctl -l | grep journal\n-w /var/log/journal -p wa -k systemd_journal\n\nIf the command does not return a line that matches the example or the line is commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records for events that affect \"/var/log/journal\".\n\nAdd or update the following rule to \"/etc/audit/rules.d/stig.rules\":\n\n-w /var/log/journal -p wa -k systemd_journal\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000366"
+      ],
+      "nist": [
+        "CM-6 b"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /var/log/journal -p wa -k systemd_journal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270740",
+      "gid": "V-270740",
+      "rid": "SV-270740r1066709_rule",
+      "stig_id": "UBTU-24-500010",
+      "gtitle": "SRG-OS-000392-GPOS-00172",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for privileged activities, nonlocal maintenance, diagnostic sessions, and other system-level access.",
+      "description": "If events associated with nonlocal administrative access or diagnostic sessions are not logged, a major tool for assessing and investigating attacks would not be available.\n\nThis requirement addresses auditing-related issues associated with maintenance tools used specifically for diagnostic and repair actions on organizational information systems.\n\nNonlocal maintenance and diagnostic activities are those activities conducted by individuals communicating through a network, either an external network (e.g., the internet) or an internal network. Local maintenance and diagnostic activities are those activities carried out by individuals physically present at the information system or information system component and not communicating across a network connection.\n\nThis requirement applies to hardware/software diagnostic test equipment or tools. This requirement does not cover hardware/software components that may support information system maintenance, yet are a part of the system, for example, the software implementing \"ping,\" \"ls,\" \"ipconfig,\" or the hardware and software implementing the monitoring port of an Ethernet switch.",
+      "check_text": "Verify Ubuntu 24.04 LTS audits activities performed during nonlocal maintenance and diagnostic sessions with the following command:\n\n$ sudo auditctl -l | grep sudo.log\n-w /var/log/sudo.log -p wa -k maintenance\n\nIf the command does not return lines that match the example or the lines are commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to audit activities performed during nonlocal maintenance and diagnostic sessions.\n\nAdd or update the following rules in the \"/etc/audit/rules.d/stig.rules\" file:\n\n-w /var/log/sudo.log -p wa -k maintenance\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000172",
+        "CCI-002884",
+        "CCI-004188"
+      ],
+      "nist": [
+        "AU-12 c",
+        "MA-4 (1) (a)",
+        "MA-3 (5)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-w /var/log/sudo.log -p wa -k maintenance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270778",
+      "gid": "V-270778",
+      "rid": "SV-270778r1066823_rule",
+      "stig_id": "UBTU-24-900070",
+      "gtitle": "SRG-OS-000064-GPOS-00033",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the su command.",
+      "description": "Without generating audit records that are specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.\n\nAudit records can be generated from various components within the information system (e.g., module or policy filter).",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records upon successful/unsuccessful attempts to use the \"su\" command with the following command:\n\n$ sudo auditctl -l | grep /bin/su\n-a always,exit -F path=/bin/su -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-priv_change\n\nIf the command does not return lines that match the example or the lines are commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure Ubuntu 24.04 LTS to generate audit records when successful/unsuccessful attempts to use the \"su\" command occur.\n\nAdd or update the following rules in the \"/etc/audit/rules.d/stig.rules\" file:\n\n-a always,exit -F path=/bin/su -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-priv_change\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000169",
+        "CCI-000130",
+        "CCI-000135",
+        "CCI-000172",
+        "CCI-002884"
+      ],
+      "nist": [
+        "AU-12 a",
+        "AU-3 a",
+        "AU-3 (1)",
+        "AU-12 c",
+        "MA-4 (1) (a)"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-a always,exit -F path=/bin/su -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-priv_change"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SV-270779",
+      "gid": "V-270779",
+      "rid": "SV-270779r1066826_rule",
+      "stig_id": "UBTU-24-900080",
+      "gtitle": "SRG-OS-000064-GPOS-00033",
+      "severity": "medium",
+      "title": "Ubuntu 24.04 LTS must generate audit records for successful/unsuccessful uses of the chfn command.",
+      "description": "Without generating audit records specific to the security and mission needs of the organization, it would be difficult to establish, correlate, and investigate the events relating to an incident or identify those responsible for one.\n\nAudit records can be generated from various components within the information system (e.g., module or policy filter).",
+      "check_text": "Verify Ubuntu 24.04 LTS generates audit records upon successful/unsuccessful attempts to use the \"chfn\" command with the following command:\n\n$ sudo auditctl -l | grep /usr/bin/chfn\n-a always,exit -F path=/usr/bin/chfn -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-chfn\n\nIf the command does not return lines that match the example or the lines are commented out, this is a finding.\n\nNote: The \"-k\" allows for specifying an arbitrary identifier, and the string after it does not need to match the example output above.",
+      "fix_text": "Configure the audit system to generate an audit event for any successful/unsuccessful uses of the \"chfn\" command.\n\nAdd or update the following rules in the \"/etc/audit/rules.d/stig.rules\" file:\n\n-a always,exit -F path=/usr/bin/chfn -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-chfn\n\nTo reload the rules file, issue the following command:\n\n$ sudo augenrules --load",
+      "cci": [
+        "CCI-000172"
+      ],
+      "nist": [
+        "AU-12 c"
+      ],
+      "checks": [
+        {
+          "kind": "audit_rule",
+          "rules": [
+            "-a always,exit -F path=/usr/bin/chfn -F perm=x -F auid>=1000 -F auid!=-1 -k privileged-chfn"
+          ]
         }
       ]
     }
