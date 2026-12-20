@@ -12,7 +12,19 @@ Report what each automated check found, with its evidence. Identify the controls
 
 Work from the skill folder that contains `SKILL.md` and `scripts/`. Complete setup once before the audit. Installing packages changes the host, so keep setup separate from the read-only audit.
 
-### 1.1 Ubuntu 24.04 LTS
+Choose the setup for your platform, then install the dependency in [1.3](#13-python-dependency). Debian 13 supports development and testing. The audit targets Ubuntu 24.04 LTS.
+
+### 1.1 Debian 13
+
+```bash
+sudo apt install python3.13 python3.13-venv
+```
+
+```bash
+python3.13 -m venv .venv
+```
+
+### 1.2 Ubuntu 24.04 LTS
 
 ```bash
 sudo apt install python3.12 python3.12-venv
@@ -22,7 +34,7 @@ sudo apt install python3.12 python3.12-venv
 python3.12 -m venv .venv
 ```
 
-### 1.2 Python dependency
+### 1.3 Python dependency
 
 `jsonschema` implements JSON Schema Draft 2020-12 validation. Python’s standard library parses JSON but does not validate it against that standard. Reusing the validator follows [SPEC 3.4.1](../SPEC.md#34-development).
 
@@ -32,7 +44,7 @@ python3.12 -m venv .venv
 
 If the package is missing, the CLI exits with status 6. Install it in the existing virtual environment and repeat [2.1](#21-activate-and-test).
 
-### 1.3 Audit host
+### 1.4 Audit host
 
 Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, `passwd -S`, and some files, such as `/etc/shadow` and ufw's rule files, need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
 

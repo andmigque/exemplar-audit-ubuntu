@@ -62,4 +62,4 @@
 
 #### 3.2.3 On exit 5, give the user the error, every result, and each `error` control's messages; the audit is incomplete until those controls can read the machine.
 
-#### 3.2.4 On exit 6, follow SKILL.md section 1.2, rerun the tests and retry only if they pass.
+#### 3.2.4 On exit 6, follow SKILL.md section 1.3, rerun the tests and retry only if they pass.

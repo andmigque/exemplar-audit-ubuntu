@@ -9,7 +9,7 @@
 | 2 | — | Invalid arguments; usage on standard error, no JSON |
 | 4 | `rejected` | An ID matches no control, or the selection holds no control |
 | 5 | `failed` | The control data or schema is missing or unreadable, or a control ended in `error` |
-| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.2 |
+| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.3 |
 | 7 | `invalid` | The control data fails its schema, repeats an ID, or holds a pattern that does not compile; nothing audited |
 
 Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, because the audit is incomplete. `rejected`, `failed`, and `invalid` carry `error`, which also goes to standard error. `show` prints the data file itself on exit 0 and a JSON report on every other exit.
