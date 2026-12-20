@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from errors import CheckError
+from exceptions import CheckError
 from records import EvidenceRecord
 
 from classes.machine import Machine

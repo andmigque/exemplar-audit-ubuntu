@@ -6,7 +6,7 @@ import functools
 import os
 import re
 
-from errors import CheckError
+from exceptions import CheckError
 from records import AuditRuleRecord, EvidenceRecord
 
 from classes.machine import Machine

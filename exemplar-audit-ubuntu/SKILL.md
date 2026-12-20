@@ -13,7 +13,9 @@ You read the machine and change nothing.
 
 ### 1.1 Python
 
-Python 3.10 or later, in a virtual environment inside the skill folder, with the jsonschema package. Run once, from the skill folder:
+Python 3.10 or later, in a virtual environment inside the skill folder, with the jsonschema package. Under [SPEC 3.4.1](../SPEC.md#34-development), we reuse `jsonschema` for JSON Schema Draft 2020-12 validation. The standard library parses JSON but does not implement this validation. Reusing the validator avoids maintaining a second implementation.
+
+Run once from the skill folder.
 
 ```bash
 python3 -m venv .venv
@@ -37,7 +39,7 @@ Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install h
 
 ## 2. Scripts
 
-[audit_cli.py][1] validates the controls in `config` against their schema and runs their checks against this machine. Run it from the skill folder. `--help` lists the commands and exit codes.
+[audit_cli.py][1] validates the controls in `data/` against the schema in `schema/` and runs their checks against this machine. Run it from the skill folder. `--help` lists the commands and exit codes.
 
   [1]: scripts/audit_cli.py
 
@@ -47,7 +49,7 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 |---|---|---|
 | [audit_cli.py](scripts/audit_cli.py) | CLI | Exit codes, paths, `CommandLine`, `main()` |
 | [records.py](scripts/records.py) | Records | The frozen dataclasses the audit reads and reports |
-| [errors.py](scripts/errors.py) | Exceptions | `DataError`, `SchemaError`, `RejectedError`, `CheckError` |
+| [exceptions.py](scripts/exceptions.py) | Exceptions | `DataError`, `SchemaError`, `RejectedError`, `CheckError` |
 | [classes/](scripts/classes/__init__.py) | Classes | The work, one file per concern, listed below |
 
 | File in `classes/` | Holds |
@@ -99,15 +101,15 @@ python3 scripts/audit_cli.py show controls
 > [!IMPORTANT]
 > The audit reads files, file metadata, the package database, `/proc/sys`, and the output of `systemctl`, `aide --check`, `ufw status`, `auditctl -l`, `gsettings`, `passwd -S`, `lsblk`, and `ss`. It never edits a file, installs, removes, starts, or stops anything.
 
-A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `config/controls.json` holds the STIG's fix.
+A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `data/controls.json` holds the STIG's fix.
 
 ### 3.2 The controls ship with the skill
 
-`config/controls.json` holds each control with its MITRE STIG text, word for word, and the check that tests it. Nothing is downloaded.
+`data/controls.json` holds each control with its MITRE STIG text, word for word, and the check that tests it. Nothing is downloaded.
 
 ### 3.3 Validated before use
 
-Every run validates the controls against `config/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, a pattern that does not compile, or an audit rule that does not parse stops the run with exit 7.
+Every run validates the controls against `schema/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, a pattern that does not compile, or an audit rule that does not parse stops the run with exit 7.
 
 ### 3.4 Checks are typed
 
@@ -124,17 +126,17 @@ Each control lists one or more checks, each a kind and its data: `file_lacks`, `
 
 A control whose required package is missing, or whose exempting service is enabled and active, is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
 
-A control whose check text ends in a judgment the machine cannot make is in `config/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
+A control whose check text ends in a judgment the machine cannot make is in `data/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
 
 ## 4. Rules
 
-Rules are categorized by area of concern: audit, reporting, and completion.
+Use the audit rules when reporting results and the engineering rules when changing code.
 
 ### 4.1 Rules file
 
-[rules.md][2] holds the audit, reporting, and completion rules.
+[audit.md][2] covers audit, reporting and completion. [rules.md](rules/rules.md) covers readability and tooling.
 
-  [2]: rules/rules.md
+  [2]: rules/audit.md
 
 ## 5. References
 
@@ -142,57 +144,58 @@ Rules are categorized by area of concern: audit, reporting, and completion.
 
 [output.md][3] lists the exit codes and JSON fields, with a real example of each status.
 
-  [3]: references/output.md
+  [3]: outputs/output.md
 
 ### 5.2 Data reference
 
 [data.md][4] lists the data files, their fields, and each kind of check.
 
-  [4]: references/data.md
+  [4]: data/data.md
 
-## 6. Sources
-
-### 6.1 Exemplar Python skill
-
-[exemplar-python SKILL.md][5], the records, classes, exceptions, and CLI architecture the script follows.
-
-  [5]: https://github.com/andmigque/exemplar-python/blob/main/exemplar_python/SKILL.md
-
-### 6.2 Exemplar Python rules
-
-[exemplar-python rules.md][6], the readability and tooling rules the script follows.
-
-  [6]: https://github.com/andmigque/exemplar-python/blob/main/exemplar_python/rules/rules.md
-
-### 6.3 MITRE Ubuntu 24.04 STIG baseline
-
-[canonical-ubuntu-24.04-lts-stig-baseline v1.4.2][7], MITRE's InSpec profile of the Canonical Ubuntu 24.04 LTS STIG, Version 1, Release 4, Apache-2.0. The text and tags of each control in `config/controls.json` are copied from its control files.
-
-  [7]: https://github.com/mitre/canonical-ubuntu-24.04-lts-stig-baseline/tree/v1.4.2
-
-### 6.4 Agent Skills specification
-
-[Agent Skills specification][8], the format this skill follows.
-
-  [8]: https://agentskills.io/specification
-
-### 6.5 Best practices for skill creators
-
-[Best practices for skill creators][9], Agent Skills.
-
-  [9]: https://agentskills.io/skill-creation/best-practices
-
-## 7. Procedure
+## 6. Procedure
 
 Read the following in the order presented, checking them off as a task list as you progress.
 
 * [ ] Read SKILL.md
 * [ ] Read [4.1 Rules file](#41-rules-file)
-* [ ] Read [6.1 Exemplar Python skill](#61-exemplar-python-skill) and [6.2 Exemplar Python rules](#62-exemplar-python-rules)
-* [ ] Read [6.3 MITRE Ubuntu 24.04 STIG baseline](#63-mitre-ubuntu-2404-stig-baseline)
-* [ ] Read [6.4 Agent Skills specification](#64-agent-skills-specification) and [6.5 Best practices for skill creators](#65-best-practices-for-skill-creators)
+* [ ] Read [7.1 Exemplar Python skill](#71-exemplar-python-skill) and [7.2 Exemplar Python rules](#72-exemplar-python-rules)
+* [ ] Read [7.3 MITRE Ubuntu 24.04 STIG baseline](#73-mitre-ubuntu-2404-stig-baseline)
+* [ ] Read [7.4 Agent Skills specification](#74-agent-skills-specification) and [7.5 Best practices for skill creators](#75-best-practices-for-skill-creators)
 * [ ] Activate `.venv`, or create it with [1.1 Python](#11-python) when it is missing
+* [ ] Run `python3 -m unittest` from the skill folder and review any failures before running the CLI.
 * [ ] Run [2.1 Run](#21-run), with the controls or severity the user named
 * [ ] Run [2.2 Show](#22-show) when the user wants the text of every control
 * [ ] Read [5.1 Output reference](#51-output-reference) and [5.2 Data reference](#52-data-reference) when a field or exit code is unclear
 * [ ] Check the result against each rule in [4.1 Rules file](#41-rules-file), then report to the user
+
+## 7. Sources
+
+### 7.1 Exemplar Python skill
+
+[exemplar-python SKILL.md][5], the records, classes, exceptions, and CLI architecture the script follows.
+
+  [5]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md
+
+### 7.2 Exemplar Python rules
+
+[exemplar-python rules.md][6], the readability and tooling rules the script follows.
+
+  [6]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md
+
+### 7.3 MITRE Ubuntu 24.04 STIG baseline
+
+[canonical-ubuntu-24.04-lts-stig-baseline v1.4.2][7], MITRE's InSpec profile of the Canonical Ubuntu 24.04 LTS STIG, Version 1, Release 4, Apache-2.0. The text and tags of each control in `data/controls.json` are copied from its control files.
+
+  [7]: https://github.com/mitre/canonical-ubuntu-24.04-lts-stig-baseline/tree/v1.4.2
+
+### 7.4 Agent Skills specification
+
+[Agent Skills specification][8], the format this skill follows.
+
+  [8]: https://agentskills.io/specification
+
+### 7.5 Best practices for skill creators
+
+[Best practices for skill creators][9], Agent Skills.
+
+  [9]: https://agentskills.io/skill-creation/best-practices

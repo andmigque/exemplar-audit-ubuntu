@@ -1,0 +1,1 @@
+From the skill folder, verify that the bundled controls can be displayed unchanged. Use only the show command. Do not run a host audit. Report the exit code and whether the output matches the source byte for byte.

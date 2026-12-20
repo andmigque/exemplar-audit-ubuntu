@@ -10,7 +10,7 @@ import pwd
 import stat
 from collections.abc import Callable, Iterator
 
-from errors import CheckError
+from exceptions import CheckError
 from records import EvidenceRecord
 
 from classes.machine import GLOB_CHARACTERS
@@ -66,6 +66,9 @@ class FileSelector:
         Args:
             check: A metadata check.
 
+        Returns:
+            An iterator over paths and their metadata.
+
         Yields:
             The path and its lstat, or the path and an empty tuple.
 
@@ -92,6 +95,9 @@ class FileSelector:
 
         Args:
             top: The directory to walk.
+
+        Returns:
+            An iterator over entries and their metadata.
 
         Yields:
             Each entry's path and lstat.

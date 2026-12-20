@@ -20,3 +20,8 @@ One file per concern:
     certificates.py certificate_subject
     auditor.py    the Check protocol and Auditor, with the CHECKS table
 """
+
+from .auditor import Auditor
+from .controls import ControlData, ControlSelector, SchemaValidator
+
+__all__ = ("Auditor", "ControlData", "ControlSelector", "SchemaValidator")

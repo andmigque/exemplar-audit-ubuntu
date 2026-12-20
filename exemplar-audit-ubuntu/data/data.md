@@ -4,9 +4,9 @@
 
 | File | Holds |
 |---|---|
-| `config/controls.json` | The STIG controls this skill audits, each with its MITRE STIG text and its checks |
-| `config/controls.schema.json` | The JSON Schema (Draft 2020-12) every run validates against |
-| `config/review.json` | The STIG controls a person checks by hand, each with its MITRE STIG text and the reason. The script does not read it |
+| `data/controls.json` | The STIG controls this skill audits, each with its MITRE STIG text and its checks |
+| `schema/controls.schema.json` | The JSON Schema (Draft 2020-12) every run validates against |
+| `data/review.json` | The STIG controls a person checks by hand, each with its MITRE STIG text and the reason. The script does not read it |
 
 All three ship with the skill. Nothing is downloaded.
 
@@ -44,7 +44,7 @@ Every field except `requires_package`, `not_applicable_service`, and `checks` is
 
 ### 2.3 review
 
-`config/review.json` has the same `info`, and its `controls` hold the same fields as section 2.2 without `requires_package`, `not_applicable_service`, and `checks`, plus:
+`data/review.json` has the same `info`, and its `controls` hold the same fields as section 2.2 without `requires_package`, `not_applicable_service`, and `checks`, plus:
 
 | Field | Value |
 |---|---|
@@ -104,7 +104,7 @@ A finding when `systemctl is-enabled` reports anything but `enabled`, or `system
 
 | Field | Value |
 |---|---|
-| `config` | The absolute path of the AIDE configuration |
+| `data/` and `schema/` | The absolute path of the AIDE configuration |
 
 Runs `aide -c <config> --check`. A finding when aide exits above 7. Exits 0 to 7 mean the check ran: 1 to 7 report added, removed, or changed files, as the check text's example output "AIDE found differences between database and filesystem!!" shows. The check reads the whole file system and can take minutes.
 
@@ -482,7 +482,7 @@ SV-270651 passes its schedule check when a line with `aide`, in any letter case,
 
 ### 4.4 Controls a person checks
 
-These controls are in `config/review.json` and stay out of `config/controls.json`. Their check text ends in a judgment the machine cannot make.
+These controls are in `data/review.json` and stay out of `data/controls.json`. Their check text ends in a judgment the machine cannot make.
 
 | Rule ID | STIG ID | Severity | Reason |
 |---|---|---|---|
@@ -675,7 +675,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270714 | `grep nullok` in both files | `grep -i nullok`, reading `common-auth` twice, so each finding appears twice | Each file read once, any letter case |
 | SV-270716 | `UMASK 077` in `login.defs` | `UMASK` equals the `permissions_for_shells` input's `default_umask` | `UMASK 077` |
 | SV-270718 | `install usb-storage /bin/false` and `blacklist usb-storage` in `/etc/modprobe.d/*` | The same greps, commented lines included; not applicable in containers | Uncommented lines (section 4.17) |
-| SV-270719 | Firewall rules match the site's PPSM CLSA and the PPSM CAL | ufw active; the rule listing skipped as a manual check | In `config/review.json` (section 4.4); SV-270655 checks that ufw is active |
+| SV-270719 | Firewall rules match the site's PPSM CLSA and the PPSM CAL | ufw active; the rule listing skipped as a manual check | In `data/review.json` (section 4.4); SV-270655 checks that ufw is active |
 | SV-270720 | No duplicate UIDs among interactive accounts | No duplicate UIDs among accounts with UID 1000 or more | No duplicate UIDs among accounts whose shell is in `/etc/shells`, UID 0 included |
 | SV-270721 | A `pam_pkcs11.so` line in `common-auth` | libpam-pkcs11 installed, and the exact line `auth [success=2 default=ignore] pam_pkcs11.so`; not applicable in containers and with the `pki_disabled` input | Any `auth` line for `pam_pkcs11.so` |
 | SV-270723 | A `cert_policy` line with `ocsp_on` in the `pkcs11_module opensc` block | `cert_policy` anywhere in the file includes `ocsp_on` | Only the `opensc` block, as the check text's `awk` reads it |
@@ -694,9 +694,9 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270739 | `ENCRYPT_METHOD SHA512` in `login.defs` | Every password hash in `/etc/shadow` starts with `$6$` | `login.defs`, as the check text reads it |
 | SV-270743 | `ClientAliveInterval` 600 or less | Equal to the `sshd_config_values` input; in containers, only that openssh-server is installed when the `allow_container_openssh_server` input allows it | 1 to 600 (section 4.28) |
 | SV-270745 | A certificate whose subject matches DOD ROOT CA | Every certificate's SHA-256 fingerprint matches the `allowed_ca_fingerprints_regex` input | A DoD root subject (section 4.18) |
-| SV-270746 | An active kdump-tools service is a finding unless documented | kdump-tools not enabled, not running, and masked | In `config/review.json` (section 4.4) |
+| SV-270746 | An active kdump-tools service is a finding unless documented | kdump-tools not enabled, not running, and masked | In `data/review.json` (section 4.4) |
 | SV-270747 | Every partition but boot ones listed in `/etc/crypttab` | Every device `blkid` lists is `crypto_LUKS`, except `/dev/mapper` devices and the `luks_exceptions` input; not applicable with the `data_at_rest_exempt` input | Partitions compared with `/etc/crypttab` (section 4.12) |
-| SV-270748 | The sudo group holds only users who need it | The sudo group's members include the `sudo_accounts` input, or it has none | In `config/review.json` (section 4.4) |
+| SV-270748 | The sudo group holds only users who need it | The sudo group's members include the `sudo_accounts` input, or it has none | In `data/review.json` (section 4.4) |
 | SV-270749, SV-270753, SV-270772 | `sysctl` and the saved values in the files the check text lists | Not applicable in containers; reads `systemd-sysctl --cat-config` and requires a saved line with the value | The running value, and the saved values in the listed files (section 4.24) |
 | SV-270750 | `find /` | `find / -xdev`, the root file system only | Every file system below `/` |
 | SV-270751 | A `server` line, and `maxpoll` 16 or less, in `/etc/chrony*` | `/etc/chrony.conf` only, a path Ubuntu does not use; `server` must match the `authoritative_timeserver` input | `/etc/chrony*`; the server's authority is for a person (section 4.19) |
@@ -718,7 +718,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270798 | A rule for `/usr/bin/passwd` | A rule for `/usr/bin/gpasswd`, the command SV-270800 covers | A rule for `/usr/bin/passwd` |
 | SV-270800 to SV-270809 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
 | SV-270810 to SV-270815, SV-274870 | The rules in the check text; the `-k` key is arbitrary | Not applicable in containers; each rule's key must match the profile's `audit_rule_keynames` input | The rules, keys ignored |
-| SV-270817 | A weekly cron script offloads audit logs to external media | The `audit_offload_script` input exists, is executable, and is not empty; not applicable in containers and with the `airgapped_system` input | In `config/review.json` (section 4.4) |
+| SV-270817 | A weekly cron script offloads audit logs to external media | The `audit_offload_script` input exists, is executable, and is not empty; not applicable in containers and with the `airgapped_system` input | In `data/review.json` (section 4.4) |
 | SV-270820 | `timedatectl status` shows UTC or GMT | `timedatectl status` output matches `UTC` or `GMT` anywhere | The `/etc/localtime` link names a UTC or GMT zone (section 4.31) |
 | SV-270821 | The audit tools, `/sbin/audispd*` included, 0755 or less | The `audit_tools` input, without `audispd*`; not applicable in containers | The check text's paths |
 | SV-270822 | `stat` on each audit tool | Tools that do not exist are skipped | A missing tool is reported missing; `/sbin/audispd*` matching nothing selects nothing |
@@ -729,7 +729,7 @@ The checks follow each control's `check_text`. Where MITRE's InSpec code for the
 | SV-270829 | `log_group = root`, and every file in the audit log directory group-owned by root | The `log_file` file's group in the `admin_groups` input, `root` by default; `log_group` not read | `log_group` root, and every file in /var/log/audit (section 4.21) |
 | SV-270830 | The directory of `log_file`, mode 0750 or less | The directory of `log_file` | /var/log/audit (section 4.21) |
 | SV-270831 | A selection line for each audit tool in `aide.conf` | The same six tools, when the `file_integrity_tool` input is `aide` | The six tools |
-| SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `config/review.json` (section 4.4) |
+| SV-274868 | `NOPASSWD` entries not documented with the ISSO | `NOPASSWD` rules, less the `passwordless_admins` input | In `data/review.json` (section 4.4) |
 | SV-274869 | No `ALL ALL=(ALL) ALL` or `ALL ALL=(ALL:ALL) ALL` | The same rules parsed by InSpec's `sudoers`; not applicable when sudo is not installed | Matching lines in `/etc/sudoers` and `/etc/sudoers.d` (section 4.20) |
 | SV-274871 | `gsettings writable` of `picture-uri` is false | Not applicable in containers; requires `picture-uri=''` and its lock in the `local` database files | `gsettings writable` |
 | SV-274872, SV-274873 | `gsettings writable` of the key is false | Not applicable in containers; requires the lock in `/etc/dconf/db/local.d/locks/00-security-settings-lock` | `gsettings writable` |
@@ -738,7 +738,7 @@ MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not
 
 ## 6. Adding a control
 
-1. Copy its text and tags from the MITRE control file into a new entry in `config/controls.json`, in rule ID order. If its check text ends in a judgment the machine cannot make, put the entry in `config/review.json` instead, with a `reason` and without `checks`, and add it to section 4.4.
+1. Copy its text and tags from the MITRE control file into a new entry in `data/controls.json`, in rule ID order. If its check text ends in a judgment the machine cannot make, put the entry in `data/review.json` instead, with a `reason` and without `checks`, and add it to section 4.4.
 2. Write its `checks` with existing kinds that test what its `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package, and `not_applicable_service` only when it says the control is not applicable while that service is enabled and active.
 3. Run `python3 scripts/audit_cli.py run <rule ID>` and compare the result with the manual check in `check_text`, run by hand.
 
