@@ -212,19 +212,19 @@ Use [evals.json](evals/evals.json) to evaluate a person or agent. The cases asse
 
 ### 8.1 Exemplar Python skill
 
-[exemplar-python SKILL.md][5], the records, classes, exceptions, and CLI architecture the script follows.
+[exemplar-python SKILL.md][5]
 
   [5]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md
 
 ### 8.2 Exemplar Python rules
 
-[exemplar-python rules.md][6], the readability and tooling rules the script follows.
+[exemplar-python rules.md][6]
 
   [6]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md
 
 ### 8.3 MITRE Ubuntu 24.04 STIG baseline
 
-[canonical-ubuntu-24.04-lts-stig-baseline v1.4.2][7], MITRE's InSpec profile of the Canonical Ubuntu 24.04 LTS STIG, Version 1, Release 4, Apache-2.0. The text and tags of each control in `data/controls.json` are copied from its control files.
+[canonical-ubuntu-24.04-lts-stig-baseline v1.4.2][7]
 
   [7]: https://github.com/mitre/canonical-ubuntu-24.04-lts-stig-baseline/tree/v1.4.2
 
