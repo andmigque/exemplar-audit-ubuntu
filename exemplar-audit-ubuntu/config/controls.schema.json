@@ -1,0 +1,998 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ubuntu 24.04 LTS STIG Controls",
+  "description": "The STIG controls this skill audits, each with its MITRE STIG text and the checks that test it.",
+  "type": "object",
+  "required": [
+    "info",
+    "controls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "info": {
+      "type": "object",
+      "required": [
+        "title",
+        "release",
+        "benchmark_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "release": {
+          "$ref": "#/$defs/text"
+        },
+        "benchmark_date": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "gid",
+          "rid",
+          "stig_id",
+          "gtitle",
+          "severity",
+          "title",
+          "description",
+          "check_text",
+          "fix_text",
+          "cci",
+          "nist",
+          "checks"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SV-[0-9]{6}$"
+          },
+          "gid": {
+            "type": "string",
+            "pattern": "^V-[0-9]{6}$"
+          },
+          "rid": {
+            "type": "string",
+            "pattern": "^SV-[0-9]{6}r[0-9]+_rule$"
+          },
+          "stig_id": {
+            "type": "string",
+            "pattern": "^UBTU-24-[0-9]{6}$"
+          },
+          "gtitle": {
+            "type": "string",
+            "pattern": "^SRG-"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "title": {
+            "$ref": "#/$defs/text"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "check_text": {
+            "$ref": "#/$defs/text"
+          },
+          "fix_text": {
+            "$ref": "#/$defs/text"
+          },
+          "cci": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^CCI-[0-9]{6}$"
+            }
+          },
+          "nist": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}-[0-9]+"
+            }
+          },
+          "requires_package": {
+            "$ref": "#/$defs/package"
+          },
+          "checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/file_lacks"
+                },
+                {
+                  "$ref": "#/$defs/file_contains"
+                },
+                {
+                  "$ref": "#/$defs/file_sha256"
+                },
+                {
+                  "$ref": "#/$defs/package_absent"
+                },
+                {
+                  "$ref": "#/$defs/package_present"
+                },
+                {
+                  "$ref": "#/$defs/service_enabled"
+                },
+                {
+                  "$ref": "#/$defs/service_active"
+                },
+                {
+                  "$ref": "#/$defs/aide_check"
+                },
+                {
+                  "$ref": "#/$defs/ufw_active"
+                },
+                {
+                  "$ref": "#/$defs/remote_address"
+                },
+                {
+                  "$ref": "#/$defs/audit_rule"
+                },
+                {
+                  "$ref": "#/$defs/file_mode"
+                },
+                {
+                  "$ref": "#/$defs/file_owner"
+                },
+                {
+                  "$ref": "#/$defs/file_group"
+                },
+                {
+                  "$ref": "#/$defs/sticky_bit"
+                },
+                {
+                  "$ref": "#/$defs/setting"
+                },
+                {
+                  "$ref": "#/$defs/gsettings"
+                },
+                {
+                  "$ref": "#/$defs/kernel_parameter"
+                },
+                {
+                  "$ref": "#/$defs/service_masked"
+                },
+                {
+                  "$ref": "#/$defs/blank_password"
+                },
+                {
+                  "$ref": "#/$defs/unique_uid"
+                },
+                {
+                  "$ref": "#/$defs/account_locked"
+                },
+                {
+                  "$ref": "#/$defs/partitions_encrypted"
+                },
+                {
+                  "$ref": "#/$defs/ufw_rate_limit"
+                },
+                {
+                  "$ref": "#/$defs/file_lines"
+                },
+                {
+                  "$ref": "#/$defs/certificate_subject"
+                },
+                {
+                  "$ref": "#/$defs/file_text"
+                },
+                {
+                  "$ref": "#/$defs/time_zone"
+                },
+                {
+                  "$ref": "#/$defs/path_absent"
+                }
+              ]
+            }
+          },
+          "not_applicable_service": {
+            "$ref": "#/$defs/service"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/"
+    },
+    "package": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.+-]*$"
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9@._-]+$"
+    },
+    "file_lacks": {
+      "description": "A finding when any line of any file contains the text, in any letter case. Each entry in files is a path, a glob, or a directory read recursively.",
+      "type": "object",
+      "required": [
+        "kind",
+        "files",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_lacks"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "file_contains": {
+      "description": "A finding when no line of any of the files matches the regular expression. Each entry in files is a path, a glob, or a directory read recursively. With block, only lines from a line matching block to the next line with a closing brace are searched.",
+      "type": "object",
+      "required": [
+        "kind",
+        "files",
+        "pattern"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_contains"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/path"
+          }
+        },
+        "pattern": {
+          "$ref": "#/$defs/text"
+        },
+        "block": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "file_sha256": {
+      "description": "A finding when the file is missing or its SHA-256 differs.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_sha256"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "package_absent": {
+      "description": "A finding when the package is installed.",
+      "type": "object",
+      "required": [
+        "kind",
+        "package"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "package_absent"
+        },
+        "package": {
+          "$ref": "#/$defs/package"
+        }
+      }
+    },
+    "package_present": {
+      "description": "A finding when the package is not installed.",
+      "type": "object",
+      "required": [
+        "kind",
+        "package"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "package_present"
+        },
+        "package": {
+          "$ref": "#/$defs/package"
+        }
+      }
+    },
+    "service_enabled": {
+      "description": "A finding when systemctl is-enabled reports anything but enabled.",
+      "type": "object",
+      "required": [
+        "kind",
+        "service"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "service_enabled"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      }
+    },
+    "service_active": {
+      "description": "A finding when systemctl is-active reports anything but active.",
+      "type": "object",
+      "required": [
+        "kind",
+        "service"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "service_active"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      }
+    },
+    "aide_check": {
+      "description": "A finding when aide --check with the configuration fails.",
+      "type": "object",
+      "required": [
+        "kind",
+        "config"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "aide_check"
+        },
+        "config": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "ufw_active": {
+      "description": "A finding when ufw is missing, ufw status fails, or it does not report Status: active.",
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ufw_active"
+        }
+      }
+    },
+    "remote_address": {
+      "description": "A finding when the key's value in the file is missing, empty, not a valid address, or an address of this machine.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "remote_address"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        }
+      }
+    },
+    "option": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\s]+$"
+      }
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/path"
+      }
+    },
+    "integer": {
+      "type": "integer"
+    },
+    "audit_rule": {
+      "description": "A finding when no loaded audit rule, as auditctl -l lists them, covers a rule. Keys are ignored.",
+      "type": "object",
+      "required": [
+        "kind",
+        "rules"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "audit_rule"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^-[aw] \\S"
+          }
+        }
+      }
+    },
+    "file_mode": {
+      "description": "A finding for each selected file or directory with a permission bit that max lacks.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths",
+        "max"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_mode"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "recurse": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "names": {
+          "$ref": "#/$defs/names"
+        },
+        "exclude_names": {
+          "$ref": "#/$defs/names"
+        },
+        "user_executable": {
+          "type": "boolean"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^[0-7]{3,4}$"
+        }
+      }
+    },
+    "file_owner": {
+      "description": "A finding for each selected file or directory owned by a user not in owners.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths",
+        "owners"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_owner"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "recurse": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "names": {
+          "$ref": "#/$defs/names"
+        },
+        "exclude_names": {
+          "$ref": "#/$defs/names"
+        },
+        "user_executable": {
+          "type": "boolean"
+        },
+        "owners": {
+          "$ref": "#/$defs/accounts"
+        }
+      }
+    },
+    "file_group": {
+      "description": "A finding for each selected file or directory group-owned by a group not in groups.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths",
+        "groups"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_group"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "recurse": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "names": {
+          "$ref": "#/$defs/names"
+        },
+        "exclude_names": {
+          "$ref": "#/$defs/names"
+        },
+        "user_executable": {
+          "type": "boolean"
+        },
+        "groups": {
+          "$ref": "#/$defs/accounts"
+        }
+      }
+    },
+    "sticky_bit": {
+      "description": "A finding for each selected world-writable directory without the sticky bit.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "sticky_bit"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "recurse": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "names": {
+          "$ref": "#/$defs/names"
+        },
+        "exclude_names": {
+          "$ref": "#/$defs/names"
+        },
+        "user_executable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "setting": {
+      "description": "A finding when a line that sets the key has a value that is not allowed, the lines disagree, or, when required, no line sets it.",
+      "type": "object",
+      "required": [
+        "kind",
+        "files",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "setting"
+        },
+        "files": {
+          "$ref": "#/$defs/paths"
+        },
+        "key": {
+          "$ref": "#/$defs/option"
+        },
+        "equals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "min": {
+          "$ref": "#/$defs/integer"
+        },
+        "max": {
+          "$ref": "#/$defs/integer"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "equals"
+          ]
+        },
+        {
+          "anyOf": [
+            {
+              "required": [
+                "min"
+              ]
+            },
+            {
+              "required": [
+                "max"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "gsettings": {
+      "description": "A finding when gsettings fails, or its output for the key is not allowed: equals the whole output, max the last word as an integer, writable whether users may change the key.",
+      "type": "object",
+      "required": [
+        "kind",
+        "schema",
+        "key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "gsettings"
+        },
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "equals": {
+          "$ref": "#/$defs/text"
+        },
+        "max": {
+          "$ref": "#/$defs/integer"
+        },
+        "writable": {
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "equals"
+          ]
+        },
+        {
+          "required": [
+            "max"
+          ]
+        },
+        {
+          "required": [
+            "writable"
+          ]
+        }
+      ]
+    },
+    "kernel_parameter": {
+      "description": "A finding when the running kernel parameter is missing or its value differs.",
+      "type": "object",
+      "required": [
+        "kind",
+        "name",
+        "equals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "kernel_parameter"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(\\.[A-Za-z0-9_-]+)+$"
+        },
+        "equals": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+      }
+    },
+    "service_masked": {
+      "description": "A finding when systemctl is-enabled reports anything but masked.",
+      "type": "object",
+      "required": [
+        "kind",
+        "service"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "service_masked"
+        },
+        "service": {
+          "$ref": "#/$defs/service"
+        }
+      }
+    },
+    "blank_password": {
+      "description": "A finding for each account whose password field in the file is blank.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "blank_password"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "unique_uid": {
+      "description": "A finding for each user ID in the passwd file that two or more accounts with a login shell from the shells file share.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "shells"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unique_uid"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "shells": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "account_locked": {
+      "description": "A finding when passwd -S does not report the account's password locked.",
+      "type": "object",
+      "required": [
+        "kind",
+        "user"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "account_locked"
+        },
+        "user": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+        }
+      }
+    },
+    "partitions_encrypted": {
+      "description": "A finding for each persistent disk partition, or disk in use without partitions, other than a BIOS boot partition or one mounted on a boot mount point, that has no entry in crypttab.",
+      "type": "object",
+      "required": [
+        "kind",
+        "crypttab",
+        "boot"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "partitions_encrypted"
+        },
+        "crypttab": {
+          "$ref": "#/$defs/path"
+        },
+        "boot": {
+          "$ref": "#/$defs/paths"
+        }
+      }
+    },
+    "ufw_rate_limit": {
+      "description": "A finding for each TCP port a non-loopback address listens on, as ss lists them, that no inbound ufw limit or deny rule in the IPv4 or IPv6 rule file covers.",
+      "type": "object",
+      "required": [
+        "kind",
+        "rules",
+        "rules6"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "ufw_rate_limit"
+        },
+        "rules": {
+          "$ref": "#/$defs/path"
+        },
+        "rules6": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "file_lines": {
+      "description": "A finding for each line that matches select and not pattern, and, when required, when no line matches select. Each entry in files is a path, a glob, or a directory read recursively.",
+      "type": "object",
+      "required": [
+        "kind",
+        "files",
+        "select",
+        "pattern"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_lines"
+        },
+        "files": {
+          "$ref": "#/$defs/paths"
+        },
+        "select": {
+          "$ref": "#/$defs/text"
+        },
+        "pattern": {
+          "$ref": "#/$defs/text"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "certificate_subject": {
+      "description": "A finding when no PEM certificate in the files has a subject, written as RFC 4514 writes it, that matches the regular expression. Each entry in paths is a path, a glob, or a directory read recursively.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths",
+        "subject"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "certificate_subject"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        },
+        "subject": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "file_text": {
+      "description": "A finding when the file is missing or its words, split at runs of whitespace, differ from the text's.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "file_text"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "time_zone": {
+      "description": "A finding when the time zone the link names is not one of zones, or the file is missing or not a link.",
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "zones"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "time_zone"
+        },
+        "file": {
+          "$ref": "#/$defs/path"
+        },
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$"
+          }
+        }
+      }
+    },
+    "path_absent": {
+      "description": "A finding for each path or glob match that exists, links followed.",
+      "type": "object",
+      "required": [
+        "kind",
+        "paths"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "path_absent"
+        },
+        "paths": {
+          "$ref": "#/$defs/paths"
+        }
+      }
+    }
+  }
+}
