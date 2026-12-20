@@ -4,7 +4,7 @@
 
 ### 1.1 Read-only
 
-#### 1.1.1 Run and show read the machine and `data/` and `schema/` and write nothing.
+#### 1.1.1 Both commands read the bundled data and schema. Only `run` checks the host. Neither command applies changes.
 
 #### 1.1.2 Never apply a fix during an audit; give the user the control's `fix_text` when they ask how to fix a finding.
 
@@ -62,4 +62,4 @@
 
 #### 3.2.3 On exit 5, give the user the error, every result, and each `error` control's messages; the audit is incomplete until those controls can read the machine.
 
-#### 3.2.4 On exit 6, run SKILL.md section 1.1 and run the command again.
+#### 3.2.4 On exit 6, follow SKILL.md section 1.2, rerun the tests and retry only if they pass.

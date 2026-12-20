@@ -22,7 +22,7 @@ The repository owner maintains accessibility for this project.
 
 ## Supported environments
 
-The scripts run in a terminal with Python 3.10 or later on Ubuntu 24.04 LTS.
+The scripts run in a terminal with Python 3.12 on Ubuntu 24.04 LTS.
 They have not been tested with assistive technology.
 
 ## Known limitations

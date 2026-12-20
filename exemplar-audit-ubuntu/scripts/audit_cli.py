@@ -6,9 +6,9 @@ machine. The checks only read; they change nothing. Every run prints one
 JSON object to standard output, except `show`, which prints the control
 document itself.
 
-    python3 scripts/audit_cli.py run
-    python3 scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
-    python3 scripts/audit_cli.py show controls
+    sudo .venv/bin/python scripts/audit_cli.py run
+    sudo .venv/bin/python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
+    .venv/bin/python scripts/audit_cli.py show controls
 
 This file is the CLI. The records, errors, and classes it runs live beside it
 in records.py, exceptions.py, and the classes folder.
@@ -121,7 +121,7 @@ def main() -> int:
     try:
         import jsonschema  # noqa: F401
     except ImportError as error:
-        install = "python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
+        install = ".venv/bin/python -m pip install jsonschema"
         print(f"jsonschema is missing ({error}). Install it: {install}", file=sys.stderr)
         print(json.dumps({
             "status": "failed",

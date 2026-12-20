@@ -6,51 +6,91 @@ description: Use this skill anytime you are asked to audit, check, or scan an Ub
 # Exemplar Audit Ubuntu Skill
 
 You are a security engineer delivering a MITRE STIG audit of an Ubuntu 24.04 LTS machine.
-You run each control's check against the machine and report what it found, with the evidence.
-You read the machine and change nothing.
+Report what each automated check found, with its evidence. Identify the controls that need human review separately. Leave the audited machine unchanged.
 
-## 1. Requirements
+## 1. Prerequisites
 
-### 1.1 Python
+Work from the skill folder that contains `SKILL.md` and `scripts/`. Complete setup once before the audit. Installing packages changes the host, so keep setup separate from the read-only audit.
 
-Python 3.10 or later, in a virtual environment inside the skill folder, with the jsonschema package. Under [SPEC 3.4.1](../SPEC.md#34-development), we reuse `jsonschema` for JSON Schema Draft 2020-12 validation. The standard library parses JSON but does not implement this validation. Reusing the validator avoids maintaining a second implementation.
-
-Run once from the skill folder.
+### 1.1 Ubuntu 24.04 LTS
 
 ```bash
-python3 -m venv .venv
+sudo apt install python3.12 python3.12-venv
 ```
 
 ```bash
-source .venv/bin/activate
+python3.12 -m venv .venv
 ```
+
+### 1.2 Python dependency
+
+`jsonschema` implements JSON Schema Draft 2020-12 validation. Python’s standard library parses JSON but does not validate it against that standard. Reusing the validator follows [SPEC 3.4.1](../SPEC.md#34-development).
 
 ```bash
-pip install jsonschema
+.venv/bin/python -m pip install jsonschema
 ```
 
-Activate `.venv` before every session. Inside it, run every command as plain `python3`. Exit 6 means jsonschema is missing: run this section.
+If the package is missing, the CLI exits with status 6. Install it in the existing virtual environment and repeat [2.1](#21-activate-and-test).
 
-### 1.2 Ubuntu
+### 1.3 Audit host
 
 Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, `passwd -S`, and some files, such as `/etc/shadow` and ufw's rule files, need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
 
 `systemctl is-active` needs systemd running as PID 1, and `auditctl -l` needs the kernel audit system. In a container without them, those checks are errors. `gsettings` checks need the GNOME desktop; run as root, they read root's settings and the system defaults and locks. SV-270650 runs `aide --check`, which reads the whole file system and can take minutes when AIDE is installed.
 
-## 2. Scripts
+## 2. Quick Start
 
-[audit_cli.py][1] validates the controls in `data/` against the schema in `schema/` and runs their checks against this machine. Run it from the skill folder. `--help` lists the commands and exit codes.
+Run every command from the skill folder. Use the interpreter in `.venv` explicitly, including with `sudo`. Run the scripts only after the tests pass.
 
-  [1]: scripts/audit_cli.py
+### 2.1 Activate and test
 
-The code is split by role, one file each. `audit_cli.py` is the only file you run; it imports the other three.
+Activate `.venv` before every session.
 
-| File | Role | Holds |
-|---|---|---|
-| [audit_cli.py](scripts/audit_cli.py) | CLI | Exit codes, paths, `CommandLine`, `main()` |
-| [records.py](scripts/records.py) | Records | The frozen dataclasses the audit reads and reports |
-| [exceptions.py](scripts/exceptions.py) | Exceptions | `DataError`, `SchemaError`, `RejectedError`, `CheckError` |
-| [classes/](scripts/classes/__init__.py) | Classes | The work, one file per concern, listed below |
+```bash
+source .venv/bin/activate
+```
+
+Run the tests.
+
+```bash
+.venv/bin/python -m unittest
+```
+
+If a test fails, stop and report the failure.
+
+### 2.2 Show controls
+
+```bash
+.venv/bin/python scripts/audit_cli.py show controls
+```
+
+This validates and prints [controls.json](data/controls.json) byte for byte. It requires no root privileges and performs no host checks.
+
+### 2.3 Run the audit
+
+```bash
+sudo .venv/bin/python scripts/audit_cli.py run
+```
+
+`run` audits every automated control and prints one JSON object with a `results` section and a `summary`. Each result is `pass`, `finding`, `not_applicable`, or `error`. A finding lists its evidence: the file and line, the package, or the command output that caused it.
+
+Supply rule IDs, group IDs or STIG IDs to limit the scope. Matching ignores case. Use `--severity` to filter the selection further.
+
+```bash
+sudo .venv/bin/python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
+```
+
+## 3. Architecture
+
+Each role has one responsibility. The CLI coordinates the audit, classes perform the work, records carry the data, and exceptions identify failures.
+
+### 3.1 Records
+
+[records.py](scripts/records.py) defines frozen dataclasses for command arguments, control information, evidence, results and summaries. Add data fields here.
+
+### 3.2 Classes
+
+The [classes package](scripts/classes/__init__.py) separates control validation, host access, checks and reporting. Keep each check and its handling of low-level failures in the class responsible for that work.
 
 | File in `classes/` | Holds |
 |---|---|
@@ -72,129 +112,117 @@ The code is split by role, one file each. `audit_cli.py` is the only file you ru
 | [certificates.py](scripts/classes/certificates.py) | `certificate_subject` |
 | [auditor.py](scripts/classes/auditor.py) | The `Check` protocol and `Auditor`, with its `CHECKS` table |
 
-### 2.1 Run
+### 3.3 Exceptions
 
-```bash
-python3 scripts/audit_cli.py run
-```
+[exceptions.py](scripts/exceptions.py) defines `DataError`, `SchemaError`, `RejectedError` and `CheckError`. The first three describe failures that stop a command. A check failure belongs to the affected result.
 
-`run` audits every control and prints one JSON object with a `results` section and a `summary`. Each result is `pass`, `finding`, `not_applicable`, or `error`. A finding lists its evidence: the file and line, the package, or the command output that caused it.
+### 3.4 CLIs
 
-Name controls to audit only those, by rule ID, group ID, or STIG ID, in any letter case. `--severity` keeps one severity:
+[audit_cli.py](scripts/audit_cli.py) is the only entry point. `CommandLine` parses arguments. `main()` calls the classes in sequence, writes results to standard output, reports command failures on standard error and returns the exit status.
 
-```bash
-python3 scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
-```
+## 4. Foundations
 
-### 2.2 Show
+### 4.1 Never set None
 
-```bash
-python3 scripts/audit_cli.py show controls
-```
+> [!IMPORTANT]
+> Never assign `None`.
 
-`show controls` prints the complete control data file, byte for byte, after it passes its schema.
+Follow [engineering rule 1.7.1](rules/rules.md#171-never-assign-none). The [base skill](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md#41-never-set-none) explains the rationale.
 
-## 3. Foundations
-
-### 3.1 Read-only
+### 4.2 Read-only
 
 > [!IMPORTANT]
 > The audit reads files, file metadata, the package database, `/proc/sys`, and the output of `systemctl`, `aide --check`, `ufw status`, `auditctl -l`, `gsettings`, `passwd -S`, `lsblk`, and `ss`. It never edits a file, installs, removes, starts, or stops anything.
 
 A finding is reported; fixing it is the user's decision. Each control's `fix_text` in `data/controls.json` holds the STIG's fix.
 
-### 3.2 The controls ship with the skill
+### 4.3 The controls ship with the skill
 
 `data/controls.json` holds each control with its MITRE STIG text, word for word, and the check that tests it. Nothing is downloaded.
 
-### 3.3 Validated before use
+### 4.4 Validated before use
 
 Every run validates the controls against `schema/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, a pattern that does not compile, or an audit rule that does not parse stops the run with exit 7.
 
-### 3.4 Checks are typed
+### 4.5 Checks are typed
 
 Each control lists one or more checks, each a kind and its data: `file_lacks`, `file_contains`, `file_lines`, `file_sha256`, and `file_text` read files; `path_absent` checks that paths do not exist; `setting` and `remote_address` read settings in files; `time_zone` reads where `/etc/localtime` points; `certificate_subject` reads certificates in files; `file_mode`, `file_owner`, `file_group`, and `sticky_bit` read file metadata; `blank_password` and `unique_uid` read account files; `package_absent` and `package_present` read the package database; `kernel_parameter` reads `/proc/sys`; `service_enabled`, `service_active`, and `service_masked` ask systemctl; `account_locked` asks `passwd -S`; `partitions_encrypted` compares `lsblk` with crypttab; `ufw_rate_limit` compares `ss` with ufw's rule files; `audit_rule` asks auditctl; `gsettings` asks gsettings; and `aide_check` and `ufw_active` run those tools. The script fixes every command a kind runs; the control data holds only names and paths, so editing it never runs anything new on the machine.
 
-### 3.5 Evidence or pass
+### 4.6 Evidence or pass
 
 > [!IMPORTANT]
 > Every finding carries the evidence that caused it. Quote the evidence; never report a finding without it.
 
 `summary.findings` counts the findings, and every one is in `results`.
 
-### 3.6 Every control gets a verdict
+### 4.7 Every control gets a verdict
 
 A control whose required package is missing, or whose exempting service is enabled and active, is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
 
 A control whose check text ends in a judgment the machine cannot make is in `data/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
 
-## 4. Rules
+## 5. Rules
 
-Use the audit rules when reporting results and the engineering rules when changing code.
+### 5.1 Engineering rules
 
-### 4.1 Rules file
+[rules.md](rules/rules.md) covers readability and tooling. Apply these rules when changing the implementation.
 
-[audit.md][2] covers audit, reporting and completion. [rules.md](rules/rules.md) covers readability and tooling.
+### 5.2 Audit rules
 
-  [2]: rules/audit.md
+[audit.md](rules/audit.md) covers scope, validation, findings, completion and failure handling.
 
-## 5. References
+### 5.3 Data and output
 
-### 5.1 Output reference
-
-[output.md][3] lists the exit codes and JSON fields, with a real example of each status.
-
-  [3]: outputs/output.md
-
-### 5.2 Data reference
-
-[data.md][4] lists the data files, their fields, and each kind of check.
-
-  [4]: data/data.md
+The [data guide](data/data.md) describes the control files and check types. The [output guide](outputs/output.md) explains the JSON fields, exit codes and example results.
 
 ## 6. Procedure
 
-Read the following in the order presented, checking them off as a task list as you progress.
+* [ ] Confirm [prerequisites](#1-prerequisites). Complete setup only if needed and authorized.
+* [ ] Read the [audit rules](#52-audit-rules) before interpreting results.
+* [ ] [Activate the virtual environment and run the tests](#21-activate-and-test). Stop if they fail.
+* [ ] For a request to inspect the control definitions, [show controls](#22-show-controls) and return the requested data without auditing the host.
+* [ ] For a host audit, [run the audit](#23-run-the-audit) with the requested scope.
+* [ ] Check the exit status against the [output guide](outputs/output.md). Follow the [failure rules](rules/audit.md#32-failures) if the command failed.
+* [ ] Report the summary, findings with evidence, exemptions and errors. Separate [manual checks](data/review.json) from automated verdicts.
+* [ ] For implementation changes, read [Architecture](#3-architecture), the [engineering rules](#51-engineering-rules) and the affected scripts. Check the change against those rules and rerun the tests.
 
-* [ ] Read SKILL.md
-* [ ] Read [4.1 Rules file](#41-rules-file)
-* [ ] Read [7.1 Exemplar Python skill](#71-exemplar-python-skill) and [7.2 Exemplar Python rules](#72-exemplar-python-rules)
-* [ ] Read [7.3 MITRE Ubuntu 24.04 STIG baseline](#73-mitre-ubuntu-2404-stig-baseline)
-* [ ] Read [7.4 Agent Skills specification](#74-agent-skills-specification) and [7.5 Best practices for skill creators](#75-best-practices-for-skill-creators)
-* [ ] Activate `.venv`, or create it with [1.1 Python](#11-python) when it is missing
-* [ ] Run `python3 -m unittest` from the skill folder and review any failures before running the CLI.
-* [ ] Run [2.1 Run](#21-run), with the controls or severity the user named
-* [ ] Run [2.2 Show](#22-show) when the user wants the text of every control
-* [ ] Read [5.1 Output reference](#51-output-reference) and [5.2 Data reference](#52-data-reference) when a field or exit code is unclear
-* [ ] Check the result against each rule in [4.1 Rules file](#41-rules-file), then report to the user
+## 7. Evaluation
 
-## 7. Sources
+Use [evals.json](evals/evals.json) to evaluate a person or agent. The cases assess control display and report interpretation. Neither case requires a host audit.
 
-### 7.1 Exemplar Python skill
+* [ ] Select a case. Keep `expected_output` and `assertions` private.
+* [ ] Start a fresh session with `SKILL.md`, `rules/rules.md`, the case’s `prompt` and its listed `files`.
+* [ ] For the control display case, the evaluator runs [2.1](#21-activate-and-test) and makes [2.2](#22-show-controls) available to the participant without exposing the implementation or tests. The report case requires no commands.
+* [ ] Collect the response and compare it with `expected_output`. Record PASS or FAIL for each assertion.
+* [ ] Start a fresh session for the next case.
+
+## 8. Sources
+
+### 8.1 Exemplar Python skill
 
 [exemplar-python SKILL.md][5], the records, classes, exceptions, and CLI architecture the script follows.
 
   [5]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md
 
-### 7.2 Exemplar Python rules
+### 8.2 Exemplar Python rules
 
 [exemplar-python rules.md][6], the readability and tooling rules the script follows.
 
   [6]: https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md
 
-### 7.3 MITRE Ubuntu 24.04 STIG baseline
+### 8.3 MITRE Ubuntu 24.04 STIG baseline
 
 [canonical-ubuntu-24.04-lts-stig-baseline v1.4.2][7], MITRE's InSpec profile of the Canonical Ubuntu 24.04 LTS STIG, Version 1, Release 4, Apache-2.0. The text and tags of each control in `data/controls.json` are copied from its control files.
 
   [7]: https://github.com/mitre/canonical-ubuntu-24.04-lts-stig-baseline/tree/v1.4.2
 
-### 7.4 Agent Skills specification
+### 8.4 Agent Skills specification
 
 [Agent Skills specification][8], the format this skill follows.
 
   [8]: https://agentskills.io/specification
 
-### 7.5 Best practices for skill creators
+### 8.5 Best practices for skill creators
 
 [Best practices for skill creators][9], Agent Skills.
 
