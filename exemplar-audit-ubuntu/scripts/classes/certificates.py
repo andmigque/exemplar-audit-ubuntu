@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from errors import CheckError
+from exceptions import CheckError
 from records import EvidenceRecord
 
 from classes.machine import Machine

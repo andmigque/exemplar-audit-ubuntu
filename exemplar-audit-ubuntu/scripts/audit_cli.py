@@ -1,17 +1,17 @@
 """Audit Ubuntu 24.04 LTS against the MITRE STIG controls.
 
-The controls ship with the skill under config. Every run validates them
+The controls ship with the skill under data. Every run validates them
 against their schema, then runs each selected control's checks against this
 machine. The checks only read; they change nothing. Every run prints one
 JSON object to standard output, except `show`, which prints the control
 document itself.
 
-    python3 scripts/audit_cli.py run
-    python3 scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
-    python3 scripts/audit_cli.py show controls
+    sudo .venv/bin/python scripts/audit_cli.py run
+    sudo .venv/bin/python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
+    .venv/bin/python scripts/audit_cli.py show controls
 
 This file is the CLI. The records, errors, and classes it runs live beside it
-in records.py, errors.py, and the classes folder.
+in records.py, exceptions.py, and the classes folder.
 """
 
 from __future__ import annotations
@@ -22,6 +22,9 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from exceptions import DataError, RejectedError, SchemaError
+from records import CommandRecord, ResultRecord
+
 EXIT_OK = 0
 EXIT_FINDING = 1
 EXIT_USAGE = 2
@@ -30,32 +33,12 @@ EXIT_FAILED = 5
 EXIT_MISSING_DEPENDENCY = 6
 EXIT_INVALID = 7
 
-# Checked here, before classes/controls.py imports it, so a missing package exits 6 with a report.
-try:
-    import jsonschema  # noqa: F401
-except ImportError as error:
-    # Printed here, outside main: the import fails before main is defined, so
-    # main cannot report it. The report keeps the JSON-on-stdout contract.
-    _INSTALL = "python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
-    print(f"jsonschema is missing ({error}). Install it: {_INSTALL}", file=sys.stderr)
-    print(json.dumps({
-        "status": "failed",
-        "error": f"jsonschema is missing ({error}). From the skill folder, run: {_INSTALL}",
-    }, indent=2))
-    sys.exit(EXIT_MISSING_DEPENDENCY)
-
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-CONTROLS_FILE = SKILL_ROOT / "config" / "controls.json"
-SCHEMA_FILE = SKILL_ROOT / "config" / "controls.schema.json"
+CONTROLS_FILE = SKILL_ROOT / "data" / "controls.json"
+SCHEMA_FILE = SKILL_ROOT / "schema" / "controls.schema.json"
 DOCUMENTS = {"controls": CONTROLS_FILE}
 
 SEVERITIES = ("high", "medium", "low")
-
-# Imported after the jsonschema check: classes/controls.py imports jsonschema.
-from classes.auditor import Auditor
-from classes.controls import ControlData, ControlSelector, SchemaValidator
-from errors import DataError, RejectedError, SchemaError
-from records import CommandRecord, ResultRecord
 
 
 class CommandLine:
@@ -130,11 +113,24 @@ def main() -> int:
     Returns:
         0 when every control passes or is not applicable, 1 on a finding, 4
         when the selection is rejected, 5 when the controls cannot be read or
-        a control ends in error, 7 when the controls fail their schema.
+        a control ends in error, 6 when jsonschema is missing, 7 when the controls fail their schema.
 
     Raises:
         SystemExit: With status 2 when the arguments are invalid.
     """
+    try:
+        import jsonschema  # noqa: F401
+    except ImportError as error:
+        install = ".venv/bin/python -m pip install jsonschema"
+        print(f"jsonschema is missing ({error}). Install it: {install}", file=sys.stderr)
+        print(json.dumps({
+            "status": "failed",
+            "error": f"jsonschema is missing ({error}). From the skill folder, run: {install}",
+        }, indent=2))
+        return EXIT_MISSING_DEPENDENCY
+
+    from classes import Auditor, ControlData, ControlSelector, SchemaValidator
+
     command = CommandLine.parse(sys.argv[1:])
     report: dict = {"status": "ok", "command": command.action}
     results: list[ResultRecord] = []
@@ -176,7 +172,6 @@ def main() -> int:
         print(report["error"], file=sys.stderr)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return exit_status
-
 
 
 if __name__ == "__main__":

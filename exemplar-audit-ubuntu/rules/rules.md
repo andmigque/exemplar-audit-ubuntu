@@ -1,65 +1,97 @@
 # Rules
 
-## 1. Audit
+## 1. Readability
 
-### 1.1 Read-only
+### 1.1 Operate on record objects
 
-#### 1.1.1 Run and show read the machine and `config` and write nothing.
+#### 1.1.1 Print in main
 
-#### 1.1.2 Never apply a fix during an audit; give the user the control's `fix_text` when they ask how to fix a finding.
+Do not use print statements outside the main method.
 
-#### 1.1.3 Change the control data only when the user asks, and validate it against the schema after the change.
+#### 1.1.2 Object oriented programming
 
-### 1.2 Validation
+Use object oriented programming.
 
-#### 1.2.1 Validate the control data against its schema before every run and show.
+#### 1.1.3 No text processing pipeline
 
-#### 1.2.2 On exit 7, report the violations to the user and audit nothing.
+Do not build a unix text processing pipeline.
 
-### 1.3 Scope
+### 1.2 Pure functions and side effects
 
-#### 1.3.1 Audit the machine the script runs on; a result says nothing about any other machine.
+#### 1.2.1 Pure functions
 
-#### 1.3.2 Report only the controls in `config/controls.json`; a control the data does not hold was not audited.
+A pure function accepts input(s) and returns the same values for those input(s).
 
-#### 1.3.3 List the controls in `config/review.json` as checks a person does by hand, with each reason; never report a verdict for them.
+#### 1.2.2 Side effects
 
-## 2. Reporting
+A side effect operates on state external to the function.
 
-### 2.1 Findings
+#### 1.2.3 Separate pure functions from side effects
 
-#### 2.1.1 Cite every finding by its rule ID, STIG ID, severity, and title.
+Separate pure functions from side effect functions.
 
-#### 2.1.2 Quote every piece of evidence for a finding, as `source` and `text`.
+### 1.3 Private methods
 
-#### 2.1.3 Give the CCI and NIST tags when the user asks how a finding maps to other frameworks.
+#### 1.3.1 Comment private methods
 
-#### 2.1.4 Report a finding's `errors` with it; a finding stands even when another of its checks could not run.
+Add a comment above each private method stating why it is private.
 
-### 2.2 Not applicable and error
+### 1.4 Main
 
-#### 2.2.1 Report a `not_applicable` control with its evidence: the package it requires and that package's state, or the service that exempts it and that service's states.
+#### 1.4.1 Execution order
 
-#### 2.2.2 Report an `error` control as not audited, with every message in its `errors`; never count it as a pass.
+Main calls each method directly, in execution order.
 
-### 2.3 Counts
+#### 1.4.2 CLI entry point
 
-#### 2.3.1 `summary.count` equals the number of results, and `passed`, `findings`, `not_applicable`, and `errors` add up to `count`.
+Define exactly one top-level `main()` in each `<name>_cli.py` file.
 
-#### 2.3.2 Report a pass as a pass of the control's checks on this machine, nothing broader.
+### 1.5 Single point of change
 
-## 3. Completion
+#### 1.5.1 One change, one place
 
-### 3.1 Done
+Don't write code that makes us change multiple places for one change.
 
-#### 3.1.1 The task is complete when the script exits 0 or 1 and the user has the summary, every finding with its evidence, and every not applicable control.
+### 1.6 File size
 
-### 3.2 Failures
+#### 1.6.1 Line limit
 
-#### 3.2.1 On exit 2, correct the command: `run`, with optional IDs and `--severity high|medium|low`, or `show controls`.
+Keep every file at 1,000 lines or fewer, as counted by `wc -l`.
 
-#### 3.2.2 On exit 4, give the user the error and the IDs the data holds.
+#### 1.6.2 Role cohesion
 
-#### 3.2.3 On exit 5, give the user the error, every result, and each `error` control's messages; the audit is incomplete until those controls can read the machine.
+Under the limit, keep one file. Group top-level declarations of the same role together within each file. Records, exceptions, classes, and main may appear in any group order.
 
-#### 3.2.4 On exit 6, run SKILL.md section 1.1 and run the command again.
+#### 1.6.3 Split the file
+
+When that file exceeds the limit, split it into `records.py`, `exceptions.py`, `classes.py`, and `<name>_cli.py`.
+
+#### 1.6.4 Split a module into a package
+
+When a module exceeds the limit, replace it with a package of the same name (`records/`, `exceptions/`, `classes/`, `cli/`), with one module per concern.
+
+#### 1.6.5 Repeat at every depth
+
+Apply 1.6.4 again inside each package, at every depth.
+
+#### 1.6.6 Re-export from `__init__.py`
+
+Each `__init__.py` re-exports the package's public names, so a split never changes an import elsewhere.
+
+### 1.7 None
+
+#### 1.7.1 Never assign None
+
+Never assign `None`.
+
+## 2. Tooling
+
+### 2.1 Docstrings
+
+#### 2.1.1 Docstring contents
+
+Every function and method has an IDE-ready docstring: a summary line, then Args, Returns, and Raises.
+
+#### 2.1.2 Private methods
+
+Private methods included.

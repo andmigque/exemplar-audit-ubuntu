@@ -8,7 +8,7 @@ import re
 import socket
 from pathlib import Path
 
-from errors import CheckError
+from exceptions import CheckError
 from records import EvidenceRecord
 
 from classes.machine import Machine

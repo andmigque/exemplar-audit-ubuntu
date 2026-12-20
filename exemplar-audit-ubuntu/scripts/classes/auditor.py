@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import ClassVar, Protocol
 
-from errors import CheckError
+from exceptions import CheckError
 from records import EvidenceRecord, ResultRecord, SummaryRecord
 
 from classes.accounts import AccountLockedCheck, BlankPasswordCheck, UniqueUidCheck

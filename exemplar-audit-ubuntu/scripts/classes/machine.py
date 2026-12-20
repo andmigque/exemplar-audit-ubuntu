@@ -11,7 +11,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from errors import CheckError
+from exceptions import CheckError
 
 # dpkg states that leave no package files on the machine.
 ABSENT_STATES = ("not-installed", "config-files")
@@ -85,6 +85,9 @@ class Machine:
 
         Args:
             error: The error os.walk() met.
+
+        Returns:
+            None if the directory vanished.
 
         Raises:
             OSError: Always, unless the directory vanished during the walk.

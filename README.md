@@ -1,24 +1,22 @@
 <p align="center">
-  <img src="exemplar-banner.jpg" alt="Exemplar Python" width="480">
+  <img src="exemplar-banner.jpg" alt="Exemplar Audit Ubuntu" width="480">
 </p>
 
 # Exemplar Audit Ubuntu
 
-This is an exemplar python repository: [exemplar-python](https://github.com/andmigque/exemplar-python).
+This read-only skill checks Ubuntu 24.04 LTS against the automated controls in MITRE’s Ubuntu 24.04 STIG baseline. It reports evidence for each finding and lists [controls requiring human review](exemplar-audit-ubuntu/data/data.md) separately.
 
-This is a skill to assist engineers in auditing an Ubuntu 24.04 LTS machine against the MITRE Ubuntu 24.04 STIG.
-
-The code in this skill abstracts validating the STIG controls and checking the machine against them down to a single python command:
-
-```bash
-python3 scripts/audit_cli.py run
-```
-
-The audit only reads; it changes nothing on the machine.
+The repository follows the [Exemplar Python](https://github.com/andmigque/exemplar-python) template. See the [specification](SPEC.md) and [engineering rules](exemplar-audit-ubuntu/rules/rules.md).
 
 ## Skill
 
-Use the [exemplar-audit-ubuntu](exemplar-audit-ubuntu/SKILL.md) skill to audit Ubuntu 24.04 LTS and report each finding with its evidence.
+[SKILL.md](exemplar-audit-ubuntu/SKILL.md) covers setup, permissions and the audit procedure.
+
+See the [output guide](exemplar-audit-ubuntu/outputs/output.md) for JSON fields, exit codes and interpretation of incomplete results.
+
+## Eval
+
+The [evaluation prompts](exemplar-audit-ubuntu/evals/evals.json) cover the bundled controls and interpretation of sample reports.
 
 ## License
 

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from errors import DataError, RejectedError, SchemaError
+from exceptions import DataError, RejectedError, SchemaError
 from jsonschema import Draft202012Validator, ValidationError
 from records import InfoRecord
 
@@ -79,8 +79,11 @@ class SchemaValidator:
 
         Args:
             data: The parsed control data.
-            schema: The parsed schema that ships beside it.
+            schema: The parsed schema shipped with the skill.
             name: The data file's name, for the error message.
+
+        Returns:
+            None when validation succeeds.
 
         Raises:
             SchemaError: If the data violates the schema, repeats an ID, or

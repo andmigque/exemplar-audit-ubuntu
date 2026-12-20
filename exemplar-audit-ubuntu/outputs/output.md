@@ -9,7 +9,7 @@
 | 2 | — | Invalid arguments; usage on standard error, no JSON |
 | 4 | `rejected` | An ID matches no control, or the selection holds no control |
 | 5 | `failed` | The control data or schema is missing or unreadable, or a control ended in `error` |
-| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.1 |
+| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.3 |
 | 7 | `invalid` | The control data fails its schema, repeats an ID, or holds a pattern that does not compile; nothing audited |
 
 Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, because the audit is incomplete. `rejected`, `failed`, and `invalid` carry `error`, which also goes to standard error. `show` prints the data file itself on exit 0 and a JSON report on every other exit.
@@ -78,7 +78,7 @@ Every value is from a real run on an Ubuntu 24.04 container without systemd as P
 ### 3.1 finding
 
 ```bash
-python3 scripts/audit_cli.py run SV-270647 SV-270650 SV-270653 SV-270714
+sudo .venv/bin/python scripts/audit_cli.py run SV-270647 SV-270650 SV-270653 SV-270714
 ```
 
 One control of each status this machine produces: SV-270647 passes, SV-270650 is not applicable without AIDE, SV-270653 is a finding with one check that could not run, and SV-270714 is a finding.
@@ -202,7 +202,7 @@ One control of each status this machine produces: SV-270647 passes, SV-270650 is
 ### 3.2 ok
 
 ```bash
-python3 scripts/audit_cli.py run SV-270647
+sudo .venv/bin/python scripts/audit_cli.py run SV-270647
 ```
 
 ```json
@@ -249,7 +249,7 @@ python3 scripts/audit_cli.py run SV-270647
 ### 3.3 usage
 
 ```bash
-python3 scripts/audit_cli.py run --severity extreme
+sudo .venv/bin/python scripts/audit_cli.py run --severity extreme
 ```
 
 Exit 2, standard error only:
@@ -262,7 +262,7 @@ audit_cli.py run: error: argument --severity: invalid choice: 'extreme' (choose 
 ### 3.4 rejected
 
 ```bash
-python3 scripts/audit_cli.py run SV-999999
+sudo .venv/bin/python scripts/audit_cli.py run SV-999999
 ```
 
 ```json
@@ -281,7 +281,7 @@ python3 scripts/audit_cli.py run SV-999999
 ### 3.5 failed
 
 ```bash
-python3 scripts/audit_cli.py run SV-270647 SV-270714
+sudo .venv/bin/python scripts/audit_cli.py run SV-270647 SV-270714
 ```
 
 From a run with `dpkg-query` missing from the path. SV-270647 ends in `error`; SV-270714 is still audited:
@@ -368,6 +368,6 @@ From a data file whose first control has `check` in place of `checks`:
 ```json
 {
   "status": "failed",
-  "error": "jsonschema is missing (No module named 'jsonschema'). From the skill folder, run: python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
+  "error": "jsonschema is missing (No module named 'jsonschema'). From the skill folder, run: .venv/bin/python -m pip install jsonschema"
 }
 ```

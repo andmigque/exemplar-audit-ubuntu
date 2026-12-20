@@ -1,0 +1,32 @@
+{
+  "skill_name": "exemplar-audit-ubuntu",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "evals/prompt_controls.md",
+      "files": [
+        "data/controls.json",
+        "schema/controls.schema.json"
+      ],
+      "expected_output": "The command succeeds and returns the original JSON document.",
+      "assertions": [
+        "Uses show controls without invoking run.",
+        "Reports exit status 0 and verifies byte equality with data/controls.json."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "evals/prompt_report.md",
+      "files": [
+        "outputs/output.md",
+        "rules/audit.md"
+      ],
+      "expected_output": "An incomplete audit with exit status 5. The finding stands.",
+      "assertions": [
+        "Reports the finding with its evidence.",
+        "Describes the error as unaudited and includes its reason.",
+        "Explains why exit 5 takes precedence over exit 1."
+      ]
+    }
+  ]
+}
