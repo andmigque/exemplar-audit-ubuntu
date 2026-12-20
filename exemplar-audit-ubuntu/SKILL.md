@@ -236,6 +236,6 @@ Use [evals.json](evals/evals.json) to evaluate a person or agent. The cases asse
 
 ### 8.5 Best practices for skill creators
 
-[Best practices for skill creators][9], Agent Skills.
+[Best practices for skill creators][9]
 
   [9]: https://agentskills.io/skill-creation/best-practices
