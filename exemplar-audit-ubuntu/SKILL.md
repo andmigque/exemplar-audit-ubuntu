@@ -10,7 +10,7 @@ Report what each automated check found, with its evidence. Identify the controls
 
 ## 1. Prerequisites
 
-Work from the skill folder that contains `SKILL.md` and `scripts/`. Complete setup once before the audit. Installing packages changes the host, so keep setup separate from the read-only audit.
+Work from the skill folder that contains `SKILL.md` and `scripts/`. You can use it inside the repository or copy the entire skill folder on its own. Complete setup once before the audit. Installing packages changes the host, so keep setup separate from the read-only audit.
 
 Choose the setup for your platform, then install the dependency in [1.3](#13-python-dependency). Debian 13 supports development and testing. The audit targets Ubuntu 24.04 LTS.
 
@@ -36,7 +36,7 @@ python3.12 -m venv .venv
 
 ### 1.3 Python dependency
 
-`jsonschema` implements JSON Schema Draft 2020-12 validation. Python’s standard library parses JSON but does not validate it against that standard. Reusing the validator follows [SPEC 3.4.1](../SPEC.md#34-development).
+`jsonschema` validates the automated catalog against JSON Schema Draft 2020-12. Python’s standard library parses JSON but lacks that validator. Reusing the package follows [SPEC 3.4.1](https://github.com/andmigque/exemplar-audit-ubuntu/blob/c8b7414db9964cf93b0b5f8e4f544574cc924a3ce153b97a8bbdcaf5c9c8a7cf/SPEC.md#34-development).
 
 ```bash
 .venv/bin/python -m pip install jsonschema
@@ -76,7 +76,7 @@ If a test fails, stop and report the failure.
 .venv/bin/python scripts/audit_cli.py show controls
 ```
 
-This validates and prints [controls.json](data/controls.json) byte for byte. It requires no root privileges and performs no host checks.
+This validates and prints [controls.json](data/controls.json) byte for byte. It requires no root privileges and performs no host checks. If you omit `controls` or supply an invalid document name, the command exits 2 with usage on standard error and no JSON. See [exit codes](outputs/output.md#1-exit-codes).
 
 ### 2.3 Run the audit
 
