@@ -738,8 +738,10 @@ MITRE also marks SV-270649 to SV-270666, SV-270672, SV-270673, and SV-270674 not
 
 ## 6. Adding a control
 
-1. Copy its text and tags from the MITRE control file into a new entry in `data/controls.json`, in rule ID order. If its check text ends in a judgment the machine cannot make, put the entry in `data/review.json` instead, with a `reason` and without `checks`, and add it to section 4.4.
-2. Write its `checks` with existing kinds that test what its `check_text` tests. Add `requires_package` only when the check text says the control is not applicable without that package, and `not_applicable_service` only when it says the control is not applicable while that service is enabled and active.
-3. Run `python3 scripts/audit_cli.py run <rule ID>` and compare the result with the manual check in `check_text`, run by hand.
+1. From the skill directory containing `SKILL.md`, follow the [prerequisites](../SKILL.md#1-prerequisites) to prepare `.venv`. Copy the control text and tags from the MITRE source for the catalog release. Keep each rule ID in one file, in rule ID order.
+2. For a control that requires human judgment, add a [manual entry](#23-review) to [review.json](review.json) with its `reason`. Omit `checks`, `requires_package` and `not_applicable_service`. Update the [manual list](#44-controls-a-person-checks) and verify the reason against the source. The CLI does not read this file.
+3. For an automated control, add an [entry](#22-controls) to [controls.json](controls.json) and update the [automated list](#4-controls). Choose [checks](#3-kinds-of-check) that implement `check_text`. Set `requires_package` or `not_applicable_service` only when the written check specifies that exemption.
+4. Follow [Activate and test](../SKILL.md#21-activate-and-test) from the same directory. Once the tests pass, use [Show controls](../SKILL.md#22-show-controls) to validate the automated catalog offline. This step needs no elevated privileges.
+5. Only for a separately authorized assessment, confirm the [host prerequisites](../SKILL.md#14-audit-host) and follow the [audit procedure](../SKILL.md#6-procedure) for the selected automated rule ID. Compare its result with the manual procedure in `check_text`.
 
 A control no kind can test needs a new kind: a new class in the family file in `scripts/classes/`, an entry in `Auditor.CHECKS` in `auditor.py`, and a `$defs` entry in the schema, referenced from `checks`.
