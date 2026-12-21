@@ -9,6 +9,14 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class DocumentRecord:
+    """The UTF-8 source bytes and the object parsed from those bytes."""
+
+    raw: bytes
+    data: dict
+
+
+@dataclass(frozen=True)
 class InfoRecord:
     """The STIG the controls come from.
 

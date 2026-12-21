@@ -2,9 +2,9 @@
 
 The controls ship with the skill under data. Every run validates them
 against their schema, then runs each selected control's checks against this
-machine. The checks only read; they change nothing. Every run prints one
-JSON object to standard output, except `show`, which prints the control
-document itself.
+machine. The checks only read the host. A successful `show` writes the
+validated control document byte for byte. Usage errors leave standard
+output empty. Other results are JSON reports.
 
     sudo .venv/bin/python scripts/audit_cli.py run
     sudo .venv/bin/python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
@@ -36,7 +36,6 @@ EXIT_INVALID = 7
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 CONTROLS_FILE = SKILL_ROOT / "data" / "controls.json"
 SCHEMA_FILE = SKILL_ROOT / "schema" / "controls.schema.json"
-DOCUMENTS = {"controls": CONTROLS_FILE}
 
 SEVERITIES = ("high", "medium", "low")
 
@@ -48,7 +47,8 @@ class CommandLine:
     def parse(argv: list[str]) -> CommandRecord:
         """Return the command line as typed values.
 
-        Control IDs may be separated by spaces, commas, or both.
+        Control IDs may be separated by spaces, commas, or both. A supplied
+        list must contain at least one nonblank ID.
 
         Args:
             argv: The arguments after the program name.
@@ -82,17 +82,20 @@ class CommandLine:
         )
         actions = parser.add_subparsers(dest="action", required=True)
         run = actions.add_parser("run", help="audit this machine")
-        run.add_argument("ids", nargs="*", help="control IDs; none audits every control")
+        run.add_argument("ids", nargs="*", help="omit IDs to include every control in scope")
         run.add_argument("--severity", choices=SEVERITIES, default="", help="audit one severity")
         show = actions.add_parser("show", help="print the control data as JSON")
-        show.add_argument("document", choices=sorted(DOCUMENTS))
+        show.add_argument("document", choices=("controls",))
         arguments = parser.parse_args(argv)
+        supplied = getattr(arguments, "ids", [])
         ids = tuple(dict.fromkeys(
             part.strip()
-            for control_id in getattr(arguments, "ids", [])
+            for control_id in supplied
             for part in control_id.split(",")
             if part.strip()
         ))
+        if supplied and not ids:
+            run.error("Enter at least one control ID or omit the ID list.")
         return CommandRecord(
             action=arguments.action,
             ids=ids,
@@ -107,8 +110,11 @@ def main() -> int:
     Every run validates the controls against their schema first. run audits
     every selected control and adds each result to the report as it finishes;
     a control that cannot read the machine is reported as an error and the
-    run goes on. show prints the document. A failure prints a JSON report and
-    also writes its reason to standard error.
+    run goes on. show writes the validated bytes. Usage errors write only to
+    standard error. Other failures also produce a JSON report.
+
+    Args:
+        No arguments. Reads the command from sys.argv.
 
     Returns:
         0 when every control passes or is not applicable, 1 on a finding, 4
@@ -136,15 +142,14 @@ def main() -> int:
     results: list[ResultRecord] = []
     exit_status = EXIT_OK
     try:
-        data = ControlData.read_json(CONTROLS_FILE)
+        catalog = ControlData.read_document(CONTROLS_FILE)
         schema = ControlData.read_json(SCHEMA_FILE)
-        SchemaValidator.validate(data, schema, CONTROLS_FILE.name)
-        report.update(info=asdict(ControlData.info(data)))
+        SchemaValidator.validate(catalog.data, schema, CONTROLS_FILE.name)
+        report.update(info=asdict(ControlData.info(catalog.data)))
         if command.action == "show":
-            # Printed here and returned early: show's output is the document itself, not a report.
-            print(DOCUMENTS[command.document].read_text(encoding="utf-8"), end="")
+            sys.stdout.buffer.write(catalog.raw)
             return EXIT_OK
-        controls = ControlSelector.select(data, command.ids, command.severity)
+        controls = ControlSelector.select(catalog.data, command.ids, command.severity)
         report.update(selected=[control["id"] for control in controls])
         report.update(results=[])
         for control in controls:
