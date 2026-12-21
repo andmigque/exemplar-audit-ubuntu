@@ -95,3 +95,15 @@ Every function and method has an IDE-ready docstring: a summary line, then Args,
 #### 2.1.2 Private methods
 
 Private methods included.
+
+### 2.2 Static checks
+
+Run these development checks from the inner `exemplar-audit-ubuntu/` folder after [setting up the skill environment](../SKILL.md#13-python-dependency). The tools run separately from the audit command.
+
+```bash
+uvx pyright@1.1.414 --pythonpath .venv/bin/python --pythonversion 3.12 scripts tests
+uvx ruff@0.17.8 check --no-cache scripts tests
+uvx ruff@0.17.8 format --check --no-cache scripts tests
+```
+
+Lint the full source and test directories. Use the last command to identify formatting differences. Apply the formatter only to Python files changed for the task and review that diff separately. Report remaining differences in untouched files. Reserve wider formatting changes for a separate pull request.

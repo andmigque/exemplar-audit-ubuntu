@@ -61,6 +61,7 @@ class Check(Protocol):
         Raises:
             CheckError: If the check cannot read the machine.
         """
+        ...
 
 
 class Auditor:

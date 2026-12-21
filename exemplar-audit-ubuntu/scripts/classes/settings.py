@@ -209,7 +209,7 @@ class SettingCheck:
         text = line.strip()
         if not text or text.startswith("#"):
             return "", ""
-        word = re.match(r"[^\s=]*", text).group()
+        word = re.split(r"[\s=]", text, maxsplit=1)[0]
         rest = text[len(word) :].strip().removeprefix("=")
         return word, " ".join(rest.split())
 

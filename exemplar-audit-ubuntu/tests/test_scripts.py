@@ -107,6 +107,15 @@ def pipeline_lines(tree: ast.Module) -> list[int]:
     """Find literal shell pipelines and explicit process-to-process stdout links.
 
     This static check cannot resolve commands assembled at runtime.
+
+    Args:
+        tree: Python module parsed from the script under review.
+
+    Returns:
+        Source line numbers of calls that contain or connect a pipeline.
+
+    Raises:
+        Nothing.
     """
     names = {}
     for node in ast.walk(tree):
@@ -150,12 +159,12 @@ def pipeline_lines(tree: ast.Module) -> list[int]:
             shell = options.get("shell")
             if not isinstance(shell, ast.Constant) or not shell.value:
                 continue
-        if isinstance(command, ast.Constant) and isinstance(command.value, str):
-            # Skip quoted arguments, escaped characters and logical OR.
-            if any(token == "|" for token in re.findall(
-                r"""'(?:[^']*)'|"(?:\\.|[^"\\])*"|\\.|\|\||\|""", command.value
-            )):
-                lines.append(call.lineno)
+        if not isinstance(command, ast.Constant) or not isinstance(command.value, str):
+            continue
+        # Skip quoted arguments, escaped characters and logical OR.
+        tokens = re.findall(r"""'(?:[^']*)'|"(?:\\.|[^"\\])*"|\\.|\|\||\|""", command.value)
+        if "|" in tokens:
+            lines.append(call.lineno)
     return lines
 
 
@@ -360,7 +369,7 @@ class ScriptRulesTest(unittest.TestCase):
 
     # Private: it serves test_docstring_sections() alone.
     @staticmethod
-    def _takes_arguments(node: ast.FunctionDef) -> bool:
+    def _takes_arguments(node: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
         """Return whether a function takes an argument other than self or cls.
 
         Args:
