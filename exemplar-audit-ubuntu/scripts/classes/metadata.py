@@ -51,7 +51,9 @@ class FileSelector:
         for name, info in FileSelector._entries(check):
             if not info:
                 evidence.append(EvidenceRecord(source=name, text="missing"))
-            elif FileSelector._wanted(name, info, check) and (text := problem(info, check)):
+            elif FileSelector._wanted(name, info, check) and (
+                text := problem(info, check)
+            ):
                 evidence.append(EvidenceRecord(source=name, text=text))
         return tuple(sorted(evidence, key=lambda record: record.source))
 
@@ -181,7 +183,9 @@ class FileSelector:
         return (
             (not kind or TYPES[kind](info.st_mode))
             and (not names or any(fnmatch.fnmatchcase(base, n) for n in names))
-            and not any(fnmatch.fnmatchcase(base, n) for n in check.get("exclude_names", ()))
+            and not any(
+                fnmatch.fnmatchcase(base, n) for n in check.get("exclude_names", ())
+            )
             and (not check.get("user_executable") or bool(info.st_mode & stat.S_IXUSR))
         )
 
@@ -354,5 +358,7 @@ class StickyBitCheck:
         """
         mode = info.st_mode
         if stat.S_ISDIR(mode) and mode & stat.S_IWOTH and not mode & stat.S_ISVTX:
-            return f"mode {stat.S_IMODE(mode):04o}, world-writable without the sticky bit"
+            return (
+                f"mode {stat.S_IMODE(mode):04o}, world-writable without the sticky bit"
+            )
         return ""

@@ -97,7 +97,8 @@ def external_imports(tree: ast.Module, folder: Path) -> list[str]:
         elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
             roots.add(node.module.split(".")[0])
     return sorted(
-        name for name in roots - sys.stdlib_module_names
+        name
+        for name in roots - sys.stdlib_module_names
         if not (folder / f"{name}.py").is_file()
         and not (folder / name / "__init__.py").is_file()
     )
@@ -126,10 +127,16 @@ def pipeline_lines(tree: ast.Module) -> list[int]:
             for item in node.names:
                 names[item.asname or item.name] = f"{node.module}.{item.name}"
 
-    shells = {"os.system", "os.popen", "subprocess.getoutput", "subprocess.getstatusoutput"}
-    processes = {"subprocess." + name for name in (
-        "run", "Popen", "call", "check_call", "check_output"
-    )}
+    shells = {
+        "os.system",
+        "os.popen",
+        "subprocess.getoutput",
+        "subprocess.getstatusoutput",
+    }
+    processes = {
+        "subprocess." + name
+        for name in ("run", "Popen", "call", "check_call", "check_output")
+    }
     lines = []
     for call in ast.walk(tree):
         if not isinstance(call, ast.Call):
@@ -144,14 +151,24 @@ def pipeline_lines(tree: ast.Module) -> list[int]:
             lines.append(call.lineno)
             continue
 
-        command = call.args[0] if call.args else options.get("args", options.get("command"))
+        command = (
+            call.args[0] if call.args else options.get("args", options.get("command"))
+        )
         if isinstance(command, (ast.List, ast.Tuple)):
             if len(command.elts) < 3:
                 continue
             program, flags, command = command.elts[:3]
-            if not isinstance(program, ast.Constant) or not isinstance(program.value, str):
+            if not isinstance(program, ast.Constant) or not isinstance(
+                program.value, str
+            ):
                 continue
-            if program.value.rsplit("/", 1)[-1] not in {"sh", "bash", "dash", "ksh", "zsh"}:
+            if program.value.rsplit("/", 1)[-1] not in {
+                "sh",
+                "bash",
+                "dash",
+                "ksh",
+                "zsh",
+            }:
                 continue
             if not isinstance(flags, ast.Constant) or flags.value not in ("-c", "-lc"):
                 continue
@@ -162,7 +179,9 @@ def pipeline_lines(tree: ast.Module) -> list[int]:
         if not isinstance(command, ast.Constant) or not isinstance(command.value, str):
             continue
         # Skip quoted arguments, escaped characters and logical OR.
-        tokens = re.findall(r"""'(?:[^']*)'|"(?:\\.|[^"\\])*"|\\.|\|\||\|""", command.value)
+        tokens = re.findall(
+            r"""'(?:[^']*)'|"(?:\\.|[^"\\])*"|\\.|\|\||\|""", command.value
+        )
         if "|" in tokens:
             lines.append(call.lineno)
     return lines
@@ -202,14 +221,18 @@ class ScriptRulesTest(unittest.TestCase):
         """rules.md 1.7.1: Never assign `None`. Default arguments count as assignments."""
         for script in self.scripts:
             for node in ast.walk(script.tree):
-                if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+                if isinstance(
+                    node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)
+                ):
                     values = [node.value]
                 elif isinstance(node, ast.arguments):
                     values = node.defaults + node.kw_defaults
                 else:
                     continue
                 for value in values:
-                    with self.subTest(script=script.name, line=getattr(value, "lineno", 0)):
+                    with self.subTest(
+                        script=script.name, line=getattr(value, "lineno", 0)
+                    ):
                         self.assertFalse(
                             isinstance(value, ast.Constant) and value.value is None
                         )
@@ -220,7 +243,9 @@ class ScriptRulesTest(unittest.TestCase):
             roles = (self._role(node) for node in script.tree.body)
             groups = [role for role, _ in groupby(r for r in roles if r != "other")]
             with self.subTest(script=script.name):
-                self.assertEqual(len(groups), len(set(groups)), f"Split role groups: {groups}")
+                self.assertEqual(
+                    len(groups), len(set(groups)), f"Split role groups: {groups}"
+                )
 
     def test_cli_entry_point(self) -> None:
         """rules.md 1.4.2: each CLI defines exactly one top-level main."""
@@ -283,7 +308,8 @@ class ScriptRulesTest(unittest.TestCase):
                 if not node.name.startswith("_") or node.name.startswith("__"):
                     continue
                 first_line = min(
-                    [node.lineno] + [decorator.lineno for decorator in node.decorator_list]
+                    [node.lineno]
+                    + [decorator.lineno for decorator in node.decorator_list]
                 )
                 above = script.lines[first_line - 2].strip()
                 with self.subTest(script=script.name, method=node.name):
@@ -320,7 +346,9 @@ class ScriptRulesTest(unittest.TestCase):
             return "main" if node.name == "main" else "other"
         if not isinstance(node, ast.ClassDef):
             return "other"
-        if any(cls._decorator_name(item) == "dataclass" for item in node.decorator_list):
+        if any(
+            cls._decorator_name(item) == "dataclass" for item in node.decorator_list
+        ):
             return "record"
         bases = [ast.unparse(base) for base in node.bases]
         if any(base.endswith(("Exception", "Error")) for base in bases):
@@ -382,7 +410,11 @@ class ScriptRulesTest(unittest.TestCase):
             Nothing.
         """
         arguments = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
-        names = [argument.arg for argument in arguments if argument.arg not in ("self", "cls")]
+        names = [
+            argument.arg
+            for argument in arguments
+            if argument.arg not in ("self", "cls")
+        ]
         return bool(names or node.args.vararg or node.args.kwarg)
 
 

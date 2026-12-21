@@ -13,7 +13,9 @@ else:
 class RoleChecksTest(unittest.TestCase):
     """Run the script checks against isolated modules."""
 
-    def check_module(self, check: str, name: str, source: str, failures: int = 0) -> None:
+    def check_module(
+        self, check: str, name: str, source: str, failures: int = 0
+    ) -> None:
         """Verify discovery and the expected number of failures for one module.
 
         Args:
@@ -91,7 +93,9 @@ class RoleChecksTest(unittest.TestCase):
                         "    return value\n"
                     )
                     self.check_module(
-                        "test_docstring_sections", "example.py", source,
+                        "test_docstring_sections",
+                        "example.py",
+                        source,
                         failures=0 if documented else 1,
                     )
 
@@ -101,6 +105,7 @@ class RoleChecksTest(unittest.TestCase):
                 self.check_module(
                     "test_cli_entry_point",
                     "demo_cli.py",
-                    "class Demo:\n    def main(self): pass\n" + "def main(): pass\n" * count,
+                    "class Demo:\n    def main(self): pass\n"
+                    + "def main(): pass\n" * count,
                     failures=0 if count == 1 else 1,
                 )
