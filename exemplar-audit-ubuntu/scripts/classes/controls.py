@@ -8,12 +8,13 @@ from pathlib import Path
 
 from exceptions import DataError, RejectedError, SchemaError
 from jsonschema import Draft202012Validator, ValidationError
-from records import InfoRecord
+from records import DocumentRecord, InfoRecord
 
 from classes.audit import AuditRuleCheck
 
 SCHEMA_ERRORS_SHOWN = 3
 MESSAGE_MAX_LENGTH = 200
+SELECTION_FIELDS = ("id", "gid", "stig_id")
 # The fields of each kind of check that hold a regular expression.
 PATTERN_FIELDS = {
     "file_contains": ("pattern", "block"),
@@ -26,8 +27,31 @@ class ControlData:
     """Read the STIG controls that ship with the skill."""
 
     @staticmethod
+    def read_document(path: Path) -> DocumentRecord:
+        """Parse a JSON object and retain the exact bytes for validated display.
+
+        Args:
+            path: The file to read.
+
+        Returns:
+            The original bytes and their parsed object.
+
+        Raises:
+            DataError: If the file is missing, unreadable, or not a JSON
+                object. The original error is chained as the cause.
+        """
+        try:
+            raw = path.read_bytes()
+            data = json.loads(raw.decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise DataError(f"Cannot read {path}: {error}") from error
+        if not isinstance(data, dict):
+            raise DataError(f"{path} does not hold a JSON object")
+        return DocumentRecord(raw=raw, data=data)
+
+    @staticmethod
     def read_json(path: Path) -> dict:
-        """Parse a JSON file that holds an object.
+        """Read a JSON object when the caller only needs the parsed data.
 
         Args:
             path: The file to read.
@@ -36,16 +60,9 @@ class ControlData:
             The parsed object.
 
         Raises:
-            DataError: If the file is missing, unreadable, or not a JSON
-                object. The original error is chained as the cause.
+            DataError: If the file is unreadable or lacks a UTF-8 JSON object.
         """
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise DataError(f"Cannot read {path}: {error}") from error
-        if not isinstance(data, dict):
-            raise DataError(f"{path} does not hold a JSON object")
-        return data
+        return ControlData.read_document(path).data
 
     @staticmethod
     def info(data: dict) -> InfoRecord:
@@ -102,11 +119,18 @@ class SchemaValidator:
             )
             noun = "violation" if len(errors) == 1 else "violations"
             raise SchemaError(f"{name} has {len(errors)} schema {noun}: {shown}")
-        ids = [control["id"] for control in data["controls"]]
-        repeated = sorted({control_id for control_id in ids if ids.count(control_id) > 1})
-        if repeated:
-            raise SchemaError(f"{name} repeats control IDs: {', '.join(repeated)}")
-        for control in data["controls"]:
+        seen: dict[str, int] = {}
+        for index, control in enumerate(data["controls"]):
+            for field in SELECTION_FIELDS:
+                alias = control[field]
+                if alias in seen:
+                    first = seen[alias]
+                    raise SchemaError(
+                        f"{name} repeats {field} {alias} in "
+                        f"controls[{first}] ({data['controls'][first]['id']}) and "
+                        f"controls[{index}] ({control['id']})"
+                    )
+                seen[alias] = index
             for check in control["checks"]:
                 for field in PATTERN_FIELDS.get(check["kind"], ()):
                     if field not in check:
@@ -172,9 +196,9 @@ class ControlSelector:
         """
         controls = data["controls"]
         known = {
-            key: control["id"]
+            control[field]: control["id"]
             for control in controls
-            for key in (control["id"], control["gid"], control["stig_id"])
+            for field in SELECTION_FIELDS
         }
         unknown = [control_id for control_id in ids if control_id.upper() not in known]
         if unknown:

@@ -6,13 +6,15 @@
 |------|----------|---------|
 | 0 | `ok` | Every selected control passed or is not applicable, or the document was shown |
 | 1 | `finding` | At least one selected control found something, and every control was audited |
-| 2 | — | Invalid arguments; usage on standard error, no JSON |
+| 2 | — | Invalid arguments, including an explicitly empty list of control IDs. Usage goes to standard error and standard output stays empty |
 | 4 | `rejected` | An ID matches no control, or the selection holds no control |
 | 5 | `failed` | The control data or schema is missing or unreadable, or a control ended in `error` |
 | 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.3 |
-| 7 | `invalid` | The control data fails its schema, repeats an ID, or holds a pattern that does not compile; nothing audited |
+| 7 | `invalid` | The control data fails its schema, repeats a rule, group or STIG ID, or contains an invalid pattern or audit rule. No checks run |
 
-Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, because the audit is incomplete. `rejected`, `failed`, and `invalid` carry `error`, which also goes to standard error. `show` prints the data file itself on exit 0 and a JSON report on every other exit.
+Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, because the audit is incomplete. `rejected`, `failed`, and `invalid` carry `error`, which also goes to standard error.
+
+`show controls` writes the validated file byte for byte on exit 0. Missing or invalid document names exit 2 with usage on standard error and no JSON. On exits 5, 6 and 7, `show` writes a JSON error report to standard output and a diagnostic to standard error.
 
 ## 2. Fields
 

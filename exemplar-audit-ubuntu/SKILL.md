@@ -86,7 +86,9 @@ sudo .venv/bin/python scripts/audit_cli.py run
 
 `run` audits every automated control and prints one JSON object with a `results` section and a `summary`. Each result is `pass`, `finding`, `not_applicable`, or `error`. A finding lists its evidence: the file and line, the package, or the command output that caused it.
 
-Supply rule IDs, group IDs or STIG IDs to limit the scope. Matching ignores case. Use `--severity` to filter the selection further.
+Supply rule IDs, group IDs or STIG IDs to limit the scope. Matching ignores case. Separate IDs with spaces or commas. Repeated aliases select a control once, in catalog order.
+
+Omit IDs to include all automated controls, or use `--severity` alone to include only that severity. An explicit list containing only whitespace, commas or empty strings exits 2 before any check runs. Empty entries alongside valid IDs are ignored.
 
 ```bash
 sudo .venv/bin/python scripts/audit_cli.py run SV-270714 UBTU-24-100030 --severity high
@@ -98,7 +100,7 @@ Each role has one responsibility. The CLI coordinates the audit, classes perform
 
 ### 3.1 Records
 
-[records.py](scripts/records.py) defines frozen dataclasses for command arguments, control information, evidence, results and summaries. Add data fields here.
+[records.py](scripts/records.py) defines frozen dataclasses for command arguments, JSON documents, control information, evidence, results and summaries. Add data fields here.
 
 ### 3.2 Classes
 
@@ -154,7 +156,7 @@ A finding is reported; fixing it is the user's decision. Each control's `fix_tex
 
 ### 4.4 Validated before use
 
-Every run validates the controls against `schema/controls.schema.json`: ID shapes, severities, CCI and NIST tags, and the fields each kind of check needs. A kind of check the script does not have, a repeated ID, a pattern that does not compile, or an audit rule that does not parse stops the run with exit 7.
+Both commands validate ID shapes, severities, CCI and NIST tags, and required check fields against `schema/controls.schema.json`. Each rule ID (`id`), group ID (`gid`) and STIG ID (`stig_id`) must identify one control. A revision ID (`rid`) is descriptive metadata and may repeat. A duplicate selectable ID, an unknown check kind, an invalid pattern or an unparseable audit rule stops the command with exit 7.
 
 ### 4.5 Checks are typed
 
