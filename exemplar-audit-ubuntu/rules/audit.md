@@ -44,7 +44,7 @@
 
 ### 2.3 Counts
 
-#### 2.3.1 `summary.count` equals the number of results, and `passed`, `findings`, `not_applicable`, and `errors` add up to `count`.
+#### 2.3.1 `summary.count` counts controls attempted. The four verdict counts add up to that total. Count each control with an `error` verdict once in `summary.errors`. Messages attached to a finding do not increase this count.
 
 #### 2.3.2 Report a pass as a pass of the control's checks on this machine, nothing broader.
 
@@ -52,7 +52,7 @@
 
 ### 3.1 Done
 
-#### 3.1.1 The task is complete when the script exits 0 or 1 and the user has the summary, every finding with its evidence, and every not applicable control.
+#### 3.1.1 On exit 0 or 1 from `run`, deliver the summary and every finding, exemption and attached check message. Reporting is complete once you identify what each failed check left unverified. On exit 1, findings stand even when individual checks remain incomplete.
 
 ### 3.2 Failures
 
@@ -60,6 +60,6 @@
 
 #### 3.2.2 On exit 4, give the user the error and the IDs the data holds.
 
-#### 3.2.3 On exit 5, give the user the error, every result, and each `error` control's messages; the audit is incomplete until those controls can read the machine.
+#### 3.2.3 On exit 5, report the command error. If the catalog or schema could not be read before selection, no controls ran. If results exist, keep every finding with its evidence and messages. List each `error` control as unaudited with all its messages. The audit remains incomplete until those controls can be assessed.
 
 #### 3.2.4 On exit 6, follow SKILL.md section 1.3, rerun the tests and retry only if they pass.

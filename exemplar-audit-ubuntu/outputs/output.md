@@ -2,6 +2,8 @@
 
 ## 1. Exit codes
 
+A control can have a finding even when a second check failed. Read each result's `errors` before describing what the audit verified.
+
 | Exit | `status` | Meaning |
 |------|----------|---------|
 | 0 | `ok` | Every selected control passed or is not applicable, or the document was shown |
@@ -22,11 +24,11 @@ Exit 5 wins over exit 1: a run with a finding and a control in `error` exits 5, 
 
 ### 2.2 Selected
 
-`selected` lists the rule IDs of the controls the run audits, in data file order.
+`selected` lists the rule IDs in scope, in data file order.
 
 ### 2.3 Results
 
-One result per audited control, in the order audited:
+Each attempted control has one result, in the same order as `selected`.
 
 - `id`: the rule ID, such as `SV-270714`.
 - `stig_id`: the STIG ID, such as `UBTU-24-300028`.
@@ -61,15 +63,17 @@ One result per audited control, in the order audited:
   - `ufw_rate_limit`: `source` is the ufw rule file for the IP version, and `text` names the listening TCP port and its address, which no limit or deny rule covers.
   - `file_lines`: `source` is `file:line` and `text` is that line; or `source` is the files, and `text` is `no line matches` and the `select` expression.
   - `certificate_subject`: `source` is the paths, and `text` says how many certificates were read and that no subject matches the expression.
-- `errors`: one message per check that could not read the machine; empty when every check ran.
+- `errors` contains messages for failed checks or an applicability decision that could not be made. Include every message with the affected control. For a finding, quote all evidence and explain which checks remain unverified.
 
 ### 2.4 Summary
 
-`summary` holds `count`, `passed`, `findings`, `not_applicable`, and `errors`. The four statuses add up to `count`.
+`summary.count` counts attempted controls. Add `passed`, `findings`, `not_applicable` and `errors` to get that total. Only control verdicts of `error` contribute to `summary.errors`. A finding with two failed checks adds one to `findings` and zero to `errors`.
 
 ### 2.5 Order
 
-Fields appear as the run reaches them. A control that cannot read the machine ends in `error` and the run goes on, so a run that reaches `summary` audited every selected control. `rejected` reports stop before `selected`, and `invalid` reports have no `info`.
+An unreadable catalog or schema stops the command before selection with exit 5. Report the diagnostic. There are no `selected`, `results` or `summary` fields. A `rejected` report stops before `selected`, and an `invalid` report has no `info`.
+
+A summary confirms that the run attempted every selected control. On [exit 0](#32-ok), each passed or was exempt. On [exit 1](#31-finding), report the findings and any unverified checks. On [exit 5 with results](#35-failed), the audit is incomplete. Preserve separate findings and mark each control with an `error` verdict as unaudited.
 
 ## 3. Examples
 
