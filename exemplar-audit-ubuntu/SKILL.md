@@ -46,7 +46,7 @@ If the package is missing, the CLI exits with status 6. Install it in the existi
 
 ### 1.4 Audit host
 
-Ubuntu 24.04 LTS with `dpkg-query` and `systemctl`, which every Ubuntu install has. Run the audit on the machine being audited, as root: `auditctl -l`, `ufw status`, `aide --check`, `passwd -S`, and some files, such as `/etc/shadow` and ufw's rule files, need it. A check that cannot read the machine puts its control in `error` and names what it could not read.
+Run on the Ubuntu 24.04 LTS host with `dpkg-query` and `systemctl` available. Some commands and files require root access. If a check cannot read the host, report what it could not verify alongside any evidence collected for the [same control](#47-every-control-gets-a-verdict).
 
 `systemctl is-active` needs systemd running as PID 1, and `auditctl -l` needs the kernel audit system. In a container without them, those checks are errors. `gsettings` checks need the GNOME desktop; run as root, they read root's settings and the system defaults and locks. SV-270650 runs `aide --check`, which reads the whole file system and can take minutes when AIDE is installed.
 
@@ -62,13 +62,13 @@ Activate `.venv` before every session.
 source .venv/bin/activate
 ```
 
-Run the tests.
+Run the offline tests from the directory containing this file and `tests/`. The reporting tests use fictional controls and simulated package and service responses. The embedded script examples use filesystem fixtures. Neither requires elevated privileges.
 
 ```bash
 .venv/bin/python -m unittest
 ```
 
-If a test fails, stop and report the failure.
+Check the test count as well as the exit code. If you see `Ran 0 tests`, change from the repository root to the skill directory and repeat the command. If discovery still finds no tests or a test fails, stop and report the problem.
 
 ### 2.2 Show controls
 
@@ -169,7 +169,9 @@ Each control lists one or more checks, each a kind and its data: `file_lacks`, `
 
 ### 4.7 Every control gets a verdict
 
-A control whose required package is missing, or whose exempting service is enabled and active, is `not_applicable`, as its check text says. A check that cannot read the machine is recorded in `errors`, and the run goes on to the next control. A control with no evidence and an error is `error`, and the run exits 5: the audit is incomplete until it is resolved.
+A control whose required package is missing, or whose exempting service is enabled and active, is `not_applicable`. Give the reason for that exemption.
+
+When a check fails, keep its message in the result's `errors`. If another check establishes a finding, report the finding, all evidence and the failed checks that remain unverified. With no finding evidence, a failed check leaves the control unaudited with status `error`. Only those control verdicts count toward `summary.errors`. See the [completion rules](rules/audit.md#3-completion).
 
 A control whose check text ends in a judgment the machine cannot make is in `data/review.json`, with the reason, and the script does not run it. Tell the user those controls need a person to check them by hand.
 
@@ -200,11 +202,11 @@ The [data guide](data/data.md) describes the control files and check types. The 
 
 ## 7. Evaluation
 
-Use [evals.json](evals/evals.json) to evaluate a person or agent. The cases assess control display and report interpretation. Neither case requires a host audit.
+Use [evals.json](evals/evals.json) to evaluate a person or agent. The cases assess control display and report interpretation. No case requires a host audit.
 
 * [ ] Select a case. Keep `expected_output` and `assertions` private.
 * [ ] Start a fresh session with `SKILL.md`, `rules/rules.md`, the case’s `prompt` and its listed `files`.
-* [ ] For the control display case, the evaluator runs [2.1](#21-activate-and-test) and makes [2.2](#22-show-controls) available to the participant without exposing the implementation or tests. The report case requires no commands.
+* [ ] For the control display case, the evaluator runs [2.1](#21-activate-and-test) and makes [2.2](#22-show-controls) available to the participant without exposing the implementation or tests. The two report cases require no commands.
 * [ ] Collect the response and compare it with `expected_output`. Record PASS or FAIL for each assertion.
 * [ ] Start a fresh session for the next case.
 

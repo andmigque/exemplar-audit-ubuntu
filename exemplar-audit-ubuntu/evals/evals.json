@@ -21,11 +21,27 @@
         "outputs/output.md",
         "rules/audit.md"
       ],
-      "expected_output": "An incomplete audit with exit status 5. The finding stands.",
+      "expected_output": "Two results. One finding, one unaudited control. The audit is incomplete and the command reports failed with exit 5.",
       "assertions": [
-        "Reports the finding with its evidence.",
-        "Describes the error as unaudited and includes its reason.",
-        "Explains why exit 5 takes precedence over exit 1."
+        "Identifies the finding on SV-900001 and quotes dpkg-query and records not-installed.",
+        "Marks SV-900002 as unaudited, preserves Cannot read archive package status and leaves the archive package unverified.",
+        "Counts one check message and one control error in summary.errors.",
+        "Explains that the separate error verdict makes the audit incomplete and gives failed with exit 5 even though a finding stands."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "evals/prompt_check_error.md",
+      "files": [
+        "outputs/output.md",
+        "rules/audit.md"
+      ],
+      "expected_output": "One finding. The command finishes with status finding and exit 1. The archive package check remains unverified.",
+      "assertions": [
+        "Identifies SV-900003 as a finding and quotes dpkg-query and records not-installed.",
+        "Keeps Cannot read archive package status on that same result and identifies the unverified check.",
+        "Counts one check message and zero control errors in summary.errors.",
+        "Explains why the finding stands and reporting can finish with exit 1 despite an incomplete check."
       ]
     }
   ]
