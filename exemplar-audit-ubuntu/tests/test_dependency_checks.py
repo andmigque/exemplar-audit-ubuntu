@@ -15,7 +15,20 @@ class DependencyChecksTest(unittest.TestCase):
     """Run the actual check on isolated example skills."""
 
     def check_skill(self, source: str, documentation: str) -> unittest.TestResult:
-        """Return the result without changing the real skill."""
+        """Run the dependency check against a temporary skill.
+
+        Args:
+            source: Module text to parse.
+            documentation: Skill guide to check for declared dependencies.
+
+        Returns:
+            The completed result, including any failures and errors.
+
+        Raises:
+            AssertionError: The selected check did not run exactly once.
+            OSError: The temporary files could not be created.
+            test_scripts.ScriptReadError: The example could not be parsed.
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             scripts = root / "scripts"
@@ -26,7 +39,11 @@ class DependencyChecksTest(unittest.TestCase):
             with patch.object(test_scripts, "SKILL_ROOT", root):
                 case = test_scripts.ScriptRulesTest("test_imports_standard_library")
                 case.scripts = test_scripts.ScriptReader(root).read_all()
-                return case.run()
+                result = unittest.TestResult()
+                case.run(result)
+                self.assertEqual(result.testsRun, 1)
+                self.assertFalse(result.skipped)
+                return result
 
     def test_standard_and_local_imports(self) -> None:
         result = self.check_skill("import json, helper; from pathlib import Path", "")

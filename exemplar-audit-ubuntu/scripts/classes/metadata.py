@@ -15,6 +15,8 @@ from records import EvidenceRecord
 
 from classes.machine import GLOB_CHARACTERS
 
+type _FileMetadata = os.stat_result | tuple[()]
+
 # Pseudo file systems a walk from / skips; their entries are not files on disk.
 PSEUDO_ROOTS = ("/proc", "/sys")
 TYPES = {"file": stat.S_ISREG, "directory": stat.S_ISDIR}
@@ -49,14 +51,16 @@ class FileSelector:
         for name, info in FileSelector._entries(check):
             if not info:
                 evidence.append(EvidenceRecord(source=name, text="missing"))
-            elif FileSelector._wanted(name, info, check) and (text := problem(info, check)):
+            elif FileSelector._wanted(name, info, check) and (
+                text := problem(info, check)
+            ):
                 evidence.append(EvidenceRecord(source=name, text=text))
         return tuple(sorted(evidence, key=lambda record: record.source))
 
     # Private because evidence() is the only reader of the selection.
     @staticmethod
-    def _entries(check: dict) -> Iterator[tuple[str, os.stat_result | tuple]]:
-        """Yield each path and its lstat; an empty tuple marks a missing path.
+    def _entries(check: dict) -> Iterator[tuple[str, _FileMetadata]]:
+        """Yield each path with its lstat or an empty tuple for a missing path.
 
         A glob names the paths it matches; a glob that matches nothing names
         nothing. With recurse, each directory is walked like `find`: a missing
@@ -128,7 +132,7 @@ class FileSelector:
 
     # Private because the selection is the only reader of raw metadata.
     @staticmethod
-    def _lstat(name: str) -> os.stat_result | tuple:
+    def _lstat(name: str) -> _FileMetadata:
         """Return a path's lstat, or an empty tuple when it does not exist.
 
         Args:
@@ -167,7 +171,7 @@ class FileSelector:
         Raises:
             Nothing.
 
-        >>> info = os.lstat("/")
+        >>> info = os.stat_result((0o040755,) + (0,) * 9)
         >>> FileSelector._wanted("/", info, {"type": "directory"})
         True
         >>> FileSelector._wanted("/", info, {"type": "file"})
@@ -179,7 +183,9 @@ class FileSelector:
         return (
             (not kind or TYPES[kind](info.st_mode))
             and (not names or any(fnmatch.fnmatchcase(base, n) for n in names))
-            and not any(fnmatch.fnmatchcase(base, n) for n in check.get("exclude_names", ()))
+            and not any(
+                fnmatch.fnmatchcase(base, n) for n in check.get("exclude_names", ())
+            )
             and (not check.get("user_executable") or bool(info.st_mode & stat.S_IXUSR))
         )
 
@@ -352,5 +358,7 @@ class StickyBitCheck:
         """
         mode = info.st_mode
         if stat.S_ISDIR(mode) and mode & stat.S_IWOTH and not mode & stat.S_ISVTX:
-            return f"mode {stat.S_IMODE(mode):04o}, world-writable without the sticky bit"
+            return (
+                f"mode {stat.S_IMODE(mode):04o}, world-writable without the sticky bit"
+            )
         return ""

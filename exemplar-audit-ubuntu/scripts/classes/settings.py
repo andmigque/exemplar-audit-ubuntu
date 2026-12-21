@@ -79,7 +79,9 @@ class RemoteAddressCheck:
         values = [
             value.strip()
             for name, sep, value in (line.strip().partition("=") for line in lines)
-            if sep and not name.startswith("#") and name.strip().casefold() == key.casefold()
+            if sep
+            and not name.startswith("#")
+            and name.strip().casefold() == key.casefold()
         ]
         return values[-1] if values else ""
 
@@ -108,7 +110,11 @@ class RemoteAddressCheck:
             return "is a local address" if local else ""
         if address.is_loopback or address.is_unspecified:
             return "is a local address"
-        return "is a local address" if address in RemoteAddressCheck._local_addresses() else ""
+        return (
+            "is a local address"
+            if address in RemoteAddressCheck._local_addresses()
+            else ""
+        )
 
     # Private because only _problem() compares against this machine's addresses.
     @staticmethod
@@ -123,8 +129,12 @@ class RemoteAddressCheck:
         """
         finished = Machine.command(HOSTNAME_ADDRESSES)
         if finished.returncode != 0:
-            raise CheckError(f"hostname -I exited {finished.returncode}: {finished.stderr.strip()}")
-        return tuple(ipaddress.ip_address(part.split("%")[0]) for part in finished.stdout.split())
+            raise CheckError(
+                f"hostname -I exited {finished.returncode}: {finished.stderr.strip()}"
+            )
+        return tuple(
+            ipaddress.ip_address(part.split("%")[0]) for part in finished.stdout.split()
+        )
 
 
 class SettingCheck:
@@ -166,7 +176,11 @@ class SettingCheck:
         if not found:
             if not check.get("required", True):
                 return ()
-            return (EvidenceRecord(source=", ".join(check["files"]), text=f"{key} is not set"),)
+            return (
+                EvidenceRecord(
+                    source=", ".join(check["files"]), text=f"{key} is not set"
+                ),
+            )
         evidence = [
             EvidenceRecord(source=source, text=line)
             for source, line, value in found
@@ -209,7 +223,7 @@ class SettingCheck:
         text = line.strip()
         if not text or text.startswith("#"):
             return "", ""
-        word = re.match(r"[^\s=]*", text).group()
+        word = re.split(r"[\s=]", text, maxsplit=1)[0]
         rest = text[len(word) :].strip().removeprefix("=")
         return word, " ".join(rest.split())
 
@@ -237,7 +251,9 @@ class SettingCheck:
         False
         """
         if "equals" in check:
-            return value.casefold() in (allowed.casefold() for allowed in check["equals"])
+            return value.casefold() in (
+                allowed.casefold() for allowed in check["equals"]
+            )
         try:
             number = int(value)
         except ValueError:
@@ -278,7 +294,11 @@ class TimeZoneCheck:
         zone = TimeZoneCheck.zone(target)
         if zone in check["zones"]:
             return ()
-        return (EvidenceRecord(source=name, text=f"links to {target}, time zone {zone or 'none'}"),)
+        return (
+            EvidenceRecord(
+                source=name, text=f"links to {target}, time zone {zone or 'none'}"
+            ),
+        )
 
     @staticmethod
     def zone(target: str) -> str:

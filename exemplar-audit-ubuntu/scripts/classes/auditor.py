@@ -61,6 +61,7 @@ class Check(Protocol):
         Raises:
             CheckError: If the check cannot read the machine.
         """
+        ...
 
 
 class Auditor:
@@ -160,7 +161,9 @@ class Auditor:
 
     # Private because audit() owns the result; this fills its evidence and errors.
     @staticmethod
-    def _status(control: dict, evidence: list[EvidenceRecord], errors: list[str]) -> str:
+    def _status(
+        control: dict, evidence: list[EvidenceRecord], errors: list[str]
+    ) -> str:
         """Run the control's checks into evidence and errors, and return its status.
 
         Args:
@@ -179,7 +182,9 @@ class Auditor:
         if required:
             installed, state = Machine.installed(required)
             if not installed:
-                evidence.append(EvidenceRecord(source="dpkg-query", text=f"{required} {state}"))
+                evidence.append(
+                    EvidenceRecord(source="dpkg-query", text=f"{required} {state}")
+                )
                 return "not_applicable"
         exempting = control.get("not_applicable_service", "")
         if exempting and Auditor._running(exempting):
@@ -218,4 +223,3 @@ class Auditor:
         return not ServiceState.require("is-enabled", service, "enabled") and not (
             ServiceState.require("is-active", service, "active")
         )
-
